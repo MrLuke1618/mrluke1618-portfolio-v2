@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, Gamepad2, GitBranch, Play, Youtube } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Gamepad2, GitBranch, Maximize2, Play, Youtube } from 'lucide-react';
 import catalogRaw from '../../data/projects.json';
 import { TradingCardItem } from '../../types/game';
 import { sound } from '../../constants/soundEffects';
@@ -29,8 +29,26 @@ const ALL_GAMES = (catalogRaw.projects as CatalogProject[]).filter((p) => p.wing
 export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpenCard, language }) => {
   const [tab, setTab] = useState<'playground' | 'videos' | 'retro'>('playground');
   const [activeGameIdx, setActiveGameIdx] = useState<number>(0);
+  const [playingGame, setPlayingGame] = useState<CatalogProject | null>(null);
+  const stageContainerRef = useRef<HTMLDivElement | null>(null);
 
   const activeGame = ALL_GAMES[activeGameIdx] || ALL_GAMES[0];
+
+  const handleLaunchInline = (game: CatalogProject) => {
+    if (!game.liveUrl) return;
+    sound.playBip(820, 0.06);
+    setPlayingGame(game);
+  };
+
+  const handleToggleFullscreen = () => {
+    const el = stageContainerRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      el.requestFullscreen?.().catch(() => {});
+    }
+  };
 
   const handlePrevGame = () => {
     sound.playBip(640, 0.04);
@@ -60,7 +78,10 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
         <div className="flex rounded-xl border border-[#1E293B] bg-[#090D16] p-1">
           <button
             type="button"
-            onClick={() => setTab('playground')}
+            onClick={() => {
+              setTab('playground');
+              setPlayingGame(null);
+            }}
             className={`rounded-lg px-3 py-1 text-[11px] font-bold transition ${
               tab === 'playground' ? 'bg-[#F59E0B] text-[#090D16]' : 'text-[#94A3B8] hover:text-white'
             }`}
@@ -69,7 +90,10 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
           </button>
           <button
             type="button"
-            onClick={() => setTab('videos')}
+            onClick={() => {
+              setTab('videos');
+              setPlayingGame(null);
+            }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-[11px] font-bold transition ${
               tab === 'videos' ? 'bg-[#F43F5E] text-white' : 'text-[#94A3B8] hover:text-white'
             }`}
@@ -79,7 +103,10 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
           </button>
           <button
             type="button"
-            onClick={() => setTab('retro')}
+            onClick={() => {
+              setTab('retro');
+              setPlayingGame(null);
+            }}
             className={`rounded-lg px-3 py-1 text-[11px] font-bold transition ${
               tab === 'retro' ? 'bg-[#8B5CF6] text-white' : 'text-[#94A3B8] hover:text-white'
             }`}
@@ -89,7 +116,60 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
         </div>
       </div>
 
-      {tab === 'playground' && activeGame ? (
+      {tab === 'playground' && playingGame ? (
+        <div
+          ref={stageContainerRef}
+          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#F59E0B]/50 bg-[#05070B]"
+        >
+          <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B101B] px-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playBip(520, 0.04);
+                  setPlayingGame(null);
+                }}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#131B2E] px-2.5 text-xs font-bold text-[#F8FAFC] transition hover:border-[#F59E0B] hover:text-[#F59E0B]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>{language === 'en' ? 'Back to Arena' : 'Quay lại'}</span>
+              </button>
+              <span className="truncate text-sm font-extrabold text-white">{playingGame.title}</span>
+              <span className="hidden sm:inline-flex items-center rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                {language === 'en' ? 'PLAYING IN PORTFOLIO' : 'CHƠI TRỰC TIẾP'}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleToggleFullscreen}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#131B2E] px-2.5 text-xs font-semibold text-[#F8FAFC] transition hover:border-[#F59E0B]"
+              >
+                <Maximize2 className="h-3.5 w-3.5 text-[#F59E0B]" />
+                <span className="hidden sm:inline">{language === 'en' ? 'Fullscreen' : 'Toàn màn hình'}</span>
+              </button>
+              <a
+                href={playingGame.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#F59E0B] px-2.5 text-xs font-bold text-[#090D16] transition hover:brightness-110"
+              >
+                <span>{language === 'en' ? 'New Tab' : 'Tab mới'}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
+
+          <iframe
+            src={playingGame.liveUrl}
+            title={playingGame.title}
+            className="w-full flex-1 border-0 bg-black"
+            allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write"
+            allowFullScreen
+          />
+        </div>
+      ) : tab === 'playground' && activeGame ? (
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
           {/* Left (7 cols): Single Large Spotlight Diorama */}
           <div className="flex min-h-0 flex-col justify-center overflow-hidden lg:col-span-7">
@@ -104,7 +184,11 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               liveUrl={activeGame.liveUrl}
               githubUrl={activeGame.githubUrl}
               heightClass="h-[340px]"
-              onClick={() => window.open(activeGame.liveUrl || activeGame.githubUrl, '_blank', 'noopener,noreferrer')}
+              onClick={() =>
+                activeGame.liveUrl
+                  ? handleLaunchInline(activeGame)
+                  : window.open(activeGame.githubUrl, '_blank', 'noopener,noreferrer')
+              }
             />
           </div>
 
@@ -190,15 +274,25 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
             {/* Action Buttons */}
             <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[#1E293B] pt-3">
               {activeGame.liveUrl && (
-                <a
-                  href={activeGame.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F59E0B] px-3 py-2 text-xs font-bold text-[#090D16] transition hover:brightness-110"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  <span>{language === 'en' ? 'Play / Try Live' : 'Chơi Ngay'}</span>
-                </a>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleLaunchInline(activeGame)}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F59E0B] px-3 py-2 text-xs font-bold text-[#090D16] transition hover:brightness-110"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>{language === 'en' ? 'Play Here' : 'Chơi Tại Đây'}</span>
+                  </button>
+                  <a
+                    href={activeGame.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={language === 'en' ? 'Open in new tab' : 'Mở ở tab mới'}
+                    className="flex items-center justify-center gap-1 rounded-xl border border-[#F59E0B]/40 bg-[#090D16] px-2.5 py-2 text-xs font-semibold text-[#F59E0B] transition hover:border-[#F59E0B]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </>
               )}
               {activeGame.githubUrl && (
                 <a
