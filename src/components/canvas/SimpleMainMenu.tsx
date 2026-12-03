@@ -741,11 +741,11 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
 
             {/* Unified Controls Bar Below Main Carousel Option */}
             <div
-              className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2.5"
+              className="mt-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2.5"
               style={{ backgroundColor: '#04060A' }}
             >
-              {/* Music: Play/Pause + Prev + Active Track (01/20) + Next */}
-              <div className="flex flex-wrap items-center gap-1.5">
+              {/* Music: Play/Pause + Prev + Fixed-Width Active Track (01/20) + Next */}
+              <div className="flex min-w-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -753,7 +753,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                     else lofiAudioEngine.play().catch(() => {});
                     sound.playTerminalClick();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F59E0B] px-3 py-1.5 font-mono text-xs font-extrabold text-[#180F0A] transition hover:bg-[#FBBF24]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#F59E0B] px-3 py-1.5 font-mono text-xs font-extrabold text-[#180F0A] transition hover:bg-[#FBBF24]"
                 >
                   {isMusicPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
                   <span>{isMusicPlaying ? (language === 'en' ? 'Pause' : 'Dừng') : (language === 'en' ? 'Play' : 'Phát')}</span>
@@ -767,7 +767,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                     sound.playBip(640, 0.04);
                   }}
                   aria-label="Previous song"
-                  className="rounded-lg border border-white/15 bg-[#111827] p-1.5 text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
+                  className="shrink-0 rounded-lg border border-white/15 bg-[#111827] p-1.5 text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
                 >
                   <SkipBack className="h-3.5 w-3.5" />
                 </button>
@@ -781,15 +781,15 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                   }}
                   title={
                     language === 'en'
-                      ? `${MOOD_CONFIGS[musicMood].instrumentLabelEn} — Click for next song`
-                      : `${MOOD_CONFIGS[musicMood].instrumentLabelVi} — Nhấn để chuyển bài`
+                      ? `${MOOD_CONFIGS[musicMood].nameEn} (${MOOD_CONFIGS[musicMood].instrumentLabelEn}) — Click for next song`
+                      : `${MOOD_CONFIGS[musicMood].nameVi} (${MOOD_CONFIGS[musicMood].instrumentLabelVi}) — Nhấn để chuyển bài`
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#F59E0B]/40 bg-[#111827] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#FDE68A] transition hover:border-[#F59E0B]"
+                  className="inline-flex w-[142px] sm:w-[180px] min-w-0 shrink-0 items-center gap-1.5 rounded-lg border border-[#F59E0B]/40 bg-[#111827] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#FDE68A] transition hover:border-[#F59E0B]"
                 >
-                  <span className="text-[#F59E0B]">
+                  <span className="shrink-0 text-[#F59E0B]">
                     {String(MOOD_ORDER.indexOf(musicMood) + 1).padStart(2, '0')}/{MOOD_ORDER.length}
                   </span>
-                  <span className="max-w-[140px] sm:max-w-[180px] truncate">
+                  <span className="min-w-0 flex-1 truncate text-left">
                     {language === 'en' ? MOOD_CONFIGS[musicMood].nameEn : MOOD_CONFIGS[musicMood].nameVi}
                   </span>
                 </button>
@@ -802,7 +802,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                     sound.playBip(720, 0.04);
                   }}
                   aria-label="Next song"
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#111827] px-2 py-1.5 font-mono text-[11px] font-bold text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-[#111827] px-2 py-1.5 font-mono text-[11px] font-bold text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
                 >
                   <span className="hidden sm:inline">{language === 'en' ? 'Next' : 'Tiếp'}</span>
                   <SkipForward className="h-3.5 w-3.5" />
@@ -810,7 +810,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
               </div>
 
               {/* Voice, EN|VI, Mute, Ask AI */}
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={onToggleVoice}
