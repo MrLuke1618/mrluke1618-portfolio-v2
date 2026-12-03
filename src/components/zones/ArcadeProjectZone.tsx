@@ -12,7 +12,6 @@ import {
   Maximize2,
   Play,
   Sparkles,
-  Trophy,
 } from 'lucide-react';
 
 interface ArcadeProjectZoneProps {
@@ -34,11 +33,11 @@ interface CatalogApp {
 }
 
 const ALL_WEB_APPS = (catalogRaw.projects as CatalogApp[]).filter((p) => p.wing !== 'ai-games');
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 4;
 
 const WING_META: Record<
   string,
-  { labelEn: string; labelVi: string; accent: string; badgeBg: string; borderHover: string; xp: string }
+  { labelEn: string; labelVi: string; accent: string; badgeBg: string; borderHover: string }
 > = {
   'creator-lab': {
     labelEn: 'CREATOR LAB',
@@ -46,7 +45,6 @@ const WING_META: Record<
     accent: '#38BDF8',
     badgeBg: 'border-sky-500/35 bg-sky-500/15 text-sky-300',
     borderHover: 'hover:border-[#38BDF8] hover:shadow-[0_0_24px_rgba(56,189,248,0.2)]',
-    xp: '+250 XP',
   },
   'growth-ops': {
     labelEn: 'GROWTH & AI OPS',
@@ -54,7 +52,6 @@ const WING_META: Record<
     accent: '#F59E0B',
     badgeBg: 'border-amber-500/35 bg-amber-500/15 text-amber-300',
     borderHover: 'hover:border-[#F59E0B] hover:shadow-[0_0_24px_rgba(245,158,11,0.2)]',
-    xp: '+300 XP',
   },
   'language-dojo': {
     labelEn: 'LANGUAGE DOJO',
@@ -62,7 +59,6 @@ const WING_META: Record<
     accent: '#A855F7',
     badgeBg: 'border-purple-500/35 bg-purple-500/15 text-purple-300',
     borderHover: 'hover:border-[#A855F7] hover:shadow-[0_0_24px_rgba(168,85,247,0.2)]',
-    xp: '+350 XP',
   },
 };
 
@@ -231,8 +227,8 @@ export const ArcadeProjectZone: React.FC<ArcadeProjectZoneProps> = ({ language }
         </div>
       </div>
 
-      {/* Gamified Web App Cards Grid */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Gamified Web App Cards — Full-Height 2x2 Grid */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 overflow-y-auto pr-1 md:grid-cols-2 md:grid-rows-2">
         {visibleApps.map((app, idx) => {
           const meta = WING_META[app.wing] || WING_META['creator-lab'];
           const levelNum = String(safePage * PAGE_SIZE + idx + 1).padStart(2, '0');
@@ -241,36 +237,39 @@ export const ArcadeProjectZone: React.FC<ArcadeProjectZoneProps> = ({ language }
           return (
             <div
               key={app.id}
-              className={`group flex flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#111827] p-3.5 shadow-lg transition-all duration-200 hover:-translate-y-0.5 ${meta.borderHover}`}
+              className={`group flex h-full flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#111827] p-4 sm:p-5 shadow-lg transition-all duration-200 hover:-translate-y-0.5 ${meta.borderHover}`}
             >
               <div>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold ${meta.badgeBg}`}>
-                    LVL {levelNum} · {language === 'en' ? meta.labelEn : meta.labelVi}
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <span className={`rounded-md border px-2.5 py-0.5 font-mono text-[10px] font-bold ${meta.badgeBg}`}>
+                    APP {levelNum} · {language === 'en' ? meta.labelEn : meta.labelVi}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-emerald-300">
-                    <Trophy className="h-3 w-3" />
-                    {meta.xp}
+                  <span className="font-mono text-[10px] font-semibold uppercase text-[#94A3B8]">
+                    {hasLive ? 'LIVE DEMO' : 'OPEN SOURCE'}
                   </span>
                 </div>
 
-                <h4 className="text-sm font-extrabold text-white transition group-hover:text-[#FDE68A]">
+                <h4 className="text-base sm:text-lg font-extrabold text-white transition group-hover:text-[#FDE68A]">
                   {app.title}
                 </h4>
 
-                <p className="mt-1 text-xs leading-snug text-[#CBD5E1]">{app.tagline}</p>
+                <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#CBD5E1]">{app.tagline}</p>
 
-                {app.highlights?.[0] && (
-                  <p className="mt-1.5 text-[11px] leading-snug text-[#94A3B8]">
-                    • {app.highlights[0]}
-                  </p>
+                {app.highlights?.length > 0 && (
+                  <div className="mt-2.5 space-y-1">
+                    {app.highlights.slice(0, 2).map((hl, i) => (
+                      <p key={i} className="text-xs leading-snug text-[#94A3B8]">
+                        • {hl}
+                      </p>
+                    ))}
+                  </div>
                 )}
 
-                <div className="mt-2.5 flex flex-wrap gap-1">
-                  {app.tech.slice(0, 3).map((t) => (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {app.tech.slice(0, 4).map((t) => (
                     <span
                       key={t}
-                      className="rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 font-mono text-[10px] text-[#94A3B8]"
+                      className="rounded border border-[#1E293B] bg-[#090D16] px-2 py-0.5 font-mono text-[10px] text-[#94A3B8]"
                     >
                       {t}
                     </span>
@@ -278,7 +277,7 @@ export const ArcadeProjectZone: React.FC<ArcadeProjectZoneProps> = ({ language }
                 </div>
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-1.5 border-t border-[#1E293B] pt-2.5">
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#1E293B] pt-3">
                 {hasLive ? (
                   <button
                     type="button"
