@@ -227,9 +227,9 @@ const SectionSpritePreview: React.FC<{ zoneId: GameZoneId; glowColor: string }> 
   return (
     <canvas
       ref={canvasRef}
-      width={200}
-      height={104}
-      className="h-24 w-full sm:h-28 sm:w-48 shrink-0 rounded-xl border border-white/15 bg-[#090D16] shadow-inner"
+      width={260}
+      height={144}
+      className="h-32 w-full sm:h-36 sm:w-64 shrink-0 rounded-xl border-2 border-[#D97706]/50 bg-[#0D0907] shadow-inner"
     />
   );
 };
@@ -446,41 +446,42 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
           </p>
         </div>
 
-        {/* Bottom-Center Single-Card Carousel + Unified Controls */}
-        <div className="mx-auto w-full max-w-[680px]">
+        {/* Bottom-Center Larger High-Contrast Carousel Card + Unified Controls */}
+        <div className="mx-auto w-full max-w-[780px]">
           <div
-            className="rounded-2xl border bg-[#0B101B]/88 p-3.5 sm:p-4 backdrop-blur-md shadow-2xl transition-colors"
+            className="rounded-2xl border-2 p-4 sm:p-5 shadow-2xl transition-colors"
             style={{
-              borderColor: `${currentZone.glowColor}66`,
-              boxShadow: `0 18px 44px rgba(0,0,0,0.72), 0 0 28px ${currentZone.glowColor}22`,
+              backgroundColor: 'rgba(24, 15, 10, 0.94)',
+              borderColor: '#D97706',
+              boxShadow: `0 22px 54px rgba(0,0,0,0.85), 0 0 32px ${currentZone.glowColor}28`,
             }}
           >
             {/* Carousel Header: Counter + Prev/Dots/Next */}
-            <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+            <div className="mb-3.5 flex items-center justify-between border-b border-[#D97706]/30 pb-3">
               <div className="flex items-center gap-2">
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-extrabold"
                   style={{
-                    borderColor: `${currentZone.glowColor}55`,
-                    backgroundColor: `${currentZone.glowColor}20`,
-                    color: currentZone.glowColor,
+                    borderColor: `${currentZone.glowColor}88`,
+                    backgroundColor: `${currentZone.glowColor}28`,
+                    color: '#FFFBEB',
                   }}
                 >
-                  {getZoneIcon(currentZone.iconName)}
+                  <span style={{ color: currentZone.glowColor }}>{getZoneIcon(currentZone.iconName)}</span>
                   <span>0{selectedIdx + 1} / 0{GAME_ZONES.length}</span>
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous section"
-                  className="rounded-lg border border-white/15 bg-white/5 p-1.5 text-[#CBD5E1] transition hover:border-white/40 hover:text-white"
+                  className="rounded-lg border border-[#D97706]/40 bg-[#2A1B12] p-2 text-[#FEF3C7] transition hover:border-[#F59E0B] hover:bg-[#3B2518]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <div className="flex items-center gap-1 px-1">
+                <div className="flex items-center gap-1.5 px-1">
                   {GAME_ZONES.map((z, idx) => (
                     <button
                       key={z.id}
@@ -491,10 +492,10 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                         onSelectZone(z.id, false);
                       }}
                       aria-label={z.titleEn}
-                      className="h-2 rounded-full transition-all"
+                      className="h-2.5 rounded-full transition-all"
                       style={{
-                        width: idx === selectedIdx ? '18px' : '8px',
-                        backgroundColor: idx === selectedIdx ? z.glowColor : 'rgba(255,255,255,0.25)',
+                        width: idx === selectedIdx ? '22px' : '9px',
+                        backgroundColor: idx === selectedIdx ? z.glowColor : 'rgba(254, 243, 199, 0.28)',
                       }}
                     />
                   ))}
@@ -503,41 +504,41 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                   type="button"
                   onClick={handleNext}
                   aria-label="Next section"
-                  className="rounded-lg border border-white/15 bg-white/5 p-1.5 text-[#CBD5E1] transition hover:border-white/40 hover:text-white"
+                  className="rounded-lg border border-[#D97706]/40 bg-[#2A1B12] p-2 text-[#FEF3C7] transition hover:border-[#F59E0B] hover:bg-[#3B2518]"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {/* Single Active Card Body: 2D Sprite Live Preview + Title/Desc + Open Button */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            {/* Single Active Card Body: Larger 2D Sprite Live Preview + Crisp Text + Open Button */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-5">
               <SectionSpritePreview zoneId={currentZone.id} glowColor={currentZone.glowColor} />
 
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>
-                  <h2 className="text-base sm:text-lg font-extrabold text-white">
+                  <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#FFFBEB]">
                     {language === 'en' ? currentZone.titleEn : currentZone.titleVi}
                   </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">
+                  <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#E7E5E4]">
                     {language === 'en' ? currentZone.subtitleEn : currentZone.subtitleVi}
                   </p>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="mt-4 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       sound.playBip(800, 0.05);
                       onSelectZone(currentZone.id, true);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-[#090D16] transition hover:brightness-110 active:scale-[0.98]"
+                    className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#090D16] shadow-lg transition hover:brightness-110 active:scale-[0.98]"
                     style={{ backgroundColor: currentZone.glowColor }}
                   >
                     <span>{language === 'en' ? 'Open Section' : 'Mở mục này'}</span>
                     <ArrowUpRight className="h-4 w-4" />
                   </button>
-                  <span className="hidden sm:inline font-mono text-[10px] text-[#94A3B8]">
+                  <span className="hidden sm:inline font-mono text-[11px] font-semibold text-[#FDE68A]/80">
                     {language === 'en' ? '[A/D] Switch · [ENTER] Open' : '[A/D] Chuyển · [ENTER] Mở'}
                   </span>
                 </div>
@@ -545,7 +546,10 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
             </div>
 
             {/* Unified Controls Bar Below Main Carousel Option */}
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+            <div
+              className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D97706]/30 px-3 py-2.5"
+              style={{ backgroundColor: '#110A07' }}
+            >
               {/* Music: Play/Pause + Lo-Fi / Elevator / Cyber */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
@@ -555,9 +559,9 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                     else lofiAudioEngine.play().catch(() => {});
                     sound.playTerminalClick();
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#F59E0B] px-2.5 py-1 font-mono text-[11px] font-bold text-[#090D16] transition hover:bg-[#FBBF24]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F59E0B] px-3 py-1.5 font-mono text-xs font-extrabold text-[#180F0A] transition hover:bg-[#FBBF24]"
                 >
-                  {isMusicPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 fill-current" />}
+                  {isMusicPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
                   <span>{isMusicPlaying ? (language === 'en' ? 'Pause' : 'Dừng') : (language === 'en' ? 'Play' : 'Phát')}</span>
                 </button>
 
@@ -569,10 +573,10 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                       lofiAudioEngine.setMood(m);
                       sound.playBip(700, 0.04);
                     }}
-                    className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition ${
+                    className={`rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-bold transition ${
                       musicMood === m
-                        ? 'border-[#F59E0B] bg-[#F59E0B]/20 text-[#FDE68A]'
-                        : 'border-white/15 bg-white/5 text-[#CBD5E1] hover:border-white/30'
+                        ? 'border-[#F59E0B] bg-[#F59E0B]/25 text-[#FDE68A]'
+                        : 'border-[#D97706]/30 bg-[#23160E] text-[#E7E5E4] hover:border-[#F59E0B]/60'
                     }`}
                   >
                     {m === 'latenight' ? 'Lo-Fi' : m === 'elevator' ? 'Elevator' : 'Cyber'}
@@ -585,25 +589,25 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                 <button
                   type="button"
                   onClick={onToggleVoice}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
                     isVoiceEnabled
-                      ? 'border-[#8B5CF6]/60 bg-[#8B5CF6]/20 text-white'
-                      : 'border-white/15 bg-white/5 text-[#CBD5E1] hover:border-white/30'
+                      ? 'border-[#F59E0B] bg-[#3B2518] text-[#FFFBEB]'
+                      : 'border-[#D97706]/30 bg-[#23160E] text-[#E7E5E4] hover:border-[#F59E0B]/60'
                   }`}
                 >
-                  <AudioLines className={`h-3.5 w-3.5 ${isVoiceSpeaking ? 'text-emerald-400 animate-pulse' : 'text-[#A78BFA]'}`} />
+                  <AudioLines className={`h-3.5 w-3.5 ${isVoiceSpeaking ? 'text-emerald-400 animate-pulse' : 'text-[#F59E0B]'}`} />
                   <span>{language === 'en' ? 'Voice' : 'Giọng'}</span>
                 </button>
 
-                <div className="flex items-center rounded-lg border border-white/15 bg-white/5 p-0.5 font-mono text-[11px] font-bold">
+                <div className="flex items-center rounded-lg border border-[#D97706]/40 bg-[#23160E] p-0.5 font-mono text-xs font-extrabold">
                   <button
                     type="button"
                     onClick={() => {
                       onSetLanguage('en');
                       sound.playBip(650, 0.04);
                     }}
-                    className={`rounded px-1.5 py-0.5 transition ${
-                      language === 'en' ? 'bg-[#8B5CF6] text-white' : 'text-[#CBD5E1] hover:text-white'
+                    className={`rounded-md px-2 py-1 transition ${
+                      language === 'en' ? 'bg-[#C2410C] text-white' : 'text-[#E7E5E4] hover:text-white'
                     }`}
                   >
                     EN
@@ -614,8 +618,8 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                       onSetLanguage('vi');
                       sound.playBip(650, 0.04);
                     }}
-                    className={`rounded px-1.5 py-0.5 transition ${
-                      language === 'vi' ? 'bg-[#8B5CF6] text-white' : 'text-[#CBD5E1] hover:text-white'
+                    className={`rounded-md px-2 py-1 transition ${
+                      language === 'vi' ? 'bg-[#F59E0B] text-[#180F0A]' : 'text-[#E7E5E4] hover:text-white'
                     }`}
                   >
                     VI
@@ -626,7 +630,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                   type="button"
                   onClick={onToggleMute}
                   aria-label={isMuted ? 'Unmute SFX' : 'Mute SFX'}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-semibold text-[#CBD5E1] transition hover:border-white/30 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D97706]/30 bg-[#23160E] px-2.5 py-1.5 text-xs font-bold text-[#E7E5E4] transition hover:border-[#F59E0B]/60 hover:text-white"
                 >
                   {isMuted ? <VolumeX className="h-3.5 w-3.5 text-rose-400" /> : <Volume2 className="h-3.5 w-3.5 text-emerald-400" />}
                   <span>{language === 'en' ? (isMuted ? 'Muted' : 'Mute') : (isMuted ? 'Tắt' : 'Âm')}</span>
@@ -638,9 +642,9 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                     sound.playTerminalClick();
                     onOpenAIDrawer();
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#8B5CF6]/50 bg-[#8B5CF6]/20 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-[#8B5CF6]/35"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#F59E0B]/60 bg-[#C2410C] px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#EA580C]"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#FEF3C7]" />
                   <span>{language === 'en' ? 'Ask AI' : 'Hỏi AI'}</span>
                 </button>
               </div>
