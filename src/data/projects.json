@@ -163,19 +163,19 @@
       "status": "playable",
       "featured": true,
       "tech": [
-        "React 19",
-        "TypeScript",
+        "React 18",
+        "JavaScript",
         "HTML5 Canvas",
         "Studio VO",
         "Web Audio"
       ],
       "highlights": [
-        "20 full episodes with 560 Studio VO lines & word-level karaoke sync",
-        "Custom 2x2 animated character expression sheets & procedural SFX",
-        "Zero-lag static bundle ready for Cloudflare Pages"
+        "20 episodes, 301 animated scenes, 560 endings, 65+ medals & 45 Studio VO cast voices across 22 languages",
+        "High-contrast Art Deco HUD, instant checkpoint rewind & [P] DEV-00 Sandbox",
+        "Live static build deployed on Cloudflare Pages & GitHub Pages"
       ],
-      "githubUrl": "https://github.com/MrLuke1618",
-      "liveUrl": "https://midnight-express-trans-siberian.pages.dev",
+      "githubUrl": "https://github.com/MrLuke1618/midnight-express-trans-siberian",
+      "liveUrl": "https://midnight-express-trans-siberian.pages.dev/",
       "pos": {
         "x": -480,
         "y": -430

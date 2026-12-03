@@ -136,6 +136,7 @@ export const i18n: { en: LanguageData; vi: LanguageData } = {
         },
     ],
     projectsData: [
+        { name: 'Midnight Express: Trans-Siberian', description: '20-episode survival-noir rail strategy visual novel with 301 scenes, 560 endings, 65+ medals, and 45 studio voices across 22 languages.', link: 'https://midnight-express-trans-siberian.pages.dev/' },
         { name: 'IELTS Sniper Simulator', description: 'An AI-powered gamified application supporting ADHD children during IELTS exam prep with simulated personalized guidance.', link: 'https://ielts-sniper-simulator-111129719916.asia-southeast1.run.app' },
         { name: 'Khang\'s Learning Universe', description: 'A gamified English learning experience built with Remix to personalize educational gameplay paths.', link: 'https://remix-khang-s-learning-universe-111129719916.asia-southeast1.run.app' },
         { name: 'Content Compass', description: 'Summarizes content trends using AI.', link: 'https://mrluke1618.github.io/content-compass' },
@@ -329,6 +330,7 @@ export const i18n: { en: LanguageData; vi: LanguageData } = {
         },
     ],
     projectsData: [
+        { name: 'Midnight Express: Trans-Siberian', description: 'Tiểu thuyết tương tác sinh tồn noir gồm 20 tập, 301 cảnh, 560 kết thúc, 65+ huy chương và 45 giọng lồng tiếng qua 22 ngôn ngữ.', link: 'https://midnight-express-trans-siberian.pages.dev/' },
         { name: 'IELTS Sniper Simulator', description: 'Ứng dụng Demo hỗ trợ trẻ ADHD trong quá trình học và luyện đề thi IELTS hiệu quả thông qua cơ chế game hóa.', link: 'https://ielts-sniper-simulator-111129719916.asia-southeast1.run.app' },
         { name: 'Khang\'s Learning Universe', description: 'Ứng dụng học tiếng Anh theo kiểu gamify tương tác xây dựng trên Remix giúp tối ưu hóa lộ trình học tập cá nhân hóa.', link: 'https://remix-khang-s-learning-universe-111129719916.asia-southeast1.run.app' },
         { name: 'Content Compass', description: 'Tóm tắt xu hướng nội dung bằng AI.', link: 'https://mrluke1618.github.io/content-compass' },

@@ -551,6 +551,19 @@ export const TRADING_CARDS: TradingCardItem[] = [
     featured: true
   },
   {
+    id: 'card-midnight-express',
+    title: 'Midnight Express: Trans-Siberian (Playable)',
+    categoryEn: 'AI Narrative & Strategy Game',
+    categoryVi: 'Game Chiến thuật & Cốt truyện AI',
+    type: 'demo',
+    url: 'https://midnight-express-trans-siberian.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', 'Visual Novel', '20 Episodes', '560 Endings'],
+    descriptionEn: '20-episode Art Deco survival-noir rail odyssey with 301 animated scenes, 45 studio voices across 22 languages, 560 endings, and 65+ brass medals.',
+    descriptionVi: 'Hành trình đường sắt sinh tồn noir 20 tập với 301 cảnh hoạt họa, 45 giọng lồng tiếng qua 22 ngôn ngữ, 560 kết thúc và 65+ huy chương đồng.',
+    featured: true
+  },
+  {
     id: 'card-playground-games-playlist',
     title: 'Google Playground AI Games Showcase',
     categoryEn: 'AI Games Video Playlist',
