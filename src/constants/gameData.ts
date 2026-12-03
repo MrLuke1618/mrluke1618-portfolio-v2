@@ -355,6 +355,32 @@ export const SKILL_TREE_DATA: SkillTreeNode[] = [
 
 export const QUEST_LOG_DATA: QuestItem[] = [
   {
+    id: 'quest-luke1618-studio',
+    role: 'FOUNDER & LEAD AI VIDEO PIPELINE ARCHITECT',
+    roleVi: 'Nhà Sáng Lập & Kỹ Sư Trưởng Kiến Trúc Pipeline Video AI',
+    company: 'Automated YouTube Video Studio (@luke1618gamer · Hanoi, Vietnam)',
+    period: 'Jul 2026 - Present',
+    periodVi: 'Tháng 7/2026 – Hiện tại',
+    status: 'Active',
+    xpReward: 4000,
+    questRank: 'S-Rank',
+    summaryEn: 'Architected a headless Python + FFmpeg + Whisper + Edge-TTS + SQLite WAL YouTube production studio producing 550+ unique videos with zero duplication.',
+    summaryVi: 'Thiết kế hệ thống sản xuất video YouTube tự động hóa hoàn toàn bằng Python, FFmpeg, Whisper, Edge-TTS và SQLite WAL với hơn 550 video độc bản.',
+    achievements: [
+      'Engineered an end-to-end headless media orchestrator (Python, FFmpeg, ffprobe) converting 1080p/4K gaming footage across 16:9 and 9:16 Shorts with multi-channel audio mixing.',
+      'Deployed OpenAI Whisper millisecond-accurate karaoke ASS subtitle alignment and zero-marginal-cost Microsoft Azure Edge-TTS multilingual voice narration.',
+      'Built SQLite Write-Ahead Logging (WAL) concurrency registry (global_video_registry.db) with hash deduplication, yt-dlp stream ingestion, Tesseract OCR classification, and Gemini API research agents.'
+    ],
+    achievementsVi: [
+      'Xây dựng engine điều phối media headless bằng Python, FFmpeg và ffprobe xử lý cảnh quay 1080p/4K linh hoạt 16:9 và 9:16 Shorts kèm hòa âm đa kênh.',
+      'Triển khai căn chỉnh phụ đề karaoke ASS chính xác từng mili-giây bằng OpenAI Whisper và tổng hợp giọng đọc đa ngôn ngữ Microsoft Azure Edge-TTS.',
+      'Thiết kế cơ sở dữ liệu SQLite WAL (global_video_registry.db) chống trùng lặp, thu thập stream yt-dlp, phân loại khung hình Tesseract OCR và trợ lý nghiên cứu Gemini API.'
+    ],
+    lootLinks: [
+      { name: 'YouTube Studio (@luke1618gamer)', url: 'https://www.youtube.com/@luke1618gamer', type: 'youtube' }
+    ]
+  },
+  {
     id: 'quest-chuyen',
     role: 'MULTIMEDIA STRATEGIST & AI CONTENT CREATOR',
     roleVi: 'Chiến Lược Gia Đa Phương Tiện & Sáng Tạo Nội Dung AI',
@@ -395,17 +421,17 @@ export const QUEST_LOG_DATA: QuestItem[] = [
     status: 'Completed',
     xpReward: 1800,
     questRank: 'A-Rank',
-    summaryEn: 'Pioneered Style-Lock generation frameworks across Flow AI, Higgsfield, and ElevenLabs to compress production cycles while enhancing aesthetic consistency.',
-    summaryVi: 'Tiên phong thiết lập khung Style-Lock trên Flow AI, Higgsfield và ElevenLabs, rút ngắn chu kỳ sản xuất và đảm bảo tính nhất quán.',
+    summaryEn: 'Pioneered Style-Lock generation frameworks across Flow AI, Higgsfield, and ElevenLabs to cut production cycles by 60% while enhancing aesthetic consistency.',
+    summaryVi: 'Tiên phong thiết lập khung Style-Lock trên Flow AI, Higgsfield và ElevenLabs, rút ngắn 60% chu kỳ sản xuất và đảm bảo tính nhất quán.',
     achievements: [
-      'Utilized cutting-edge AI pipelines (Flow AI, Higgsfield, ElevenLabs) to compress video creation lifecycles.',
+      'Utilized cutting-edge AI pipelines (Flow AI, Higgsfield, ElevenLabs) to compress video creation lifecycles by 60%.',
       'Conceptualized and integrated "Style-Lock" rules guaranteeing continuity across backgrounds, color grades, and characters.',
-      'Standardized lean post-production procedures blending cinematic pacing with AI components.'
+      'Standardized lean post-production procedures on CapCut blending cinematic pacing with AI components.'
     ],
     achievementsVi: [
-      'Ứng dụng các quy trình AI video tiên tiến nhất (Flow AI, Higgsfield, ElevenLabs) để rút ngắn chu kỳ sản xuất nội dung.',
+      'Ứng dụng các quy trình AI video tiên tiến nhất (Flow AI, Higgsfield, ElevenLabs) để rút ngắn 60% chu kỳ sản xuất nội dung.',
       'Thiết lập và chuẩn hóa bộ quy tắc "Style-Lock" đảm bảo tính đồng nhất tuyệt đối về bối cảnh, bảng màu và nhân vật xuyên suốt các cảnh quay.',
-      'Xây dựng quy trình hậu kỳ tinh gọn, kết hợp hài hòa giữa nhịp điệu điện ảnh chuyên nghiệp và các công cụ AI thế hệ mới.'
+      'Xây dựng quy trình hậu kỳ tinh gọn trên CapCut, kết hợp hài hòa giữa nhịp điệu điện ảnh chuyên nghiệp và các công cụ AI thế hệ mới.'
     ],
     lootLinks: [
       { name: 'AI HTML Video Showcase (Remotion · Hyperframes)', url: 'https://www.youtube.com/shorts/SfQYA6_Maw4', type: 'youtube' },
@@ -414,25 +440,25 @@ export const QUEST_LOG_DATA: QuestItem[] = [
   },
   {
     id: 'quest-duonglinh',
-    role: 'COMMUNICATIONS SPECIALIST',
-    roleVi: 'Chuyên Viên Truyền Thông & Hậu Kỳ',
+    role: 'COMMUNICATIONS SPECIALIST & PROJECT COORDINATOR',
+    roleVi: 'Chuyên Viên Truyền Thông & Quản Trị Dự Án',
     company: 'Duong Linh Group (Hai Phong, Vietnam)',
     period: 'Dec 2025 - Jan 2026',
     periodVi: 'Tháng 12/2025 - Tháng 1/2026',
     status: 'Completed',
     xpReward: 2000,
     questRank: 'A-Rank',
-    summaryEn: 'Led 4K corporate video productions, authored technical factory training handbooks, and managed digital brand layouts.',
-    summaryVi: 'Chỉ đạo sản xuất video doanh nghiệp 4K, biên soạn sổ tay đào tạo kỹ thuật an toàn nhà máy và quản lý bộ nhận diện số.',
+    summaryEn: 'Led 4K corporate video productions, authored technical factory training handbooks, and coordinated green/sustainability field data.',
+    summaryVi: 'Chỉ đạo sản xuất video doanh nghiệp 4K, biên soạn sổ tay đào tạo kỹ thuật an toàn nhà máy và điều phối dữ liệu dự án xanh.',
     achievements: [
       'Styled entire digital brand layouts and printed collateral alongside 4K corporate video productions.',
-      'Penned and published comprehensive training packets for the An Lac factory, detailing technical and safety standards.',
-      'Led multimedia coverage for critical enterprise milestones and coordinated CSR initiatives.'
+      'Penned and published comprehensive training packets for the An Lac factory (ISO quality & workplace safety).',
+      'Led multimedia coverage for enterprise milestones, CSR campaigns, and international export weighbridge data coordination.'
     ],
     achievementsVi: [
       'Thiết kế toàn bộ ấn phẩm số, ấn phẩm in ấn và chỉ đạo sản xuất các thước phim giới thiệu doanh nghiệp chuẩn 4K.',
-      'Biên soạn và xuất bản bộ cẩm nang đào tạo kỹ thuật an toàn toàn diện cho nhà máy An Lạc, đáp ứng tiêu chuẩn công nghiệp khắt khe.',
-      'Chủ trì chiến dịch truyền thông đa phương tiện cho các dấu mốc doanh nghiệp trọng điểm và điều phối các chương trình CSR vì cộng đồng.'
+      'Biên soạn và xuất bản bộ cẩm nang đào tạo kỹ thuật an toàn toàn diện cho nhà máy An Lạc (ISO & An toàn lao động).',
+      'Chủ trì chiến dịch truyền thông đa phương tiện, điều phối hiện trường các dự án xanh, tái trồng rừng và dữ liệu trạm cân xuất khẩu.'
     ],
     lootLinks: [
       { name: 'Google Drive Enterprise Folder', url: 'https://drive.google.com/drive/folders/1kLUYpGsSFCWE6-R4HZf7keQ5tPZVxef9?usp=drive_link', type: 'drive' }
@@ -441,7 +467,7 @@ export const QUEST_LOG_DATA: QuestItem[] = [
   {
     id: 'quest-avada',
     role: 'CONTENT CREATOR & AI TOOL BUILDER',
-    roleVi: 'Chuyên Viên Nội Dung & Xây Dựng Công Cụ AI',
+    roleVi: 'Chuyên Viên Sáng Tạo Nội Dung & Công Cụ AI',
     company: 'Avada Commerce (Hanoi, Vietnam)',
     period: 'Oct 2025 - Oct 2025',
     periodVi: 'Tháng 10/2025',
@@ -452,34 +478,120 @@ export const QUEST_LOG_DATA: QuestItem[] = [
     summaryVi: 'Xây dựng công cụ AI nội bộ gồm Shopify Growth Video Idea Generator và Customer Review Summarizer để tự động hóa phễu tăng trưởng.',
     achievements: [
       'Spearheaded internal AI product workflows, creating specialized tools like Shopify Growth Video Idea Generator.',
-      'Directed content blueprints on YouTube, structuring agile video production methods to increase channel traction.'
+      'Directed content blueprints on YouTube, structuring agile video production methods and SEO optimization.'
     ],
     achievementsVi: [
       'Khởi xướng và phát triển các công cụ AI nội bộ chuyên biệt như Shopify Growth Video Idea Generator giúp đội ngũ marketing tăng tốc lên ý tưởng.',
-      'Chỉ đạo định hướng nội dung trên kênh YouTube, thiết lập quy trình sản xuất video linh hoạt nhằm gia tăng tỷ lệ tiếp cận và chuyển đổi.'
+      'Chỉ đạo định hướng nội dung dài hạn trên kênh YouTube, tối ưu hóa quy trình quay dựng và SEO video.'
+    ]
+  },
+  {
+    id: 'quest-tbgroup',
+    role: 'ENGLISH EDITOR',
+    roleVi: 'Biên Tập Viên Tiếng Anh',
+    company: 'TB Group (Hanoi, Vietnam)',
+    period: 'Jul 2023 - Jan 2024',
+    periodVi: 'Tháng 7/2023 – Tháng 1/2024',
+    status: 'Completed',
+    xpReward: 1700,
+    questRank: 'A-Rank',
+    summaryEn: 'Edited and proofread 400+ academic, economics, and technology articles in 6 months while establishing internal editorial standards.',
+    summaryVi: 'Hiệu đính và biên tập hơn 400 bài viết học thuật, kinh tế và công nghệ trong 6 tháng, xây dựng quy chuẩn biên tập nội bộ.',
+    achievements: [
+      'Edited and refined over 400 academic, economic, and technology articles within 6 months.',
+      'Established internal editorial style guidelines and collaborated cross-functionally to boost publishing throughput.'
+    ],
+    achievementsVi: [
+      'Trực tiếp hiệu đính, biên tập hơn 400 bài viết học thuật, kinh tế và công nghệ chỉ trong 6 tháng.',
+      'Xây dựng quy chuẩn biên tập nội bộ và phối hợp chặt chẽ giữa các phòng ban để nâng cao năng suất xuất bản.'
+    ]
+  },
+  {
+    id: 'quest-cryptoday',
+    role: 'NEWS EDITOR & MARKET ANALYST',
+    roleVi: 'Biên Tập Viên Tin Tức & Phân Tích Thị Trường',
+    company: 'Cryptoday Vietnam (Hanoi, Vietnam)',
+    period: 'Jun 2022 - May 2023',
+    periodVi: 'Tháng 6/2022 – Tháng 5/2023',
+    status: 'Completed',
+    xpReward: 2400,
+    questRank: 'S-Rank',
+    summaryEn: 'Authored 1,000+ deep-dive articles on Cryptocurrency, Blockchain, and Digital Economy, driving massive organic search traffic.',
+    summaryVi: 'Nghiên cứu và sáng tạo hơn 1.000 bài viết chuyên sâu về Tiền mã hóa, Blockchain và Kinh tế số, mang lại lượng truy cập tự nhiên bùng nổ.',
+    achievements: [
+      'Researched and authored 1,000+ in-depth articles covering Cryptocurrency, Blockchain, and Digital Economy.',
+      'Interviewed founders and technical leaders, translating complex whitepapers into accessible editorial reports.',
+      'Built internal Canva infographic guidelines and onboarding playbooks to accelerate editorial ramp-up.'
+    ],
+    achievementsVi: [
+      'Nghiên cứu và sáng tạo hơn 1.000 bài viết chuyên sâu về thị trường Tiền mã hóa, Blockchain và Kinh tế số.',
+      'Trực tiếp phỏng vấn các nhà sáng lập, chuyên gia công nghệ và chuyển hóa tài liệu whitepaper phức tạp thành nội dung đại chúng.',
+      'Thiết kế bộ quy chuẩn đồ họa thông tin và tài liệu đào tạo tác nghiệp trên Canva cho nhân sự mới.'
+    ]
+  },
+  {
+    id: 'quest-eci',
+    role: 'VIDEO EDITOR & MEDIA TEAM LEAD',
+    roleVi: 'Biên Tập Viên Video',
+    company: 'ECI Holdings JSC (Hanoi, Vietnam)',
+    period: 'Feb 2022 - Apr 2022',
+    periodVi: 'Tháng 2/2022 – Tháng 4/2022',
+    status: 'Completed',
+    xpReward: 1500,
+    questRank: 'A-Rank',
+    summaryEn: 'Led a 4-person media production team to deliver 52 digital finance & blockchain videos on schedule, boosting engagement by 40%.',
+    summaryVi: 'Dẫn dắt nhóm sản xuất 4 nhân sự hoàn thành đúng tiến độ 52 video tài chính số & blockchain, tăng 40% tỷ lệ tương tác.',
+    achievements: [
+      'Led a 4-person media production team delivering 52 high-clarity digital finance and blockchain videos.',
+      'Directed tutorial video formats that increased audience interaction and watch time by 40%.'
+    ],
+    achievementsVi: [
+      'Dẫn dắt nhóm sản xuất 4 nhân sự hoàn thành đúng tiến độ 52 video chuyên sâu về tài chính số và blockchain.',
+      'Chỉ đạo sản xuất các video hướng dẫn (tutorials), giúp tăng 40% tỷ lệ tương tác và thời lượng xem.'
+    ]
+  },
+  {
+    id: 'quest-pinetree',
+    role: 'VIDEO EDITOR (PART TIME)',
+    roleVi: 'Biên Tập Viên Video (Bán Thời Gian)',
+    company: 'Pinetree Securities (Hanoi, Vietnam)',
+    period: 'Dec 2020 - Apr 2021',
+    periodVi: 'Tháng 12/2020 – Tháng 4/2021',
+    status: 'Completed',
+    xpReward: 1400,
+    questRank: 'A-Rank',
+    summaryEn: 'Produced subtitled financial education videos, motion graphics, thumbnails, color grading, and audio mastering for YouTube.',
+    summaryVi: 'Thực hiện phụ đề, đồ họa chuyển động, thiết kế thumbnail, chỉnh màu và chuẩn hóa âm thanh cho các video chứng khoán trên YouTube.',
+    achievements: [
+      'Delivered motion graphics, subtitles, and high-CTR thumbnails for stock market education videos under strict compliance deadlines.',
+      'Applied broadcast color grading and audio normalization praised by leadership and retail investors.'
+    ],
+    achievementsVi: [
+      'Thực hiện chèn phụ đề, đồ họa chuyển động (motion graphics) và thiết kế thumbnail cho các video kiến thức chứng khoán trên YouTube.',
+      'Ứng dụng kỹ thuật chỉnh màu chuyên nghiệp và chuẩn hóa âm thanh, nhận đánh giá cao từ ban lãnh đạo và khách hàng.'
     ]
   },
   {
     id: 'quest-lotus',
-    role: 'VIDEO EDITOR (FULL TIME)',
-    roleVi: 'Chuyên Viên Biên Tập Video (Toàn Thời Gian)',
+    role: 'SENIOR VIDEO EDITOR (FULL TIME)',
+    roleVi: 'Biên Tập Viên Video Cao Cấp (Toàn Thời Gian)',
     company: 'Lotus Media (Hanoi, Vietnam)',
     period: 'Oct 2018 - Jan 2022',
     periodVi: 'Tháng 10/2018 - Tháng 1/2022',
     status: 'Completed',
     xpReward: 3500,
     questRank: 'S-Rank',
-    summaryEn: 'Grew YouTube channel from 1,000 to 72,000 subscribers through viral narrative editing, high-retention pacing, and end-to-end post-production.',
-    summaryVi: 'Tăng trưởng kênh YouTube từ 1.000 lên 72.000 người đăng ký nhờ kỹ thuật dựng video giữ chân người xem và quản lý hậu kỳ chuyên nghiệp.',
+    summaryEn: 'Grew YouTube channel from 1,000 to 72,000+ subscribers (+7,100%) through viral narrative editing, high-retention pacing, and end-to-end post-production.',
+    summaryVi: 'Tăng trưởng kênh YouTube từ 1.000 lên hơn 72.000 người đăng ký (+7.100%) nhờ kỹ thuật dựng video giữ chân người xem và quản lý hậu kỳ chuyên nghiệp.',
     achievements: [
-      'Led video editing projects from storyboard to final format.',
-      'Increased YouTube subscribers from 1,000 to 72,000.',
-      'Managed multiple channels, enhancing audience interaction and engagement.'
+      'Led end-to-end video editing projects from storyboard to final color grading and digital audio mastering.',
+      'Increased primary YouTube channel subscribers from 1,000 to 72,000+ (+7,100% growth).',
+      'Managed multiple parallel digital channels, optimizing hooks, pacing, and YouTube retention algorithms.'
     ],
     achievementsVi: [
-      'Chủ trì toàn bộ quy trình biên tập video từ kịch bản phân cảnh đến thành phẩm cuối cùng.',
-      'Tăng trưởng ngoạn mục kênh YouTube từ 1.000 lên hơn 72.000 người đăng ký thực tế nhờ kỹ thuật dựng video giữ chân người xem đỉnh cao.',
-      'Quản lý đa kênh nội dung số, thúc đẩy mức độ tương tác và thảo luận sôi nổi của cộng đồng người xem.'
+      'Giám sát toàn bộ quy trình hậu kỳ từ storyboard kịch bản phân cảnh, dựng thô, làm màu đến hòa âm kỹ thuật số.',
+      'Tăng trưởng ngoạn mục kênh YouTube chính từ 1.000 lên hơn 72.000 người đăng ký thực tế (tăng trưởng 7.100%).',
+      'Quản lý đồng thời nhiều kênh nội dung số, tối ưu nhịp điệu cắt dựng (pacing), hook mở đầu và thuật toán giữ chân người xem.'
     ]
   }
 ];

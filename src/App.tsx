@@ -189,6 +189,7 @@ export const App: React.FC = () => {
         onSelectZone={(z) => handleSelectZone(z, true)}
         onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
         ecosystemXp={ecosystemXp}
+        minimalMode={!openBuildingZone}
       />
 
       {/* Simple, Responsive Main Menu (9:16 Mobile & 16:9 Desktop) */}

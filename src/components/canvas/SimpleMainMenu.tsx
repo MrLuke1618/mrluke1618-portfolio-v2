@@ -103,13 +103,13 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
       <div className="w-full max-w-5xl">
         {/* Clean Intro Header */}
         <div className="mb-6 sm:mb-8 text-center">
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
             {language === 'vi' ? 'CAO MINH HOÀNG' : 'HOANG CAO MINH'}
           </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#94A3B8]">
+          <p className="mt-2 text-xs sm:text-sm font-medium text-[#CBD5E1]">
             {language === 'en'
-              ? 'AI Game Director · Multimedia Strategist · Creative Technologist'
-              : 'Đạo diễn Game AI · Chiến lược gia Đa phương tiện · Kỹ sư Sáng tạo'}
+              ? 'AI Content Creator · AI Video Automation Engineer · Multimedia Strategist'
+              : 'Chuyên Viên Sáng Tạo Nội Dung AI · Kỹ Sư Tự Động Hóa Video AI · Chiến Lược Gia Đa Phương Tiện'}
           </p>
         </div>
 
