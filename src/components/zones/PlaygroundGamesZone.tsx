@@ -174,7 +174,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>{language === 'en' ? 'Back to Arena' : 'Quay lại'}</span>
               </button>
-              <span className="truncate text-sm font-extrabold text-white">{playingGame.title}</span>
+              <span className="text-sm font-extrabold text-white">{playingGame.title}</span>
               <span className="hidden sm:inline-flex items-center rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
                 {language === 'en' ? '16:9 PLAYABLE STAGE' : 'CHƠI TRỰC TIẾP 16:9'}
               </span>
@@ -266,8 +266,12 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                     <div className="font-mono text-xs font-extrabold uppercase tracking-wider text-[#FDE68A]">
                       {String(activeGameIdx + 1).padStart(2, '0')}. {activeGame.title}
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-[#CBD5E1]">{activeGame.tagline}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-[#CBD5E1]">{activeGame.tagline}</p>
                   </div>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F59E0B]/60 bg-[#090D16]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#F59E0B] transition group-hover:bg-[#F59E0B] group-hover:text-[#090D16]">
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>{activeGame.liveUrl ? (language === 'en' ? 'PLAY NOW' : 'CHƠI NGAY') : 'GITHUB'}</span>
+                  </span>
                 </div>
               </div>
             ) : (
@@ -293,12 +297,21 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
 
           {/* Right (4 cols): Compact Details & 2x2 Even Action Grid */}
           <div className="flex min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 lg:col-span-4">
-            {/* Carousel Switcher Bar — Scales cleanly for 4 to 50+ games */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] pb-3">
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="shrink-0 font-mono text-xs font-bold text-[#F59E0B]">
-                  {String(activeGameIdx + 1).padStart(2, '0')} / {String(ALL_GAMES.length).padStart(2, '0')}
-                </span>
+            {/* Carousel Switcher Bar — Dropdown Centered Between Arrows */}
+            <div className="flex shrink-0 items-center gap-2 border-b border-[#1E293B] pb-3">
+              <span className="shrink-0 font-mono text-xs font-bold text-[#F59E0B]">
+                {String(activeGameIdx + 1).padStart(2, '0')} / {String(ALL_GAMES.length).padStart(2, '0')}
+              </span>
+
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handlePrevGame}
+                  aria-label="Previous game"
+                  className="shrink-0 rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#F59E0B] hover:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
                 <select
                   aria-label={language === 'en' ? 'Select game' : 'Chọn game'}
                   value={activeGameIdx}
@@ -307,7 +320,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                     setActiveGameIdx(idx);
                     sound.playBip(680 + idx * 30, 0.04);
                   }}
-                  className="h-7 min-w-0 flex-1 max-w-[175px] cursor-pointer truncate rounded-lg border border-[#334155] bg-[#090D16] px-2 text-xs font-semibold text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
+                  className="h-8 min-w-0 flex-1 cursor-pointer rounded-lg border border-[#334155] bg-[#090D16] px-2 text-xs font-semibold text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
                 >
                   {ALL_GAMES.map((g, idx) => (
                     <option key={g.id} value={idx} className="bg-[#090D16] text-[#F8FAFC]">
@@ -315,31 +328,11 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                     </option>
                   ))}
                 </select>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleRandomBoot}
-                  title={language === 'en' ? 'Pick a random game and boot it now' : 'Chọn ngẫu nhiên và chơi ngay'}
-                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-[#090D16]"
-                >
-                  <Shuffle className="h-3.5 w-3.5" />
-                  <span>{language === 'en' ? 'Random' : 'Ngẫu nhiên'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePrevGame}
-                  aria-label="Previous game"
-                  className="rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#F59E0B] hover:text-white"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
                 <button
                   type="button"
                   onClick={handleNextGame}
                   aria-label="Next game"
-                  className="rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#F59E0B] hover:text-white"
+                  className="shrink-0 rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#F59E0B] hover:text-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -393,34 +386,9 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               </div>
             </div>
 
-            {/* Action Buttons — Even 2x2 Grid with Distinct Hover Highlights */}
+            {/* Action Buttons — Row 1: GitHub + Play Full Page | Row 2: Random + Gameplay Videos */}
             <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#1E293B] pt-3">
-              {activeGame.liveUrl ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => handleLaunchInline(activeGame)}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B] bg-[#F59E0B] px-3 text-xs font-bold text-[#090D16] transition hover:bg-[#FBBF24] hover:shadow-[0_0_16px_rgba(251,191,36,0.4)]"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>{language === 'en' ? 'Play Here' : 'Chơi Tại Đây'}</span>
-                  </button>
-                  <a
-                    href={activeGame.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-bold text-[#F8FAFC] transition hover:border-[#F59E0B] hover:bg-[#F59E0B]/15 hover:text-[#FDE68A]"
-                  >
-                    <span>{language === 'en' ? 'Play Full Page' : 'Mở Toàn Trang'}</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </>
-              ) : (
-                <div className="col-span-2 flex h-10 items-center justify-center rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-semibold text-[#94A3B8]">
-                  {language === 'en' ? 'Live Link Coming Soon' : 'Sắp Ra Mắt'}
-                </div>
-              )}
-              {activeGame.githubUrl && (
+              {activeGame.githubUrl ? (
                 <a
                   href={activeGame.githubUrl}
                   target="_blank"
@@ -431,7 +399,35 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                   <span>GitHub</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
+              ) : (
+                <div className="flex h-10 items-center justify-center rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-semibold text-[#94A3B8]">
+                  GitHub N/A
+                </div>
               )}
+              {activeGame.liveUrl ? (
+                <a
+                  href={activeGame.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/60 bg-[#0B101B] px-3 text-xs font-bold text-[#FDE68A] transition hover:border-[#F59E0B] hover:bg-[#F59E0B]/15 hover:text-white"
+                >
+                  <span>{language === 'en' ? 'Play Full Page' : 'Mở Toàn Trang'}</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              ) : (
+                <div className="flex h-10 items-center justify-center rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-semibold text-[#94A3B8]">
+                  {language === 'en' ? 'Live Link Coming Soon' : 'Sắp Ra Mắt'}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={handleRandomBoot}
+                title={language === 'en' ? 'Pick a random game and boot it now' : 'Chọn ngẫu nhiên và chơi ngay'}
+                className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-[#090D16]"
+              >
+                <Shuffle className="h-3.5 w-3.5" />
+                <span>{language === 'en' ? 'Random' : 'Ngẫu nhiên'}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setTab('videos')}
@@ -462,7 +458,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                 <span className="mr-2 rounded border border-rose-500/35 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FDA4AF]">
                   {String(activeVideoIdx + 1).padStart(2, '0')} / {String(PLAYGROUND_PLAYLIST_VIDEOS.length).padStart(2, '0')}
                 </span>
-                <span className="truncate text-xs font-bold text-white">{activeVideo.title}</span>
+                <span className="text-xs font-bold text-white">{activeVideo.title}</span>
               </div>
               <a
                 href={`https://www.youtube.com/watch?v=${activeVideo.videoId}&list=${PLAYGROUND_PLAYLIST_ID}`}
@@ -516,11 +512,11 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                         <span className="font-mono text-[10px] font-bold text-[#F43F5E]">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
-                        <span className="truncate text-[10px] font-bold uppercase tracking-wider text-[#FDE68A]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#FDE68A]">
                           {vid.gameLabel}
                         </span>
                       </div>
-                      <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-[#F8FAFC]">
+                      <p className="mt-0.5 text-xs font-semibold leading-snug text-[#F8FAFC]">
                         {vid.title}
                       </p>
                     </div>

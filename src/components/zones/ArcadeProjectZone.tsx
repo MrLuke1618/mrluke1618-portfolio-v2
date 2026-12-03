@@ -110,7 +110,7 @@ export const ArcadeProjectZone: React.FC<ArcadeProjectZoneProps> = ({ language }
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>{language === 'en' ? 'Back to Web Apps' : 'Quay lại'}</span>
               </button>
-              <span className="truncate text-sm font-extrabold text-white">{launchedApp.title}</span>
+              <span className="text-sm font-extrabold text-white">{launchedApp.title}</span>
               <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-purple-500/35 bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300">
                 <Sparkles className="h-3 w-3" />
                 <span>{language === 'en' ? 'GAMIFIED APP SANDBOX' : 'CHẠY TRỰC TIẾP'}</span>
@@ -254,14 +254,14 @@ export const ArcadeProjectZone: React.FC<ArcadeProjectZoneProps> = ({ language }
                   </span>
                 </div>
 
-                <h4 className="line-clamp-1 text-sm font-extrabold text-white transition group-hover:text-[#FDE68A]">
+                <h4 className="text-sm font-extrabold text-white transition group-hover:text-[#FDE68A]">
                   {app.title}
                 </h4>
 
-                <p className="mt-1 line-clamp-2 text-xs leading-snug text-[#CBD5E1]">{app.tagline}</p>
+                <p className="mt-1 text-xs leading-snug text-[#CBD5E1]">{app.tagline}</p>
 
                 {app.highlights?.[0] && (
-                  <p className="mt-1.5 line-clamp-1 text-[11px] text-[#94A3B8]">
+                  <p className="mt-1.5 text-[11px] leading-snug text-[#94A3B8]">
                     • {app.highlights[0]}
                   </p>
                 )}
