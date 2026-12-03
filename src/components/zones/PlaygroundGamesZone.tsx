@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Gamepad2, GitBranch, Maximize2, Play, Shuffle, Youtube } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Gamepad2, GitBranch, Play, Shuffle, Youtube } from 'lucide-react';
 import catalogRaw from '../../data/projects.json';
 import { TradingCardItem } from '../../types/game';
 import { sound } from '../../constants/soundEffects';
@@ -66,23 +66,43 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
   const [activeVideoIdx, setActiveVideoIdx] = useState<number>(0);
   const [playingGame, setPlayingGame] = useState<CatalogProject | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
+  const enteredFullscreenRef = useRef(false);
 
   const activeGame = ALL_GAMES[activeGameIdx] || ALL_GAMES[0];
   const activeVideo = PLAYGROUND_PLAYLIST_VIDEOS[activeVideoIdx] || PLAYGROUND_PLAYLIST_VIDEOS[0];
+
+  useEffect(() => {
+    if (!playingGame) {
+      enteredFullscreenRef.current = false;
+      return;
+    }
+    const handleFsChange = () => {
+      if (document.fullscreenElement) {
+        enteredFullscreenRef.current = true;
+      } else if (enteredFullscreenRef.current) {
+        enteredFullscreenRef.current = false;
+        setPlayingGame(null);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.fullscreenElement) {
+        setPlayingGame(null);
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFsChange);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [playingGame]);
 
   const handleLaunchInline = (game: CatalogProject) => {
     if (!game.liveUrl) return;
     sound.playBip(820, 0.06);
     setPlayingGame(game);
-  };
-
-  const handleToggleFullscreen = () => {
-    const el = stageContainerRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else {
-      el.requestFullscreen?.().catch(() => {});
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
     }
   };
 
@@ -103,7 +123,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
     const pick = pool[Math.floor(Math.random() * pool.length)];
     sound.playBip(880, 0.07);
     setActiveGameIdx(pick.idx);
-    setPlayingGame(pick.g);
+    handleLaunchInline(pick.g);
   };
 
   return (
@@ -160,59 +180,15 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
       {tab === 'playground' && playingGame && typeof document !== 'undefined' && createPortal(
         <div
           ref={stageContainerRef}
-          className="fixed inset-0 z-[120] flex flex-col bg-[#030508]"
+          className="fixed inset-0 z-[120] bg-black"
         >
-          <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B101B] px-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playBip(520, 0.04);
-                  setPlayingGame(null);
-                }}
-                className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#131B2E] px-2.5 text-xs font-bold text-[#F8FAFC] transition hover:border-[#F59E0B] hover:text-[#F59E0B]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{language === 'en' ? 'Back to Arena' : 'Quay lại'}</span>
-              </button>
-              <span className="text-sm font-extrabold text-white">{playingGame.title}</span>
-              <span className="hidden sm:inline-flex items-center rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
-                {language === 'en' ? '16:9 PLAYABLE STAGE' : 'CHƠI TRỰC TIẾP 16:9'}
-              </span>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleToggleFullscreen}
-                className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#131B2E] px-2.5 text-xs font-semibold text-[#F8FAFC] transition hover:border-[#F59E0B]"
-              >
-                <Maximize2 className="h-3.5 w-3.5 text-[#F59E0B]" />
-                <span className="hidden sm:inline">{language === 'en' ? 'Fullscreen' : 'Toàn màn hình'}</span>
-              </button>
-              <a
-                href={playingGame.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#F59E0B] px-2.5 text-xs font-bold text-[#090D16] transition hover:brightness-110"
-              >
-                <span>{language === 'en' ? 'Play Full Page' : 'Mở Toàn Trang'}</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            </div>
-          </div>
-
-          <div className="flex min-h-0 flex-1 items-center justify-center bg-[#030508] p-0.5 sm:p-1">
-            <div className="aspect-video h-full max-h-full w-auto max-w-full overflow-hidden rounded-lg border border-[#1E293B] bg-black shadow-2xl">
-              <iframe
-                src={playingGame.liveUrl}
-                title={playingGame.title}
-                className="h-full w-full border-0"
-                allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write"
-                allowFullScreen
-              />
-            </div>
-          </div>
+          <iframe
+            src={playingGame.liveUrl}
+            title={playingGame.title}
+            className="h-full w-full border-0"
+            allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write"
+            allowFullScreen
+          />
         </div>,
         document.body
       )}
