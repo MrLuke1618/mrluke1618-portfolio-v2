@@ -26,13 +26,45 @@ interface CatalogProject {
 
 const ALL_GAMES = (catalogRaw.projects as CatalogProject[]).filter((p) => p.wing === 'ai-games');
 
+interface PlaylistVideoItem {
+  videoId: string;
+  title: string;
+  gameLabel: string;
+}
+
+const PLAYGROUND_PLAYLIST_ID = 'PLFGWt830Li18';
+const PLAYGROUND_PLAYLIST_VIDEOS: PlaylistVideoItem[] = [
+  {
+    videoId: 'oB6XYcK7N6Y',
+    title: 'I Built a 28-Ending Noir Train Game in Google Playground | Midnight Express Trans-Siberian',
+    gameLabel: 'Midnight Express',
+  },
+  {
+    videoId: 'uE4w3at_kN8',
+    title: '34 Provinces, 34 Mini-Games & Spirit Wings - Echoes of Vietnam | Google Playground',
+    gameLabel: 'Echoes of Vietnam',
+  },
+  {
+    videoId: '-bvwHSLfl1g',
+    title: 'I Built a 50-Worker Survival RPG With 80 Cutscenes in Google Playground | Last Shift Protocol',
+    gameLabel: 'Last Shift Protocol',
+  },
+  {
+    videoId: '-mc8ppKRK10',
+    title: 'I Built a Stick Figure Football Game With 16 Modes in Google Playground | Football: Fantastic FCs',
+    gameLabel: 'Football: Fantastic FCs',
+  },
+];
+
 export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpenCard, language }) => {
   const [tab, setTab] = useState<'playground' | 'videos' | 'retro'>('playground');
   const [activeGameIdx, setActiveGameIdx] = useState<number>(0);
+  const [activeVideoIdx, setActiveVideoIdx] = useState<number>(0);
   const [playingGame, setPlayingGame] = useState<CatalogProject | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
 
   const activeGame = ALL_GAMES[activeGameIdx] || ALL_GAMES[0];
+  const activeVideo = PLAYGROUND_PLAYLIST_VIDEOS[activeVideoIdx] || PLAYGROUND_PLAYLIST_VIDEOS[0];
 
   const handleLaunchInline = (game: CatalogProject) => {
     if (!game.liveUrl) return;
@@ -319,53 +351,98 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
         </div>
       ) : tab === 'videos' ? (
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden lg:grid-cols-12">
-          <div className="flex min-h-0 overflow-hidden rounded-2xl border border-[#1E293B] bg-[#090D16] lg:col-span-8">
-            <iframe
-              src="https://www.youtube.com/embed/videoseries?list=PLFGWt830Li18&rel=0&modestbranding=1"
-              title="Google Playground AI Games Showcase Playlist"
-              className="h-full w-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+          {/* Left (8 cols): Strict 16:9 Widescreen Player Container so thumbnails/video never crop */}
+          <div className="flex min-h-0 flex-col justify-center overflow-hidden rounded-2xl border border-[#1E293B] bg-[#05070B] p-2 lg:col-span-8">
+            <div className="mx-auto aspect-video w-full max-h-full overflow-hidden rounded-xl bg-black shadow-2xl">
+              <iframe
+                key={activeVideo.videoId}
+                src={`https://www.youtube.com/embed/${activeVideo.videoId}?list=${PLAYGROUND_PLAYLIST_ID}&rel=0&modestbranding=1`}
+                title={activeVideo.title}
+                className="h-full w-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <div className="mt-2 flex shrink-0 items-center justify-between gap-2 px-1">
+              <div className="min-w-0">
+                <span className="mr-2 rounded border border-rose-500/35 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FDA4AF]">
+                  {String(activeVideoIdx + 1).padStart(2, '0')} / {String(PLAYGROUND_PLAYLIST_VIDEOS.length).padStart(2, '0')}
+                </span>
+                <span className="truncate text-xs font-bold text-white">{activeVideo.title}</span>
+              </div>
+              <a
+                href={`https://www.youtube.com/watch?v=${activeVideo.videoId}&list=${PLAYGROUND_PLAYLIST_ID}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#1E293B] bg-[#131B2E] px-2.5 py-1 text-[11px] font-semibold text-[#F8FAFC] transition hover:border-[#F43F5E]"
+              >
+                <span>YouTube</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
           </div>
 
-          <div className="flex min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 lg:col-span-4">
-            <div className="space-y-3">
+          {/* Right (4 cols): Full Playlist Queue */}
+          <div className="flex min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 lg:col-span-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#1E293B] pb-2.5">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-[#F43F5E]">
                 <Youtube className="h-3 w-3" />
-                <span>GOOGLE PLAYGROUND · YOUTUBE PLAYLIST</span>
+                <span>{PLAYGROUND_PLAYLIST_VIDEOS.length} VIDEOS · PLAYLIST</span>
               </div>
+              <span className="text-[11px] font-semibold text-[#94A3B8]">16:9 HD</span>
+            </div>
 
-              <h3 className="text-base font-extrabold text-[#F8FAFC]">
-                {language === 'en' ? 'Published AI Games Showcase' : 'Tuyển Tập Video Game AI Playground'}
-              </h3>
-
-              <p className="text-xs leading-relaxed text-[#CBD5E1]">
-                {language === 'en'
-                  ? 'Official YouTube playlist featuring gameplay showcases and trailers of all AI games published on Google Playground. Currently includes 2 live videos and expands automatically as new titles ship.'
-                  : 'Danh sách phát YouTube chính thức giới thiệu video gameplay của tất cả các tựa game AI đã phát hành trên Google Playground. Hiện có 2 video và sẽ liên tục cập nhật thêm các dự án mới.'}
-              </p>
-
-              <div className="flex flex-wrap gap-1.5 border-t border-[#1E293B] pt-3">
-                {['Midnight Express', 'Football: Fantastic FCs', 'Procedural Engines', 'Ongoing Series'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] text-[#FDA4AF]"
+            <div className="my-2 flex-1 space-y-2 overflow-y-auto pr-1">
+              {PLAYGROUND_PLAYLIST_VIDEOS.map((vid, idx) => {
+                const isSelected = idx === activeVideoIdx;
+                return (
+                  <button
+                    key={vid.videoId}
+                    type="button"
+                    onClick={() => {
+                      sound.playBip(700 + idx * 40, 0.04);
+                      setActiveVideoIdx(idx);
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-xl border p-2 text-left transition ${
+                      isSelected
+                        ? 'border-[#F43F5E] bg-rose-500/15'
+                        : 'border-[#1E293B] bg-[#090D16] hover:border-rose-500/45'
+                    }`}
                   >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+                    <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-lg border border-[#1E293B] bg-black">
+                      <img
+                        src={`https://i.ytimg.com/vi/${vid.videoId}/mqdefault.jpg`}
+                        alt={vid.gameLabel}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] font-bold text-[#F43F5E]">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="truncate text-[10px] font-bold uppercase tracking-wider text-[#FDE68A]">
+                          {vid.gameLabel}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-[#F8FAFC]">
+                        {vid.title}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             <a
-              href="https://www.youtube.com/playlist?list=PLFGWt830Li18"
+              href={`https://www.youtube.com/playlist?list=${PLAYGROUND_PLAYLIST_ID}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F43F5E] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-[#E11D48]"
+              className="mt-1 flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F43F5E] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-[#E11D48]"
             >
               <Youtube className="h-4 w-4" />
-              <span>{language === 'en' ? 'Open Playlist on YouTube' : 'Mở Playlist trên YouTube'}</span>
+              <span>{language === 'en' ? 'Open Full Playlist on YouTube' : 'Mở Toàn Bộ Playlist'}</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
