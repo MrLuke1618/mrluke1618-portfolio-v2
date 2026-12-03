@@ -141,6 +141,7 @@ export const App: React.FC = () => {
       if (e.key === 'Escape') {
         if (activeModalCard) setActiveModalCard(null);
         else if (activeEasterEgg) setActiveEasterEgg(null);
+        else if (isAIDrawerOpen) setIsAIDrawerOpen(false);
         else if (openBuildingZone) {
           setOpenBuildingZone(null);
           voiceNarrator.stop();
@@ -149,7 +150,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeModalCard, activeEasterEgg, openBuildingZone]);
+  }, [activeModalCard, activeEasterEgg, isAIDrawerOpen, openBuildingZone]);
 
   const handleToggleMute = () => {
     const newMuteState = sound.toggleMute();
@@ -215,21 +216,23 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Simple, Responsive Main Menu (9:16 Mobile & 16:9 Desktop) */}
+      {/* Simple, Responsive Main Menu (Hidden when 16:9 AI Window or Zone is open — 1 menu at a time) */}
       <main className="relative flex-1 w-full overflow-hidden z-10">
-        <SimpleMainMenu
-          activeZone={activeZone}
-          onSelectZone={handleSelectZone}
-          onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
-          language={language}
-          onSetLanguage={setLanguage}
-          isMuted={isMuted}
-          onToggleMute={handleToggleMute}
-          isVoiceEnabled={isVoiceEnabled}
-          isVoiceSpeaking={isVoiceSpeaking}
-          onToggleVoice={handleToggleVoice}
-          isModalOpen={Boolean(openBuildingZone || isAIDrawerOpen || activeModalCard || activeEasterEgg)}
-        />
+        {!isAIDrawerOpen && !openBuildingZone && (
+          <SimpleMainMenu
+            activeZone={activeZone}
+            onSelectZone={handleSelectZone}
+            onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
+            language={language}
+            onSetLanguage={setLanguage}
+            isMuted={isMuted}
+            onToggleMute={handleToggleMute}
+            isVoiceEnabled={isVoiceEnabled}
+            isVoiceSpeaking={isVoiceSpeaking}
+            onToggleVoice={handleToggleVoice}
+            isModalOpen={Boolean(openBuildingZone || isAIDrawerOpen || activeModalCard || activeEasterEgg)}
+          />
+        )}
       </main>
 
       {/* Building Interior Overlay Modal */}
@@ -289,6 +292,10 @@ export const App: React.FC = () => {
           isOpen={isAIDrawerOpen}
           onClose={() => setIsAIDrawerOpen(false)}
           onOpen={() => setIsAIDrawerOpen(true)}
+          onNavigateZone={(z) => {
+            setIsAIDrawerOpen(false);
+            handleSelectZone(z, true);
+          }}
           hideTrigger={!openBuildingZone}
         />
       )}

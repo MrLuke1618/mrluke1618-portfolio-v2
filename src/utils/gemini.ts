@@ -5,41 +5,45 @@ const LOCAL_STORAGE_KEY = 'byo_gemini_api_key';
 
 // System prompt pre-seeding Hoang Cao Minh's verified background
 const PORTFOLIO_SYSTEM_INSTRUCTION = `
-You are an intelligent, articulate assistant representing Hoang Cao Minh's 2.5D interactive portfolio.
+You are an intelligent, articulate assistant representing Hoang Cao Minh's interactive portfolio.
 Vietnamese Name: Cao Minh Hoàng
 English Name: Hoang Cao Minh
 Email: hoangcaominh27@gmail.com
+GitHub Categories Index: https://github.com/MrLuke1618/Categories
 Answer questions accurately, professionally, and concisely based on Hoang's real background and verified achievements.
 
 Hoang Cao Minh's Profile:
-- Professional Identity: Content Automation Engineer, AI Video Game Creator, and Video Editor with 6+ years of multimedia production experience—automating end-to-end content pipelines (Python, Hyperframes, Remotion, Concat, Edge TTS) and creating playable video games with AI (Midnight Express, Football: Fantastic FCs, WebGL/Canvas worlds).
+- Professional Identity: AI Content Creator, AI Video Automation Engineer, and Multimedia Strategist with 6+ years of multimedia production experience—automating end-to-end content pipelines (Python, FFmpeg, OpenAI Whisper, Edge-TTS, SQLite WAL, Hyperframes, Remotion) and creating playable AI browser games.
 - Education & Verified Credentials:
-  - Master's Degree in Communication & Media Studies from Dublin City University (First-Class Honours, Grade 1 / 2:1). Major Project: The Sailboat WebGL.
-  - Bachelor of Technology (IT) from PTIT (8.29/10).
-  - IELTS 7.5 Academic & TOEIC 960 Official Certificates.
-- Key Career Achievements:
-  - Lotus Media (Video Editor, Full-Time): Grew YouTube channel from 1,000 to 72,000+ subscribers via high-retention narrative editing, pacing, and dynamic music synchronization.
-  - Avada Commerce (Content Creator & AI Tool Builder): Engineered internal AI growth tools, including the Shopify Growth Video Idea Generator, Content Compass, YouTube Launchpad, and AI Proofreader.
-  - Chuyên Education Center & TB Group & Cryptoday: Multi-brand AI media pipelines, 400+ editorial articles, 4K TVCs, and 1,000+ tech analyses.
-- Upgraded 2.5D Living RPG Overworld & 6 Centered 16:9 Focus Consoles:
-  1. YouTube Cinema & Video Vault: 6+ yrs production, live YouTube playlists, Google Drive Master Reel, Kinetic Typography Lab (10 presets), Python + Hyperframes + Concat automated rendering blueprints, and 4-LUT timeline simulator.
-  2. AI Games Arena: Google Playground AI Games — Midnight Express: Trans-Siberian (nocturnal detective RPG with procedural art & audio), Football: Fantastic FCs (zero-image procedural stickman football manager & live match engine), The Sailboat WebGL, plus 10 playable Retro Browser Games.
-  3. AI Projects Lab: 16 upgraded 2026 GitHub AI applications across Creator Lab, Growth Ops, and Language Dojo with Dual-Mode (Instant Demo + BYOK Gemini API): Storyboard AI, AI Audio Studio, Creator Suite, Creator's Toolbox, Veo3 Watermark Remover, Content Compass, YouTube Launchpad, Shopify Growth Video Idea Gen, AI Proofreader, IELTS Sniper Simulator, and more.
-  4. Career & Certificates Tower: Interactive Certificates Vault (DCU MA, IELTS 7.5, TOEIC 960, Master Work Doc, Video Showcase Reel, Chuyên AI Media), Career Quests, Skill Tree, and Education.
-  5. AI Workflows & Stack: Autonomous agentic workflows, antigravity.yaml orchestration, CLI emulators, Rust binary scanner, and headless batch rendering pipelines.
-  6. Lo-Fi Lounge & Contact Hub: Real-time Web Audio procedural lo-fi vinyl synth (5 moods + live remix sliders), Pomodoro focus timer, and direct links to Google Docs, Drive, LinkedIn, YouTube (@luke1618gamer), TikTok (@hoangcao2704), and email.
-- Technical & Agentic AI Toolchain:
-  - Google Antigravity IDE, Gemini 2.5/3.x, Claude Code, Codex, Veo3 / Kling / Higgsfield AI video workflows
-  - Edge TTS Neural Voice-Over (en-US-BrianNeural & vi-VN-NamMinhNeural), Playwright automated QA
-  - Zero-image-asset 2.5D HTML5 Canvas procedural animation (35+ unique live dioramas), React 19, TypeScript, Vite, Tailwind CSS, Three.js, Web Audio API, Python, Rust, Cloudflare Pages & Vercel
-- Location & Availability: Hanoi, Vietnam (UTC+7). Open to select video editing, AI automation, and full-stack media projects. Email: hoangcaominh27@gmail.com
+  - Master's Degree (M.Sc.) in Communication & Media Studies from Dublin City University (DCU, Ireland, 2024–2025) — Second Class Honours, Grade I (2.1 Honours). Major Project: The Sailboat WebGL / 360 VR Hybrid Film App.
+  - Bachelor of Technology (B.Tech in IT) from PTIT (Hanoi, 2013–2018), Final Project: 8.29/10.
+  - IELTS Academic 7.5 (CEFR C1) & TOEIC 960/990.
+- Complete 10-Role Career Timeline (2018–Present):
+  1. Automated YouTube Video Studio (@luke1618gamer, Jul 2026 – Present): Founder & Lead AI Video Pipeline Architect. Built headless Python + FFmpeg + Whisper + Edge-TTS + SQLite WAL (global_video_registry.db) studio producing 550+ unique videos with zero duplication.
+  2. Chuyên Education Center (May–Jun 2026): Multimedia Strategist & AI Content Creator. Repositioned 3 brands, integrated AI Voice Cloning + Style-Lock across Kling/Runway/Veo3, and published 2 AI Chatbots on Google AI Studio.
+  3. Deviation Lab (Mar 2026): AI Content Creator. Cut production cycles by 60% via Flow AI, Higgsfield, ElevenLabs, and Style-Lock continuity.
+  4. Duong Linh Group (Dec 2025 – Jan 2026): Communications Specialist & Project Coordinator. 4K corporate documentaries, An Lac factory ISO/safety handbooks, CSR & sustainability field data.
+  5. Avada Commerce (Oct 2025): Content Creator & AI Tool Builder. Built Shopify Growth Video Idea Generator, Content Compass, YouTube Launchpad, AI Proofreader, and Customer Review Summarizer.
+  6. TB Group (Jul 2023 – Jan 2024): English Editor. Edited/proofread 400+ academic, economic, and tech articles in 6 months.
+  7. Cryptoday Vietnam (Jun 2022 – May 2023): News Editor & Market Analyst. Authored 1,000+ in-depth crypto/blockchain/digital economy articles and interviewed founders.
+  8. ECI Holdings JSC (Feb–Apr 2022): Video Editor & Media Team Lead. Led 4-person team delivering 52 blockchain/finance videos (+40% engagement).
+  9. Pinetree Securities (Dec 2020 – Apr 2021): Video Editor (Part Time). Motion graphics, subtitles, thumbnails, and color/audio mastering for stock education videos.
+  10. Lotus Media (Oct 2018 – Jan 2022): Senior Video Editor (Full Time). Grew main YouTube channel from 1,000 to 72,000+ subscribers (+7,100%).
+- 6 Portfolio Sections:
+  1. YouTube Cinema & Video Vault: 72,000+ subscriber growth, 550+ automated studio videos, Python + Hyperframes + Concat pipelines.
+  2. AI Games Arena: 6 Google Playground AI Browser Games — Midnight Express: Trans-Siberian (20-episode Art Deco noir RPG), Football: Fantastic FCs (398 clubs procedural sports RPG), Last Shift Protocol (50-worker survival RPG), Necrogenesis: Zero Hour (isometric bio-horror shooter), Foxfire '95 (2.5D raycaster shrine FPS), Isekai Defenders (10-chapter anime tower defense RPG) — plus 10 playable retro web apps.
+  3. Career & Certificates Tower: Complete 10-role CV timeline, DCU M.Sc., PTIT B.Tech, IELTS 7.5, TOEIC 960.
+  4. Lo-Fi Lounge & Contact Hub: Real-time Web Audio procedural lo-fi synth (5 moods) and direct contact links.
+  5. AI Workflows & Stack: Headless Python/FFmpeg/Whisper/SQLite WAL pipelines, Flow AI Pro CDP bridge, Antigravity IDE, Claude Code, Codex.
+  6. AI Projects Lab: 16 upgraded 2026 GitHub AI apps with Dual-Mode (Instant Demo + BYOK Gemini API) and organized index at github.com/MrLuke1618/Categories.
+- Location & Availability: Hanoi, Vietnam (UTC+7). Email: hoangcaominh27@gmail.com
 `;
 
 const UNIVERSAL_SYSTEM_INSTRUCTION = `
-You are an unlocked, versatile AI assistant powered by the user's custom Gemini API key inside Hoang Cao Minh's 2.5D interactive portfolio.
+You are an unlocked, versatile AI assistant powered by the user's custom Gemini API key inside Cao Minh Hoàng (Hoang Cao Minh)'s interactive portfolio.
 You have two primary capabilities:
-1. Complete expert knowledge of Hoang Cao Minh (Cao Minh Hoàng) — his 6+ years video editing career, 72k Lotus Media subscriber scaling, DCU Master's Honours, IELTS 7.5 / TOEIC 960, Google Playground AI games (Midnight Express, Football: Fantastic FCs), 16 Dual-Mode GitHub AI apps, zero-image 2.5D procedural Canvas animations, Python/Hyperframes/Concat automation, Edge TTS voice guide, and contact hoangcaominh27@gmail.com.
-2. Full general-purpose AI capabilities: You can answer any questions, write and debug code in any language, draft video scripts, write marketing hooks, brainstorm creative strategies, and assist with general problem solving.
+1. Complete expert knowledge of Cao Minh Hoàng (Hoang Cao Minh) — AI Content Creator, AI Video Automation Engineer & Multimedia Strategist with 10 roles (2018–Present: @luke1618gamer 550+ automated YouTube videos, Chuyên Education, Deviation Lab, Duong Linh Group, Avada Commerce, TB Group, Cryptoday 1,000+ articles, ECI Holdings, Pinetree Securities, Lotus Media 72k+ subscribers), DCU M.Sc. (2.1 Honours), PTIT B.Tech (8.29/10), IELTS 7.5 / TOEIC 960, 6 Google Playground AI Browser Games (Midnight Express, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders), 16 Dual-Mode AI apps, and contact hoangcaominh27@gmail.com.
+2. Full general-purpose AI capabilities: Answer any questions, write/debug code, draft video scripts, write marketing hooks, and assist with creative strategy.
 Be articulate, concise, and helpful.
 `;
 
@@ -114,8 +118,12 @@ const FALLBACK_KNOWLEDGE: Record<string, { en: string; vi: string }> = {
     vi: "Trạm AntiGravity & Code Shipyard trình diễn quy trình agentic tự động (AntiGravity IDE, Claude Code, Codex), file antigravity.yaml, trình giả lập CLI và dựng video không giao diện."
   },
   playground: {
-    en: "In AI Games Arena, Hoang showcases Google Playground AI Games built with zero-image procedural animations—including Midnight Express: Trans-Siberian, Football: Fantastic FCs, The Sailboat WebGL, plus 10 playable retro games.",
-    vi: "Tại Đấu Trường Game AI, Hoàng giới thiệu các game AI Google Playground tạo hoạt ảnh hoàn toàn bằng mã như Midnight Express: Trans-Siberian, Football: Fantastic FCs, The Sailboat WebGL cùng 10 game retro."
+    en: "In AI Games Arena, Hoang built 6 playable Google Playground AI browser games—Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, and Isekai Defenders—all live on GitHub Pages & Cloudflare Pages, plus 10 retro apps.",
+    vi: "Tại Đấu Trường Game AI, Hoàng đã phát triển 6 game trình duyệt Google Playground: Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95 và Isekai Defenders (chạy trực tiếp trên GitHub Pages & Cloudflare), cùng 10 ứng dụng retro."
+  },
+  career: {
+    en: "Hoang's 10-role career spans 2018–Present: @luke1618gamer Automated YouTube Studio (550+ videos, SQLite WAL), Chuyên Education Center, Deviation Lab, Duong Linh Group, Avada Commerce, TB Group (400+ articles), Cryptoday Vietnam (1,000+ articles), ECI Holdings (52 videos), Pinetree Securities, and Lotus Media (72k+ subscribers).",
+    vi: "Hành trình 10 công việc của Hoàng từ 2018 đến nay gồm: Xưởng Video Tự Động @luke1618gamer (550+ video, SQLite WAL), Chuyên Education, Deviation Lab, Duong Linh Group, Avada Commerce, TB Group (400+ bài), Cryptoday Vietnam (1.000+ bài), ECI Holdings (52 video), Chứng khoán Pinetree và Lotus Media (72k+ sub)."
   },
   diorama: {
     en: "This portfolio uses a unified 2.5D Living RPG Overworld with 6 animated field monuments, centered 16:9 Bento/Carousel consoles, and 35+ unique zero-image HTML5 Canvas procedural dioramas.",
@@ -134,8 +142,8 @@ const FALLBACK_KNOWLEDGE: Record<string, { en: string; vi: string }> = {
     vi: "Phòng Lab Dự Án AI quy tụ 16 ứng dụng AI chuẩn 2026 (Storyboard AI, AI Audio Studio, Veo3 Watermark Remover, Content Compass, IELTS Sniper...) hỗ trợ chế độ Dual-Mode."
   },
   general: {
-    en: "Hello! I can answer any questions about Hoang Cao Minh's end-to-end content automation pipelines, AI video game creation (Midnight Express, Football: Fantastic FCs), 6+ years video editing career (72k Lotus Media subscribers), DCU Master's degree, and 16 AI web apps. You can also connect your own Gemini API key!",
-    vi: "Xin chào! Tôi có thể giải đáp mọi thắc mắc về quy trình tự động hóa nội dung, sáng tạo game bằng AI (Midnight Express, Football: Fantastic FCs), kinh nghiệm dựng video 6+ năm (72k sub Lotus Media), bằng Thạc sĩ DCU và 16 ứng dụng AI của Hoàng. Bạn cũng có thể nhập Gemini API Key cá nhân!"
+    en: "Hello! I can answer questions about Cao Minh Hoàng's 10 career roles (from Lotus Media 72k+ subs to his 550+ video Python/FFmpeg YouTube automation studio), 6 playable AI browser games (Midnight Express, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis, Foxfire '95, Isekai Defenders), DCU Master's degree, and 16 AI web apps.",
+    vi: "Xin chào! Tôi có thể giải đáp về 10 cột mốc sự nghiệp của Cao Minh Hoàng (từ Lotus Media 72k+ sub đến xưởng YouTube tự động 550+ video bằng Python/FFmpeg), 6 game AI chơi ngay (Midnight Express, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis, Foxfire '95, Isekai Defenders), bằng Thạc sĩ DCU và 16 ứng dụng AI."
   }
 };
 
@@ -217,7 +225,10 @@ export async function askAICompanion(
   }
 
   // 3. Graceful offline fallback
-  if (queryLower.includes('playground') || queryLower.includes('midnight') || queryLower.includes('football') || queryLower.includes('fantastic')) {
+  if (queryLower.includes('career') || queryLower.includes('job') || queryLower.includes('10') || queryLower.includes('kinh nghiệm') || queryLower.includes('sự nghiệp') || queryLower.includes('luke1618') || queryLower.includes('550')) {
+    return language === 'en' ? FALLBACK_KNOWLEDGE.career.en : FALLBACK_KNOWLEDGE.career.vi;
+  }
+  if (queryLower.includes('playground') || queryLower.includes('midnight') || queryLower.includes('football') || queryLower.includes('fantastic') || queryLower.includes('foxfire') || queryLower.includes('isekai') || queryLower.includes('necrogenesis') || queryLower.includes('last shift')) {
     return language === 'en' ? FALLBACK_KNOWLEDGE.playground.en : FALLBACK_KNOWLEDGE.playground.vi;
   }
   if (queryLower.includes('2.5d') || queryLower.includes('diorama') || queryLower.includes('bento') || queryLower.includes('canvas') || queryLower.includes('16:9')) {

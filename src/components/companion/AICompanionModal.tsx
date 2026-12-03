@@ -9,7 +9,8 @@ import {
 } from '../../utils/gemini';
 import { sound } from '../../constants/soundEffects';
 import { voiceNarrator } from '../../utils/voiceNarrator';
-import { Send, X, Loader2, Bot, Key, Check, Trash2, Volume2, VolumeX, ChevronLeft, ChevronRight, AudioLines } from 'lucide-react';
+import { Send, X, Loader2, Bot, Key, Check, Trash2, Volume2, VolumeX, ChevronLeft, ChevronRight, AudioLines, ArrowLeft, ArrowUpRight, Compass } from 'lucide-react';
+import { GAME_ZONES } from '../../constants/gameData';
 
 interface AICompanionModalProps {
   currentZone: GameZoneId;
@@ -17,6 +18,7 @@ interface AICompanionModalProps {
   isOpen?: boolean;
   onClose?: () => void;
   onOpen?: () => void;
+  onNavigateZone?: (zone: GameZoneId) => void;
   hideTrigger?: boolean;
 }
 
@@ -26,6 +28,7 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
   isOpen: controlledIsOpen,
   onClose: controlledOnClose,
   onOpen: controlledOnOpen,
+  onNavigateZone,
   hideTrigger = false
 }) => {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
@@ -66,32 +69,32 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
   }, []);
 
   const suggestedQueries = language === 'en' ? [
-    'Tell me about Midnight Express & Football: Fantastic FCs',
-    'How were the 2.5D zero-image dioramas & 16:9 Bento UI built?',
+    'Tell me about all 6 AI Browser Games (Midnight Express to Isekai Defenders)',
+    'Summarize Hoang’s 10 career roles (2018–Present)',
+    'How does the 550+ video YouTube automation studio work?',
     'What are the 16 upgraded 2026 GitHub AI apps?',
-    'How does your Python + Hyperframes + Concat pipeline work?',
-    'What are Hoang’s verified credentials (DCU, IELTS, Lotus 72k)?',
+    'What are Hoang’s verified credentials (DCU, IELTS 7.5, Lotus 72k)?',
     'How can I contact Hoang for AI or video projects?'
   ] : [
-    'Giới thiệu game Midnight Express & Football: Fantastic FCs',
-    'Hệ thống 2.5D không dùng ảnh & giao diện 16:9 Bento hoạt động sao?',
+    'Giới thiệu cả 6 game AI (Midnight Express đến Isekai Defenders)',
+    'Tóm tắt 10 công việc sự nghiệp của Hoàng (2018–Hiện tại)',
+    'Xưởng YouTube tự động 550+ video hoạt động thế nào?',
     '16 ứng dụng AI GitHub nâng cấp 2026 gồm những gì?',
-    'Quy trình dựng video Python + Hyperframes + Concat ra sao?',
-    'Các chứng chỉ (DCU, IELTS, TOEIC) & thành tích 72k Lotus Media?',
+    'Các chứng chỉ (DCU, IELTS 7.5, TOEIC) & thành tích 72k Lotus Media?',
     'Làm thế nào để liên hệ hợp tác với Hoàng?'
   ];
 
-  // Initialize greeting on first load or language switch
+  // Initialize or update greeting on first load / language switch
   useEffect(() => {
     const greetingText = language === 'en'
       ? isKeyUnlocked
-        ? "Universal Assistant unlocked with your custom Gemini API key! Ask me anything about Hoang's portfolio, video automation pipelines, or any custom coding & content prompts."
-        : "Hello! I am Hoang's interactive portfolio assistant. Ask me anything about his video editing career, 72k Lotus Media growth, AI tools, or technical workflows."
+        ? "Universal Assistant unlocked with your custom Gemini API key! Ask me anything about Cao Minh Hoàng's portfolio, video automation pipelines, or any custom coding & content prompts."
+        : "Hello! I am Cao Minh Hoàng's interactive portfolio assistant. Ask me about his 10 career roles, 550+ automated YouTube videos, 6 playable AI games, or jump directly to any section on the left."
       : isKeyUnlocked
-        ? "Đã mở khóa trợ lý đa năng với Gemini API Key cá nhân! Bạn có thể hỏi về hồ sơ của Hoàng, quy trình video, hoặc bất kỳ prompt lập trình & sáng tạo nội dung nào."
-        : "Xin chào! Tôi là trợ lý danh mục của Hoàng Cao Minh. Hãy hỏi tôi về kinh nghiệm dựng video, tăng trưởng 72k subscriber tại Lotus Media, các công cụ AI hay quy trình kỹ thuật.";
+        ? "Đã mở khóa trợ lý đa năng với Gemini API Key cá nhân! Bạn có thể hỏi về hồ sơ của Cao Minh Hoàng, quy trình video, hoặc bất kỳ prompt lập trình & sáng tạo nội dung nào."
+        : "Xin chào! Tôi là trợ lý danh mục của Cao Minh Hoàng. Hãy hỏi tôi về 10 công việc sự nghiệp, xưởng YouTube tự động 550+ video, 6 game AI chơi ngay hoặc chọn mở nhanh từng mục ở cột bên trái.";
 
-    if (messages.length === 0) {
+    if (messages.length === 0 || (messages.length === 1 && messages[0].id === 'msg-init')) {
       setMessages([
         {
           id: 'msg-init',
@@ -192,76 +195,156 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
         </button>
       )}
 
-      {/* Slide-over Drawer / Embedded Modal */}
+      {/* 100% Opaque Centered 16:9 Interactive AI Window (Zero Background See-Through) */}
       {isOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="AI Assistant Drawer"
-          className="fixed inset-x-2 bottom-2 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-1rem)] sm:w-[440px] h-[82vh] sm:h-[600px] max-h-[92vh] flex flex-col rounded-2xl sm:rounded-3xl bg-[#0B101D]/96 border border-[#8B5CF6]/40 shadow-[0_0_50px_rgba(139,92,246,0.22)] backdrop-blur-2xl overflow-hidden animate-fadeIn"
+          aria-label="AI Assistant Window"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5"
+          style={{ backgroundColor: '#05070D' }}
         >
-          <style>{`
-            .chat-no-scrollbar {
-              scrollbar-width: none;
-              -ms-overflow-style: none;
-            }
-            .chat-no-scrollbar::-webkit-scrollbar {
-              display: none;
-            }
-          `}</style>
-          {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#1E293B] bg-[#070B14]/90 shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 flex items-center justify-center text-[#8B5CF6]">
-                <Bot className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-[#F8FAFC] flex items-center gap-1.5">
-                  <span>{language === 'en' ? 'AI Companion' : 'Trợ lý AI'}</span>
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-mono bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 text-[#C4B5FD]">
-                    <AudioLines className="w-2.5 h-2.5" />
-                    {language === 'en' ? 'Brian Neural' : 'NamMinh'}
-                  </span>
-                  {isKeyUnlocked && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#8B5CF6] text-white">
-                      BYOK
+          <div
+            className="w-[96vw] max-w-[1260px] h-[90vh] sm:h-[min(86vh,720px)] flex flex-col rounded-2xl border border-[#8B5CF6]/55 shadow-[0_0_60px_rgba(139,92,246,0.28)] overflow-hidden animate-fadeIn"
+            style={{ backgroundColor: '#0B101B' }}
+          >
+            <style>{`
+              .chat-no-scrollbar {
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+              }
+              .chat-no-scrollbar::-webkit-scrollbar {
+                display: none;
+              }
+            `}</style>
+
+            {/* Header */}
+            <div
+              className="flex items-center justify-between px-4 py-3 border-b border-[#1E293B] shrink-0"
+              style={{ backgroundColor: '#070B14' }}
+            >
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#0B101B] px-2.5 py-1.5 text-xs font-bold text-[#F8FAFC] hover:border-[#8B5CF6] transition-colors"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-[#A78BFA]" />
+                  <span>{language === 'en' ? 'Back' : 'Quay lại'}</span>
+                  <span className="hidden sm:inline font-mono text-[10px] text-[#94A3B8]">[ESC]</span>
+                </button>
+
+                <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 flex items-center justify-center text-[#8B5CF6]">
+                  <Bot className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-[#F8FAFC] flex items-center gap-1.5">
+                    <span>{language === 'en' ? 'AI Companion' : 'Trợ lý AI'}</span>
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-mono bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 text-[#C4B5FD]">
+                      <AudioLines className="w-2.5 h-2.5" />
+                      {language === 'en' ? 'Brian Neural' : 'NamMinh'}
                     </span>
-                  )}
-                </h3>
-                <p className="text-[11px] text-[#94A3B8]">
-                  {isKeyUnlocked
-                    ? (language === 'en' ? 'Universal Gemini Assistant' : 'Trợ lý Gemini Toàn Năng')
-                    : (language === 'en' ? 'Portfolio Context · 2026 Upgraded' : 'Dữ liệu Danh mục · Chuẩn 2026')}
-                </p>
+                    {isKeyUnlocked && (
+                      <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#8B5CF6] text-white">
+                        BYOK
+                      </span>
+                    )}
+                  </h3>
+                  <p className="text-[11px] text-[#94A3B8]">
+                    {isKeyUnlocked
+                      ? (language === 'en' ? 'Universal Gemini Assistant' : 'Trợ lý Gemini Toàn Năng')
+                      : (language === 'en' ? 'Cao Minh Hoàng · 2026 Knowledge Base' : 'Cao Minh Hoàng · Dữ liệu Chuẩn 2026')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => {
+                    setShowKeySettings(!showKeySettings);
+                    sound.playTerminalClick();
+                  }}
+                  className={`p-1.5 rounded-lg transition-colors ${
+                    showKeySettings || isKeyUnlocked
+                      ? 'text-[#8B5CF6] bg-[#1E293B]'
+                      : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1E293B]'
+                  }`}
+                  title={language === 'en' ? 'Gemini API Key Settings' : 'Cài đặt API Key Gemini'}
+                >
+                  <Key className="w-4 h-4" />
+                </button>
+
+                <button
+                  onClick={handleClose}
+                  aria-label="Close Assistant"
+                  className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1E293B] transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
-              {/* BYO Key Settings Toggle */}
-              <button
-                onClick={() => {
-                  setShowKeySettings(!showKeySettings);
-                  sound.playTerminalClick();
-                }}
-                className={`p-1.5 rounded-lg transition-colors ${
-                  showKeySettings || isKeyUnlocked
-                    ? 'text-[#8B5CF6] bg-[#1E293B]'
-                    : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1E293B]'
-                }`}
-                title={language === 'en' ? 'Gemini API Key Settings' : 'Cài đặt API Key Gemini'}
+            {/* 16:9 Two-Column Interactive Workspace */}
+            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+              {/* Left Sidebar: Interactive Portfolio Navigation & Quick Questions */}
+              <aside
+                className="hidden lg:flex w-80 shrink-0 flex-col justify-between border-r border-[#1E293B] p-4 overflow-y-auto chat-no-scrollbar"
+                style={{ backgroundColor: '#080C15' }}
               >
-                <Key className="w-4 h-4" />
-              </button>
+                <div>
+                  <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#A78BFA]">
+                    <Compass className="h-3.5 w-3.5" />
+                    <span>{language === 'en' ? 'Interact With Portfolio' : 'Mở Nhanh Các Mục'}</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {GAME_ZONES.map((z) => (
+                      <button
+                        key={z.id}
+                        type="button"
+                        onClick={() => {
+                          sound.playBip(760, 0.05);
+                          if (onNavigateZone) {
+                            onNavigateZone(z.id);
+                          } else {
+                            handleClose();
+                          }
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl border border-[#1E293B] bg-[#0E1525] px-3 py-2 text-left text-xs font-semibold text-[#E2E8F0] transition hover:border-[#8B5CF6] hover:text-white"
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: z.glowColor }}
+                          />
+                          <span className="truncate">{language === 'en' ? z.titleEn : z.titleVi}</span>
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-              <button
-                onClick={handleClose}
-                aria-label="Close Assistant"
-                className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1E293B] transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+                <div className="mt-4 border-t border-[#1E293B] pt-3">
+                  <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                    {language === 'en' ? 'Quick Questions' : 'Câu Hỏi Gợi Ý'}
+                  </div>
+                  <div className="space-y-1.5">
+                    {suggestedQueries.map((query, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSendMessage(query)}
+                        className="w-full rounded-lg border border-[#1E293B] bg-[#0E1525] px-2.5 py-2 text-left text-[11px] leading-snug text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
+                      >
+                        {query}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </aside>
+
+              {/* Right Main Chat Column */}
+              <div className="flex min-w-0 flex-1 flex-col" style={{ backgroundColor: '#0B101B' }}>
 
           {/* BYO API Key Settings Panel (Collapsible) */}
           {showKeySettings && (
@@ -385,8 +468,8 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
             <div ref={chatBottomRef} />
           </div>
 
-          {/* Prepared Template Questions Carousel (Zero Scrollbar) */}
-          <div className="shrink-0 px-3.5 py-2 border-t border-[#1E293B] bg-[#070B14]/80 overflow-hidden">
+          {/* Prepared Template Questions Carousel (Mobile / Tablet only — Desktop shows them in left sidebar) */}
+          <div className="lg:hidden shrink-0 px-3.5 py-2 border-t border-[#1E293B] bg-[#070B14] overflow-hidden">
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-mono text-[9px] uppercase tracking-wider text-[#94A3B8]">
                 {language === 'en' ? 'Prepared Templates' : 'Câu hỏi gợi ý'}
@@ -455,6 +538,9 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
               <Send className="w-3.5 h-3.5" />
             </button>
           </form>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </>
