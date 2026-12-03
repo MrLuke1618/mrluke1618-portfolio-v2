@@ -5,6 +5,7 @@ import { TradingCardItem } from '../../types/game';
 import { sound } from '../../constants/soundEffects';
 import { LiveDioramaCard } from '../common/LiveDioramaCard';
 import { ArcadeProjectZone } from './ArcadeProjectZone';
+import { getAiMenuButtonClass } from '../../utils/hudTokens';
 
 interface PlaygroundGamesZoneProps {
   onOpenCard: (card: TradingCardItem) => void;
@@ -119,18 +120,17 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
           </h2>
         </div>
 
-        <div className="flex rounded-xl border border-[#1E293B] bg-[#090D16] p-1">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#06090F] p-1">
           <button
             type="button"
             onClick={() => {
               setTab('playground');
               setPlayingGame(null);
             }}
-            className={`rounded-lg px-3 py-1 text-[11px] font-bold transition ${
-              tab === 'playground' ? 'bg-[#F59E0B] text-[#090D16]' : 'text-[#94A3B8] hover:text-white'
-            }`}
+            className={getAiMenuButtonClass(tab === 'playground', 'amber')}
           >
-            {language === 'en' ? 'Playground AI Games' : 'Game AI Playground'}
+            <Gamepad2 className="h-3.5 w-3.5" />
+            <span>{language === 'en' ? 'Playground AI Games' : 'Game AI Playground'}</span>
           </button>
           <button
             type="button"
@@ -138,9 +138,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               setTab('videos');
               setPlayingGame(null);
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-[11px] font-bold transition ${
-              tab === 'videos' ? 'bg-[#F43F5E] text-white' : 'text-[#94A3B8] hover:text-white'
-            }`}
+            className={getAiMenuButtonClass(tab === 'videos', 'rose')}
           >
             <Youtube className="h-3.5 w-3.5" />
             <span>{language === 'en' ? 'Gameplay Videos' : 'Video Gameplay'}</span>
@@ -151,11 +149,9 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               setTab('retro');
               setPlayingGame(null);
             }}
-            className={`rounded-lg px-3 py-1 text-[11px] font-bold transition ${
-              tab === 'retro' ? 'bg-[#8B5CF6] text-white' : 'text-[#94A3B8] hover:text-white'
-            }`}
+            className={getAiMenuButtonClass(tab === 'retro', 'violet')}
           >
-            {language === 'en' ? 'Web Apps' : 'Ứng dụng Web'}
+            <span>{language === 'en' ? 'Web Apps' : 'Ứng dụng Web'}</span>
           </button>
         </div>
       </div>

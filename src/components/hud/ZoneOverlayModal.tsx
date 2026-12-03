@@ -3,6 +3,7 @@ import { ArrowLeft, AudioLines, VolumeX, X } from 'lucide-react';
 import { GAME_ZONES } from '../../constants/gameData';
 import { GameZoneId } from '../../types/game';
 import { CLIP_SCRIPTS, voiceNarrator } from '../../utils/voiceNarrator';
+import { HUD_KEYCAP_CLASS } from '../../utils/hudTokens';
 
 interface ZoneOverlayModalProps {
   zoneId: GameZoneId | null;
@@ -75,18 +76,19 @@ export const ZoneOverlayModal: React.FC<ZoneOverlayModalProps> = ({
           boxShadow: `0 0 60px ${current.glowColor}22, 0 25px 50px -12px rgba(0, 0, 0, 0.85)`,
         }}
       >
-        {/* Strictly Single-Row Building Header */}
-        <div className="flex shrink-0 flex-nowrap items-center justify-between gap-2 overflow-hidden border-b border-[#1E293B] bg-[#0B101B]/95 px-3 py-2">
+        {/* Strictly Single-Row Building Header — Foxfire 95 Idle-vs-Active Grammar */}
+        <div className="flex shrink-0 flex-nowrap items-center justify-between gap-2 overflow-hidden border-b border-[#1E293B] bg-[#06090F] px-3 py-2">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-[#131B2E] px-2.5 py-1 text-xs font-bold text-[#F8FAFC] transition hover:border-white/35"
+            className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#1E293B] bg-[#0B101B] px-2.5 text-xs font-bold text-[#F8FAFC] shadow-[2px_2px_0_rgba(2,6,23,0.85)] transition hover:border-[#22D3EE] hover:bg-[#0E1E30]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {language === 'en' ? '2.5D World (Esc)' : 'Thế giới 2.5D (Esc)'}
+            <ArrowLeft className="h-3.5 w-3.5 text-[#22D3EE]" />
+            <span>{language === 'en' ? '2.5D World' : 'Thế giới 2.5D'}</span>
+            <span className={HUD_KEYCAP_CLASS}>ESC</span>
           </button>
 
-          <div className="flex min-w-0 flex-nowrap items-center justify-end gap-1 overflow-x-auto no-scrollbar">
+          <div className="flex min-w-0 flex-nowrap items-center justify-end gap-1.5 overflow-x-auto no-scrollbar">
             {GAME_ZONES.map((z) => {
               const active = z.id === current.id;
               return (
@@ -94,13 +96,22 @@ export const ZoneOverlayModal: React.FC<ZoneOverlayModalProps> = ({
                   key={z.id}
                   type="button"
                   onClick={() => onSwitchZone(z.id)}
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-semibold transition"
-                  style={{
-                    borderColor: active ? z.glowColor : `${z.glowColor}45`,
-                    backgroundColor: active ? `${z.glowColor}33` : `${z.glowColor}14`,
-                    color: active ? '#FFFFFF' : '#E2E8F0',
-                    boxShadow: active ? `0 0 14px ${z.glowColor}40` : 'none',
-                  }}
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[11px] font-bold transition-all"
+                  style={
+                    active
+                      ? {
+                          borderColor: z.glowColor,
+                          backgroundColor: `${z.glowColor}24`,
+                          color: '#FFFFFF',
+                          boxShadow: `inset 0 -2px 0 ${z.glowColor}, 2px 2px 0 rgba(2,6,23,0.9)`,
+                        }
+                      : {
+                          borderColor: '#1E293B',
+                          backgroundColor: '#0B101B',
+                          color: '#CBD5E1',
+                          boxShadow: '2px 2px 0 rgba(2,6,23,0.75)',
+                        }
+                  }
                 >
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"

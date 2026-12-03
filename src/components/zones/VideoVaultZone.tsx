@@ -9,6 +9,7 @@ import { AutomatedWorkflowVisualizer } from '../video/AutomatedWorkflowVisualize
 import { VideoPipelineSimulator } from '../video/VideoPipelineSimulator';
 
 import { formatReadTime } from '../../utils/readingTime';
+import { getAiMenuButtonClass } from '../../utils/hudTokens';
 
 interface VideoVaultZoneProps {
   onOpenCard: (card: TradingCardItem) => void;
@@ -53,7 +54,7 @@ export const VideoVaultZone: React.FC<VideoVaultZoneProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-xl border border-[#1E293B] bg-[#090D16] p-1">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#06090F] p-1">
             {subTabs.map((t) => (
               <button
                 key={t.id}
@@ -62,9 +63,10 @@ export const VideoVaultZone: React.FC<VideoVaultZoneProps> = ({
                   setSubTab(t.id);
                   sound.playBip(650, 0.04);
                 }}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                  subTab === t.id ? 'bg-[#8B5CF6] text-white' : 'text-[#94A3B8] hover:text-white'
-                }`}
+                className={getAiMenuButtonClass(
+                  subTab === t.id,
+                  t.id === 'hyperframes' ? 'violet' : t.id === 'reels' ? 'rose' : 'cyan'
+                )}
               >
                 {language === 'en' ? t.en : t.vi}
               </button>

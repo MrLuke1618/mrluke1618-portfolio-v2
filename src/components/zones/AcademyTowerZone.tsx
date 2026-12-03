@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { LiveDioramaCard } from '../common/LiveDioramaCard';
 import certificatesData from '../../data/certificates.json';
+import { getAiMenuButtonClass } from '../../utils/hudTokens';
 
 interface CertificateItem {
   id: string;
@@ -85,7 +86,7 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#1E293B] bg-[#090D16] p-1">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#06090F] p-1">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -94,9 +95,10 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
                 setTab(t.id);
                 sound.playBip(650, 0.04);
               }}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                tab === t.id ? 'bg-[#8B5CF6] text-white' : 'text-[#94A3B8] hover:text-white'
-              }`}
+              className={getAiMenuButtonClass(
+                tab === t.id,
+                t.id === 'profile' ? 'emerald' : t.id === 'certificates' ? 'cyan' : 'violet'
+              )}
             >
               {t.icon}
               <span>{language === 'en' ? t.en : t.vi}</span>
