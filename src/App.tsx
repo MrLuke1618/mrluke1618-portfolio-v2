@@ -4,6 +4,7 @@ import { GAME_ZONES } from './constants/gameData';
 import { EASTER_EGGS } from './constants/easterEggs';
 import { sound } from './constants/soundEffects';
 import { voiceNarrator } from './utils/voiceNarrator';
+import { lofiAudioEngine } from './utils/lofiAudioEngine';
 import {
   isTrustedEcosystemOrigin,
   loadStoredEcosystemXp,
@@ -93,6 +94,27 @@ export const App: React.FC = () => {
       setIsVoiceSpeaking(voiceNarrator.isSpeaking());
     });
   }, []);
+
+  // Auto-arm Vietnam Cool Summer Sunset Lo-Fi soundtrack on first user gesture
+  useEffect(() => {
+    let armed = true;
+    const startAmbientMusic = () => {
+      if (!armed) return;
+      armed = false;
+      if (!isMuted && !lofiAudioEngine.getIsPlaying()) {
+        lofiAudioEngine.play().catch(() => {});
+      }
+      window.removeEventListener('pointerdown', startAmbientMusic);
+      window.removeEventListener('keydown', startAmbientMusic);
+    };
+    window.addEventListener('pointerdown', startAmbientMusic, { once: true });
+    window.addEventListener('keydown', startAmbientMusic, { once: true });
+    return () => {
+      armed = false;
+      window.removeEventListener('pointerdown', startAmbientMusic);
+      window.removeEventListener('keydown', startAmbientMusic);
+    };
+  }, [isMuted]);
 
   // Dynamic Performance Tier Auto-Detection on Mount
   useEffect(() => {
@@ -189,6 +211,7 @@ export const App: React.FC = () => {
         onSelectZone={(z) => handleSelectZone(z, true)}
         onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
         ecosystemXp={ecosystemXp}
+        minimalMode={!openBuildingZone}
       />
 
       {/* Foxfire '95-Style Dynamic Portfolio Main Menu */}
@@ -260,6 +283,7 @@ export const App: React.FC = () => {
           isOpen={isAIDrawerOpen}
           onClose={() => setIsAIDrawerOpen(false)}
           onOpen={() => setIsAIDrawerOpen(true)}
+          hideTrigger={!openBuildingZone}
         />
       )}
 

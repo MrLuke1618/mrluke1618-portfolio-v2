@@ -17,6 +17,7 @@ interface AICompanionModalProps {
   isOpen?: boolean;
   onClose?: () => void;
   onOpen?: () => void;
+  hideTrigger?: boolean;
 }
 
 export const AICompanionModal: React.FC<AICompanionModalProps> = ({
@@ -24,7 +25,8 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
   language,
   isOpen: controlledIsOpen,
   onClose: controlledOnClose,
-  onOpen: controlledOnOpen
+  onOpen: controlledOnOpen,
+  hideTrigger = false
 }) => {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen;
@@ -172,7 +174,7 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
   return (
     <>
       {/* Floating Trigger Button (Bottom Right) */}
-      {!isOpen && (
+      {!isOpen && !hideTrigger && (
         <button
           onClick={handleOpen}
           aria-label="Open AI Assistant"

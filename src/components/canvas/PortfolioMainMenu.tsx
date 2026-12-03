@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import * as THREE from 'three';
 import {
   Gamepad2,
   Video,
@@ -107,21 +108,26 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
   language,
   isModalOpen,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const threeContainerRef = useRef<HTMLDivElement | null>(null);
+  const spriteCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const mouseRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
 
-  // Focus state: 'primary' (rows 0..2) or 'secondary' (cols 0..3)
   const [focusRow, setFocusRow] = useState<'primary' | 'secondary'>('primary');
   const [primaryIdx, setPrimaryIdx] = useState<number>(0);
   const [secondaryIdx, setSecondaryIdx] = useState<number>(0);
 
-  // Sync activeZone highlight with canvas spotlight
   const currentHighlightedZone: GameZoneId =
     focusRow === 'primary'
       ? PRIMARY_ITEMS[primaryIdx].id
       : SECONDARY_ITEMS[secondaryIdx].id === 'ask-ai'
         ? activeZone
         : (SECONDARY_ITEMS[secondaryIdx].id as GameZoneId);
+
+  const highlightedZoneRef = useRef<GameZoneId>(currentHighlightedZone);
+  highlightedZoneRef.current = currentHighlightedZone;
+
+  const xpRef = useRef<number>(ecosystemXp);
+  xpRef.current = ecosystemXp;
 
   const triggerSelection = useCallback(
     (row: 'primary' | 'secondary', pIdx: number, sIdx: number) => {
@@ -140,7 +146,7 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
     [onOpenAIDrawer, onSelectZone],
   );
 
-  // Keyboard navigation (WASD + Arrows + Enter/Space) matching Foxfire '95
+  // Full Keyboard Navigation (WASD / Arrows / Enter)
   useEffect(() => {
     if (isModalOpen) return;
 
@@ -208,9 +214,320 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [focusRow, primaryIdx, secondaryIdx, isModalOpen, onSelectZone, triggerSelection]);
 
-  // Animated Foxfire '95-inspired Vietnamese + Gaming + Video + AI Courtyard Canvas
+  // LAYER 1: Three.js 3D Vietnam Cool Summer Sunset Scene & Props
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const container = threeContainerRef.current;
+    if (!container) return;
+
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x4a2742, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+    camera.position.set(0, 2.35, 11.5);
+    camera.lookAt(0, 1.0, -4);
+
+    let renderer: THREE.WebGLRenderer | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+    } catch {
+      return;
+    }
+
+    // Sunset Lighting (Warm Amber Sun + Cool Summer Teal Fill)
+    const ambientLight = new THREE.AmbientLight(0x7c4d6b, 1.1);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffb347, 2.4);
+    sunLight.position.set(6, 5.5, -14);
+    scene.add(sunLight);
+
+    const coolWaterFill = new THREE.DirectionalLight(0x2dd4bf, 0.85);
+    coolWaterFill.position.set(-5, 2, 6);
+    scene.add(coolWaterFill);
+
+    // 1. Reflective Cool Summer Lake Plane
+    const waterGeo = new THREE.PlaneGeometry(54, 34, 48, 32);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x0e3b47,
+      roughness: 0.22,
+      metalness: 0.72,
+      flatShading: true,
+    });
+    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+    waterMesh.position.set(0, 0, -4);
+    scene.add(waterMesh);
+    const baseWaterPos = waterGeo.attributes.position.array.slice() as Float32Array;
+
+    // 2. Central Stone Courtyard Causeway
+    const causewayGroup = new THREE.Group();
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x2c3647, roughness: 0.85, metalness: 0.1 });
+    for (let i = 0; i < 8; i++) {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(2.8 + i * 0.14, 0.14, 1.3), stoneMat);
+      slab.position.set(0, 0.04, -5.5 + i * 1.45);
+      causewayGroup.add(slab);
+    }
+    scene.add(causewayGroup);
+
+    // 3. Distant Limestone Karst Mountains (Ha Long / Ninh Binh)
+    const karstGroup = new THREE.Group();
+    const karstMat = new THREE.MeshStandardMaterial({ color: 0x2a1f36, roughness: 0.95, flatShading: true });
+    const peaks = [
+      { x: -13, z: -18, r: 3.4, h: 5.8 },
+      { x: -7.5, z: -16, r: 2.6, h: 4.5 },
+      { x: -3.5, z: -20, r: 3.8, h: 6.4 },
+      { x: 4.2, z: -19, r: 3.2, h: 5.5 },
+      { x: 9.5, z: -16, r: 2.9, h: 4.9 },
+      { x: 14.5, z: -18, r: 3.7, h: 6.2 },
+    ];
+    peaks.forEach((p) => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 6), karstMat);
+      cone.position.set(p.x, p.h * 0.42, p.z);
+      karstGroup.add(cone);
+    });
+    scene.add(karstGroup);
+
+    // 4. Central 3D Vietnamese Pavilion Gate (Khue Van Cac inspired)
+    const pavilionGroup = new THREE.Group();
+    pavilionGroup.position.set(0, 0, -7.2);
+    const vermilionMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.65 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.65 });
+
+    const basePlatform = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.35, 2.6), stoneMat);
+    basePlatform.position.y = 0.17;
+    pavilionGroup.add(basePlatform);
+
+    [-1.9, -0.85, 0.85, 1.9].forEach((px) => {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.3, 8), vermilionMat);
+      pillar.position.set(px, 1.45, 0);
+      pavilionGroup.add(pillar);
+    });
+
+    const lowerRoof = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.25, 3.0), roofMat);
+    lowerRoof.position.y = 2.65;
+    pavilionGroup.add(lowerRoof);
+
+    const upperTier = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.75, 2.0), vermilionMat);
+    upperTier.position.y = 3.15;
+    pavilionGroup.add(upperTier);
+
+    const upperRoof = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.05, 4), roofMat);
+    upperRoof.rotation.y = Math.PI / 4;
+    upperRoof.position.y = 3.95;
+    pavilionGroup.add(upperRoof);
+
+    const finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), goldMat);
+    finial.position.y = 4.55;
+    pavilionGroup.add(finial);
+
+    const innerLantern = new THREE.Mesh(
+      new THREE.SphereGeometry(0.45, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xfde68a }),
+    );
+    innerLantern.position.set(0, 1.75, 0);
+    pavilionGroup.add(innerLantern);
+
+    const pavilionLight = new THREE.PointLight(0xf59e0b, 3.2, 10);
+    pavilionLight.position.set(0, 1.8, 0.6);
+    pavilionGroup.add(pavilionLight);
+    scene.add(pavilionGroup);
+
+    // 5. Flanking 3D Props (Video Editing, Gaming, AI Core, Career/Skills)
+    const propSpotlight = new THREE.PointLight(0xfde68a, 0, 7);
+    scene.add(propSpotlight);
+
+    // 5A. Video Editing Cinema Rig ('vault') - Left Outer
+    const videoGroup = new THREE.Group();
+    videoGroup.position.set(-4.9, 0.75, -2.8);
+    const monitorBody = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 0.65), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+    const monitorScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.76), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+    monitorScreen.position.z = 0.34;
+    const reel1 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 8, 16), goldMat);
+    reel1.position.set(-0.36, 0.76, 0);
+    const reel2 = reel1.clone();
+    reel2.position.set(0.36, 0.76, 0);
+    videoGroup.add(monitorBody, monitorScreen, reel1, reel2);
+    scene.add(videoGroup);
+
+    // 5B. Retro Pixel Arcade Cabinet ('arcade') - Left Inner
+    const arcadeGroup = new THREE.Group();
+    arcadeGroup.position.set(-2.65, 0.9, -1.6);
+    const cabBody = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.85, 0.9), vermilionMat);
+    const cabScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.62), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+    cabScreen.position.set(0, 0.35, 0.46);
+    cabScreen.rotation.x = -0.18;
+    const cabMarquee = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.24, 0.14), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+    cabMarquee.position.set(0, 0.85, 0.44);
+    arcadeGroup.add(cabBody, cabScreen, cabMarquee);
+    scene.add(arcadeGroup);
+
+    // 5C. Holographic AI Core ('projects' / 'shipyard') - Right Inner
+    const aiGroup = new THREE.Group();
+    aiGroup.position.set(2.65, 1.2, -1.6);
+    const aiCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.48, 0),
+      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.9, wireframe: false }),
+    );
+    const aiRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.04, 8, 24), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+    const aiRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.03, 8, 24), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+    aiGroup.add(aiCore, aiRing1, aiRing2);
+    scene.add(aiGroup);
+
+    // 5D. Career Trophy & Unlockable Skill Crystals ('academy' / 'lounge') - Right Outer
+    const skillGroup = new THREE.Group();
+    skillGroup.position.set(4.9, 0.75, -2.8);
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 0.7, 8), stoneMat);
+    const trophyCup = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.16, 0.55, 8), goldMat);
+    trophyCup.position.y = 0.65;
+    const skillCrystals: THREE.Mesh[] = [];
+    for (let c = 0; c < 3; c++) {
+      const crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.16, 0),
+        new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.7 }),
+      );
+      crystal.position.set((c - 1) * 0.42, 1.25, 0);
+      skillCrystals.push(crystal);
+      skillGroup.add(crystal);
+    }
+    skillGroup.add(pedestal, trophyCup);
+    scene.add(skillGroup);
+
+    // 6. 3D Floating Hoi An Lanterns
+    const lanterns3D: Array<{ mesh: THREE.Group; baseX: number; baseY: number; phase: number }> = [];
+    const lanternSpecs = [
+      { x: -6.2, y: 2.9, z: -3.2, color: 0xe0483e, phase: 0.3 },
+      { x: 6.2, y: 3.1, z: -3.5, color: 0xf59e0b, phase: 1.7 },
+      { x: -3.8, y: 2.3, z: 1.2, color: 0xf59e0b, phase: 2.8 },
+      { x: 3.8, y: 2.4, z: 1.1, color: 0x22d3ee, phase: 4.1 },
+    ];
+    lanternSpecs.forEach((spec) => {
+      const lg = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.24, 0.48, 8),
+        new THREE.MeshBasicMaterial({ color: spec.color }),
+      );
+      const light = new THREE.PointLight(spec.color, 1.4, 4.5);
+      lg.add(body, light);
+      lg.position.set(spec.x, spec.y, spec.z);
+      scene.add(lg);
+      lanterns3D.push({ mesh: lg, baseX: spec.x, baseY: spec.y, phase: spec.phase });
+    });
+
+    const handleResize = () => {
+      if (!renderer || !container) return;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', handleResize);
+
+    let animId = 0;
+    const startTime = performance.now();
+
+    const animate = (now: number) => {
+      const t = (now - startTime) / 1000;
+
+      // Smooth mouse camera parallax
+      const targetCamX = (mouseRef.current.x - 0.5) * 1.6;
+      const targetCamY = 2.35 + (0.5 - mouseRef.current.y) * 0.55;
+      camera.position.x += (targetCamX - camera.position.x) * 0.05;
+      camera.position.y += (targetCamY - camera.position.y) * 0.05;
+      camera.lookAt(0, 1.0, -4);
+
+      // Gentle summer lake ripples
+      const posAttr = waterGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const bx = baseWaterPos[i * 3];
+        const bz = baseWaterPos[i * 3 + 2];
+        const wave = Math.sin(bx * 0.45 + t * 1.4) * 0.04 + Math.cos(bz * 0.55 + t * 1.1) * 0.035;
+        posAttr.setY(i, wave);
+      }
+      posAttr.needsUpdate = true;
+
+      // Animate 3D Props
+      reel1.rotation.z = t * 1.8;
+      reel2.rotation.z = t * 1.8;
+      videoGroup.rotation.y = 0.25 + Math.sin(t * 0.7) * 0.08;
+
+      arcadeGroup.rotation.y = 0.2 + Math.sin(t * 0.6) * 0.06;
+      arcadeGroup.position.y = 0.9 + Math.sin(t * 1.5) * 0.05;
+
+      aiCore.rotation.y = t * 1.2;
+      aiCore.rotation.x = t * 0.5;
+      aiRing1.rotation.x = t * 1.1;
+      aiRing1.rotation.y = t * 0.7;
+      aiRing2.rotation.y = -t * 0.9;
+      aiRing2.rotation.z = t * 0.6;
+      aiGroup.position.y = 1.25 + Math.sin(t * 1.8) * 0.09;
+
+      const unlockedTier = xpRef.current >= 200 ? 3 : xpRef.current >= 50 ? 2 : 1;
+      skillCrystals.forEach((cr, idx) => {
+        cr.rotation.y = t * 1.4 + idx;
+        cr.position.y = 1.25 + Math.sin(t * 2 + idx) * 0.06;
+        const mat = cr.material as THREE.MeshStandardMaterial;
+        mat.emissiveIntensity = idx < unlockedTier ? 1.1 : 0.1;
+        mat.color.setHex(idx < unlockedTier ? 0x10b981 : 0x334155);
+      });
+      skillGroup.rotation.y = -0.25 + Math.sin(t * 0.65) * 0.08;
+
+      // Sway 3D Lanterns
+      lanterns3D.forEach((l) => {
+        l.mesh.position.y = l.baseY + Math.sin(t * 1.4 + l.phase) * 0.14;
+        l.mesh.position.x = l.baseX + Math.cos(t * 0.9 + l.phase) * 0.08;
+      });
+
+      // Highlight active menu prop with warm spotlight
+      const hz = highlightedZoneRef.current;
+      if (hz === 'vault') {
+        propSpotlight.position.set(videoGroup.position.x, 2.2, videoGroup.position.z + 1.0);
+        propSpotlight.color.setHex(0xf43f5e);
+        propSpotlight.intensity = 4.5;
+      } else if (hz === 'arcade') {
+        propSpotlight.position.set(arcadeGroup.position.x, 2.2, arcadeGroup.position.z + 1.0);
+        propSpotlight.color.setHex(0xf59e0b);
+        propSpotlight.intensity = 4.5;
+      } else if (hz === 'projects' || hz === 'shipyard') {
+        propSpotlight.position.set(aiGroup.position.x, 2.2, aiGroup.position.z + 1.0);
+        propSpotlight.color.setHex(0x22d3ee);
+        propSpotlight.intensity = 4.5;
+      } else {
+        propSpotlight.position.set(skillGroup.position.x, 2.2, skillGroup.position.z + 1.0);
+        propSpotlight.color.setHex(0x10b981);
+        propSpotlight.intensity = 4.5;
+      }
+
+      renderer?.render(scene, camera);
+      animId = requestAnimationFrame(animate);
+    };
+
+    animId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+      if (renderer) {
+        renderer.dispose();
+        if (renderer.domElement.parentNode === container) {
+          container.removeChild(renderer.domElement);
+        }
+      }
+    };
+  }, []);
+
+  // LAYER 2: Crisp 2D Foreground Sprites (Hoa Phuong Do, Lotus Pads, Fireflies & Breeze Petals)
+  useEffect(() => {
+    const canvas = spriteCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -218,13 +535,14 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
     let animId = 0;
     const startTime = performance.now();
 
-    const particles = Array.from({ length: 48 }, (_, i) => ({
-      x: (i * 97) % 1000 / 1000,
-      y: (i * 53) % 1000 / 1000,
-      speedY: 0.012 + (i % 5) * 0.004,
-      drift: (i % 7) * 0.8,
-      size: i % 3 === 0 ? 3 : 2,
-      color: i % 4 === 0 ? '#E0483E' : i % 4 === 1 ? '#F59E0B' : i % 4 === 2 ? '#22D3EE' : '#FDE68A',
+    const petals = Array.from({ length: 28 }, (_, i) => ({
+      x: ((i * 137) % 1000) / 1000,
+      y: ((i * 73) % 1000) / 1000,
+      speedX: 0.018 + (i % 4) * 0.006,
+      speedY: 0.025 + (i % 5) * 0.007,
+      phase: i * 0.7,
+      size: 3 + (i % 3),
+      isFirefly: i % 3 === 0,
     }));
 
     const resize = () => {
@@ -235,80 +553,37 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
       canvas.height = Math.floor(parent.clientHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-
     resize();
     window.addEventListener('resize', resize);
 
-    const drawPixelRect = (x: number, y: number, w: number, h: number, fill: string) => {
-      ctx.fillStyle = fill;
+    const drawPixel = (x: number, y: number, w: number, h: number, color: string) => {
+      ctx.fillStyle = color;
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     };
 
-    // Vietnamese Hoi An Paper Lantern
-    const drawHoiAnLantern = (cx: number, cy: number, scale: number, color: string, glow: string, t: number, phase: number) => {
-      const sway = Math.sin(t * 1.4 + phase) * 3 * scale;
-      const lx = cx + sway;
-      const ly = cy + Math.cos(t * 1.1 + phase) * 2 * scale;
+    // 2D Pixel Vietnamese Summer Flamboyant Foliage Canopy (Hoa Phuong Do)
+    const drawFlamboyantCorner = (isLeft: boolean, w: number, scale: number, t: number) => {
+      const sway = Math.sin(t * 1.1 + (isLeft ? 0 : 1.5)) * 4;
+      const baseX = isLeft ? 0 : w;
+      const dir = isLeft ? 1 : -1;
 
-      const rad = ctx.createRadialGradient(lx, ly, 2, lx, ly, 36 * scale);
-      rad.addColorStop(0, glow);
-      rad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = rad;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 36 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Hanging cord & cap
-      drawPixelRect(lx - 1 * scale, ly - 16 * scale, 2 * scale, 5 * scale, '#1E293B');
-      drawPixelRect(lx - 5 * scale, ly - 11 * scale, 10 * scale, 3 * scale, '#D97706');
-      // Body
-      drawPixelRect(lx - 8 * scale, ly - 8 * scale, 16 * scale, 16 * scale, color);
-      drawPixelRect(lx - 10 * scale, ly - 5 * scale, 20 * scale, 10 * scale, color);
-      // Warm inner core
-      drawPixelRect(lx - 4 * scale, ly - 4 * scale, 8 * scale, 8 * scale, '#FEF3C7');
-      // Bottom cap & tassel
-      drawPixelRect(lx - 5 * scale, ly + 8 * scale, 10 * scale, 3 * scale, '#D97706');
-      drawPixelRect(lx - 1.5 * scale, ly + 11 * scale, 3 * scale, 7 * scale, '#EF4444');
-    };
-
-    // Vietnamese Stylized Pavilion (Khue Van Cac / Curved Eave Shrine Gate)
-    const drawVietnamesePavilion = (cx: number, horizonY: number, scale: number) => {
-      const w = 160 * scale;
-      const baseY = horizonY;
-
-      // Stone base platform
-      drawPixelRect(cx - w * 0.62, baseY - 12 * scale, w * 1.24, 12 * scale, '#334155');
-      drawPixelRect(cx - w * 0.56, baseY - 18 * scale, w * 1.12, 6 * scale, '#475569');
-
-      // Four vermilion pillars
-      const pillarXs = [-0.42, -0.18, 0.14, 0.38];
-      pillarXs.forEach((px) => {
-        drawPixelRect(cx + w * px, baseY - 64 * scale, 7 * scale, 46 * scale, '#B91C1C');
-        drawPixelRect(cx + w * px + 2 * scale, baseY - 64 * scale, 2 * scale, 46 * scale, '#EF4444');
+      // Branch silhouette
+      drawPixel(baseX + dir * (isLeft ? 0 : 140 * scale), 30 * scale, 140 * scale, 12 * scale, '#2B161B');
+      // Crimson-coral summer blossom clusters
+      const clusters = [
+        { ox: 36, oy: 24, r: 34, c: '#DC2626' },
+        { ox: 88, oy: 42, r: 28, c: '#EA580C' },
+        { ox: 132, oy: 18, r: 24, c: '#F59E0B' },
+        { ox: 56, oy: 64, r: 22, c: '#B91C1C' },
+      ];
+      clusters.forEach((cl) => {
+        const cx = baseX + dir * cl.ox * scale + sway;
+        const cy = cl.oy * scale;
+        ctx.fillStyle = cl.c;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cl.r * scale, 0, Math.PI * 2);
+        ctx.fill();
       });
-
-      // Warm glowing interior window (Khue Van Cac circular motif)
-      drawPixelRect(cx - 26 * scale, baseY - 62 * scale, 52 * scale, 40 * scale, '#1E1B2E');
-      const winGlow = ctx.createRadialGradient(cx, baseY - 42 * scale, 2, cx, baseY - 42 * scale, 26 * scale);
-      winGlow.addColorStop(0, 'rgba(251, 191, 36, 0.95)');
-      winGlow.addColorStop(0.6, 'rgba(245, 158, 11, 0.35)');
-      winGlow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = winGlow;
-      ctx.beginPath();
-      ctx.arc(cx, baseY - 42 * scale, 26 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Lower curved Vietnamese roof tier
-      drawPixelRect(cx - w * 0.58, baseY - 68 * scale, w * 1.16, 8 * scale, '#7F1D1D');
-      drawPixelRect(cx - w * 0.65, baseY - 72 * scale, 16 * scale, 5 * scale, '#D97706');
-      drawPixelRect(cx + w * 0.55, baseY - 72 * scale, 16 * scale, 5 * scale, '#D97706');
-
-      // Upper tier & finial
-      drawPixelRect(cx - w * 0.36, baseY - 88 * scale, w * 0.72, 16 * scale, '#1F2937');
-      drawPixelRect(cx - w * 0.44, baseY - 94 * scale, w * 0.88, 7 * scale, '#991B1B');
-      drawPixelRect(cx - w * 0.5, baseY - 98 * scale, 14 * scale, 5 * scale, '#F59E0B');
-      drawPixelRect(cx + w * 0.41, baseY - 98 * scale, 14 * scale, 5 * scale, '#F59E0B');
-      drawPixelRect(cx - 3 * scale, baseY - 108 * scale, 6 * scale, 12 * scale, '#F59E0B');
     };
 
     const render = (now: number) => {
@@ -320,185 +595,41 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
         return;
       }
 
+      ctx.clearRect(0, 0, w, h);
+      const scale = Math.max(0.75, Math.min(1.25, w / 1280));
       const px = (mouseRef.current.x - 0.5) * 18;
-      const py = (mouseRef.current.y - 0.5) * 10;
-      const horizonY = h * 0.52;
-      const scale = Math.max(0.72, Math.min(1.25, w / 1280));
 
-      // 1. Twilight Sky Gradient (Foxfire '95 warmth meets cyber-indigo)
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyGrad.addColorStop(0, '#090D16');
-      skyGrad.addColorStop(0.55, '#172036');
-      skyGrad.addColorStop(1, '#2D3A4B');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, horizonY);
+      // 2D Framing Summer Flamboyant Branches (Hoa Phuong Do)
+      drawFlamboyantCorner(true, w, scale, t);
+      drawFlamboyantCorner(false, w, scale, t);
 
-      // 2. Dithered / Pixel-Glow Sun (top-right, echoing Foxfire '95)
-      const sunX = w * 0.72 - px * 0.35;
-      const sunY = h * 0.2 - py * 0.35;
-      const sunGlow = ctx.createRadialGradient(sunX, sunY, 12 * scale, sunX, sunY, 110 * scale);
-      sunGlow.addColorStop(0, 'rgba(254, 243, 199, 0.95)');
-      sunGlow.addColorStop(0.35, 'rgba(245, 158, 11, 0.38)');
-      sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
-      ctx.fillStyle = sunGlow;
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, 110 * scale, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FEF3C7';
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, 26 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Distant Limestone/Mountain Silhouettes (Ha Long / Ninh Binh vibes)
-      ctx.fillStyle = '#1E293B';
-      ctx.beginPath();
-      ctx.moveTo(0, horizonY);
-      for (let x = 0; x <= w + 40; x += 40) {
-        const ridge = Math.sin(x * 0.0055 + 0.8) * 32 + Math.cos(x * 0.013) * 16;
-        ctx.lineTo(x, horizonY - 36 * scale - ridge * scale);
-      }
-      ctx.lineTo(w, horizonY);
-      ctx.closePath();
-      ctx.fill();
-
-      // 4. Reflective Jade-Teal Water Courtyard Floor (Foxfire '95 signature)
-      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, h);
-      waterGrad.addColorStop(0, '#1C3B3E');
-      waterGrad.addColorStop(0.45, '#132B34');
-      waterGrad.addColorStop(1, '#090D16');
-      ctx.fillStyle = waterGrad;
-      ctx.fillRect(0, horizonY, w, h - horizonY);
-
-      // Subtle animated water ripples
-      for (let y = horizonY + 8; y < h; y += 14) {
-        const waveW = 36 + ((y * 7) % 45);
-        const waveX = ((w * 0.5 + Math.sin(t * 0.9 + y * 0.12) * 30 + y * 13) % (w - waveW));
-        ctx.fillStyle = 'rgba(148, 226, 213, 0.08)';
-        ctx.fillRect(waveX, y, waveW, 2);
-      }
-
-      // 5. Perspective Stone Courtyard Walkway down the center
-      ctx.fillStyle = '#2A3342';
-      ctx.beginPath();
-      ctx.moveTo(w * 0.5 - 64 * scale - px * 0.5, horizonY);
-      ctx.lineTo(w * 0.5 + 64 * scale - px * 0.5, horizonY);
-      ctx.lineTo(w * 0.5 + 220 * scale - px * 0.8, h);
-      ctx.lineTo(w * 0.5 - 220 * scale - px * 0.8, h);
-      ctx.closePath();
-      ctx.fill();
-
-      // Stone tile grid lines
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
-      ctx.lineWidth = 2;
-      for (let i = 1; i <= 7; i++) {
-        const frac = i / 7;
-        const y = horizonY + (h - horizonY) * (frac * frac);
-        const halfW = (64 + (220 - 64) * (frac * frac)) * scale;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.5 - halfW - px * (0.5 + frac * 0.3), y);
-        ctx.lineTo(w * 0.5 + halfW - px * (0.5 + frac * 0.3), y);
-        ctx.stroke();
-      }
-
-      // 6. Central Vietnamese Pavilion Gate
-      drawVietnamesePavilion(w * 0.5 - px * 0.45, horizonY + 4 * scale, scale);
-
-      // 7. Flanking Creative Tech & Skill Props (Video, Gaming, AI, Career/Skills)
-      const propY = horizonY + 14 * scale;
-
-      // Helper: spotlight glow when zone is highlighted
-      const drawSpotlight = (x: number, y: number, color: string, active: boolean) => {
-        if (!active) return;
-        const g = ctx.createRadialGradient(x, y - 20 * scale, 4, x, y - 20 * scale, 80 * scale);
-        g.addColorStop(0, `${color}55`);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y - 20 * scale, 80 * scale, 0, Math.PI * 2);
-        ctx.fill();
-      };
-
-      // Prop 1 (Left-Outer): Video Editing CRT & Timeline Suite ('vault')
-      const vX = w * 0.18 - px * 0.7;
-      drawSpotlight(vX, propY, '#F43F5E', currentHighlightedZone === 'vault');
-      drawPixelRect(vX - 28 * scale, propY - 46 * scale, 56 * scale, 40 * scale, '#0F172A');
-      drawPixelRect(vX - 24 * scale, propY - 42 * scale, 48 * scale, 30 * scale, '#1E293B');
-      // Animated timeline EQ bars inside CRT
-      for (let b = 0; b < 6; b++) {
-        const bh = (8 + Math.abs(Math.sin(t * 4 + b * 0.9)) * 16) * scale;
-        drawPixelRect(vX - 19 * scale + b * 7 * scale, propY - 14 * scale - bh, 4 * scale, bh, b % 2 === 0 ? '#F43F5E' : '#F59E0B');
-      }
-      drawPixelRect(vX - 10 * scale, propY - 6 * scale, 20 * scale, 6 * scale, '#475569');
-
-      // Prop 2 (Left-Inner): Pixel Arcade Cabinet ('arcade')
-      const gX = w * 0.33 - px * 0.6;
-      drawSpotlight(gX, propY, '#E0483E', currentHighlightedZone === 'arcade');
-      drawPixelRect(gX - 20 * scale, propY - 58 * scale, 40 * scale, 58 * scale, '#7F1D1D');
-      drawPixelRect(gX - 16 * scale, propY - 54 * scale, 32 * scale, 8 * scale, '#F59E0B'); // Marquee
-      drawPixelRect(gX - 15 * scale, propY - 42 * scale, 30 * scale, 22 * scale, '#090D16'); // Screen
-      // Animated pixel flame on arcade screen
-      const flameH = (10 + Math.sin(t * 6) * 3) * scale;
-      drawPixelRect(gX - 5 * scale, propY - 22 * scale - flameH, 10 * scale, flameH, '#F59E0B');
-      drawPixelRect(gX - 2 * scale, propY - 22 * scale - flameH * 0.6, 4 * scale, flameH * 0.6, '#FEF3C7');
-      drawPixelRect(gX - 22 * scale, propY - 20 * scale, 44 * scale, 6 * scale, '#1E293B'); // Controls
-
-      // Prop 3 (Right-Inner): Holographic AI Neural Core ('projects' / 'shipyard')
-      const aX = w * 0.67 - px * 0.6;
-      const aiActive = currentHighlightedZone === 'projects' || currentHighlightedZone === 'shipyard';
-      drawSpotlight(aX, propY, '#22D3EE', aiActive);
-      drawPixelRect(aX - 16 * scale, propY - 12 * scale, 32 * scale, 12 * scale, '#1E293B');
-      const floatY = Math.sin(t * 2.2) * 5 * scale;
-      drawPixelRect(aX - 11 * scale, propY - 44 * scale + floatY, 22 * scale, 22 * scale, '#0891B2');
-      drawPixelRect(aX - 6 * scale, propY - 39 * scale + floatY, 12 * scale, 12 * scale, '#67E8F9');
-      // Orbiting AI skill nodes
-      for (let n = 0; n < 3; n++) {
-        const ang = t * 1.8 + (n * Math.PI * 2) / 3;
-        const nx = aX + Math.cos(ang) * 24 * scale;
-        const ny = propY - 33 * scale + floatY + Math.sin(ang) * 9 * scale;
-        drawPixelRect(nx - 2.5 * scale, ny - 2.5 * scale, 5 * scale, 5 * scale, n === 0 ? '#A855F7' : '#22D3EE');
-      }
-
-      // Prop 4 (Right-Outer): Career Trophy & Expandable Skill Pedestal ('academy' / 'lounge')
-      const cX = w * 0.82 - px * 0.7;
-      const cActive = currentHighlightedZone === 'academy' || currentHighlightedZone === 'lounge';
-      drawSpotlight(cX, propY, '#10B981', cActive);
-      drawPixelRect(cX - 20 * scale, propY - 16 * scale, 40 * scale, 16 * scale, '#1E293B');
-      // Golden scroll/trophy
-      drawPixelRect(cX - 8 * scale, propY - 38 * scale, 16 * scale, 18 * scale, '#F59E0B');
-      drawPixelRect(cX - 5 * scale, propY - 35 * scale, 10 * scale, 12 * scale, '#FEF3C7');
-      // Dynamic Skill Slot Crystals (light up as XP/skills unlock)
-      const unlockedTier = ecosystemXp >= 200 ? 3 : ecosystemXp >= 50 ? 2 : 1;
-      for (let s = 0; s < 3; s++) {
-        const sx = cX - 14 * scale + s * 14 * scale;
-        const lit = s < unlockedTier;
-        drawPixelRect(sx - 3 * scale, propY - 50 * scale, 6 * scale, 8 * scale, lit ? '#10B981' : '#334155');
-      }
-
-      // 8. Floating Vietnamese Hoi An Paper Lanterns (Foreground + Water)
-      drawHoiAnLantern(w * 0.11 - px * 0.9, h * 0.25, scale * 1.15, '#E0483E', 'rgba(224, 72, 62, 0.35)', t, 0.2);
-      drawHoiAnLantern(w * 0.89 - px * 0.9, h * 0.27, scale * 1.15, '#F59E0B', 'rgba(245, 158, 11, 0.35)', t, 1.9);
-      drawHoiAnLantern(w * 0.13 - px, h * 0.74, scale * 0.95, '#F59E0B', 'rgba(245, 158, 11, 0.28)', t, 3.1);
-      drawHoiAnLantern(w * 0.87 - px, h * 0.74, scale * 0.95, '#22D3EE', 'rgba(34, 211, 238, 0.28)', t, 4.4);
-
-      // 9. Stylized Vietnamese Lotus Pads on Water
-      const lotusSpots = [
-        [w * 0.24, h * 0.67],
-        [w * 0.76, h * 0.68],
+      // 2D Foreground Lotus Pads & Pink Hoa Sen Blossoms
+      const lotuses = [
+        { x: w * 0.22 - px * 1.1, y: h * 0.69 },
+        { x: w * 0.78 - px * 1.1, y: h * 0.7 },
       ];
-      lotusSpots.forEach(([lx, ly], idx) => {
-        const bob = Math.sin(t * 1.3 + idx) * 2;
-        drawPixelRect(lx - 14 * scale, ly + bob, 28 * scale, 6 * scale, '#065F46');
-        drawPixelRect(lx - 6 * scale, ly - 5 * scale + bob, 12 * scale, 6 * scale, '#F472B6');
-        drawPixelRect(lx - 3 * scale, ly - 8 * scale + bob, 6 * scale, 4 * scale, '#FBCFE8');
+      lotuses.forEach((lt, idx) => {
+        const bob = Math.sin(t * 1.4 + idx) * 2.5;
+        drawPixel(lt.x - 18 * scale, lt.y + bob, 36 * scale, 7 * scale, '#065F46');
+        drawPixel(lt.x - 8 * scale, lt.y - 6 * scale + bob, 16 * scale, 7 * scale, '#F472B6');
+        drawPixel(lt.x - 4 * scale, lt.y - 10 * scale + bob, 8 * scale, 5 * scale, '#FBCFE8');
       });
 
-      // 10. Rising Ember & Firefly Particles
-      particles.forEach((p) => {
-        const pyPos = ((p.y - t * p.speedY) % 1 + 1) % 1;
-        const pxPos = (p.x + Math.sin(t * 0.8 + p.drift) * 0.015 + 1) % 1;
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = 0.55 + 0.35 * Math.sin(t * 2.5 + p.drift);
-        ctx.fillRect(pxPos * w, pyPos * h, p.size, p.size);
+      // Drifting Summer Petals & Warm Sunset Fireflies
+      petals.forEach((p) => {
+        if (p.isFirefly) {
+          const fy = ((p.y - t * p.speedY * 0.45) % 1 + 1) % 1;
+          const fx = (p.x + Math.sin(t * 0.9 + p.phase) * 0.02 + 1) % 1;
+          ctx.fillStyle = '#FDE68A';
+          ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 3 + p.phase);
+          ctx.fillRect(fx * w, fy * h, p.size, p.size);
+        } else {
+          const py = ((p.y + t * p.speedY * 0.35) % 1 + 1) % 1;
+          const pxPos = ((p.x + t * p.speedX * 0.35 + Math.sin(t + p.phase) * 0.02) % 1 + 1) % 1;
+          ctx.fillStyle = '#FB7185';
+          ctx.globalAlpha = 0.72;
+          ctx.fillRect(pxPos * w, py * h, p.size + 1, p.size - 1);
+        }
       });
       ctx.globalAlpha = 1;
 
@@ -510,11 +641,15 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
     };
-  }, [currentHighlightedZone, ecosystemXp]);
+  }, []);
 
   return (
     <div
       className="relative h-full w-full select-none overflow-hidden"
+      style={{
+        background:
+          'linear-gradient(180deg, #16112B 0%, #3E2246 28%, #8F3E52 52%, #E07A48 64%, #103A48 66%, #091826 100%)',
+      }}
       onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         mouseRef.current = {
@@ -523,33 +658,44 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
         };
       }}
     >
-      {/* Animated 2.5D Vietnamese + Tech Courtyard Backdrop */}
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      {/* Sunset Glow Orb on the Horizon */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-[44%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-80 blur-2xl"
+        style={{
+          background: 'radial-gradient(circle, rgba(254,240,138,0.85) 0%, rgba(245,158,11,0.45) 45%, rgba(224,72,62,0) 75%)',
+        }}
+      />
 
-      {/* Subtle Vignette for Crisp UI Contrast */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(4,7,14,0.65)_100%)]" />
+      {/* Layer 1: Three.js 3D Scene (Lake, Karsts, Pavilion, 3D Gaming/Video/AI Props) */}
+      <div ref={threeContainerRef} className="pointer-events-none absolute inset-0 h-full w-full" />
 
-      {/* Top-Center Hero Title Block (Foxfire '95 Main Menu Framing) */}
-      <div className="pointer-events-none relative z-10 flex flex-col items-center pt-5 sm:pt-8 text-center px-4">
+      {/* Layer 2: Crisp 2D Foreground Sprites (Hoa Phuong Do, Lotus Pads, Petals & Fireflies) */}
+      <canvas ref={spriteCanvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
+
+      {/* Subtle Vignette */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(9,13,22,0.55)_100%)]" />
+
+      {/* Top-Center Hero Title Block */}
+      <div className="pointer-events-none relative z-10 flex flex-col items-center pt-5 sm:pt-7 text-center px-4">
         <h1
           className="font-serif text-3xl sm:text-5xl font-black tracking-[0.08em] text-[#FEF3C7] uppercase"
           style={{
-            textShadow: '0 3px 0 #090D16, 0 6px 24px rgba(0,0,0,0.85)',
+            textShadow: '0 3px 0 #16112B, 0 6px 24px rgba(0,0,0,0.85)',
           }}
         >
-          <span className="text-[#F8FAFC]">HOANG </span>
+          <span className="text-[#FFFBEB]">HOANG </span>
           <span className="text-[#F59E0B]">CAO MINH</span>
         </h1>
         <p
-          className="mt-1.5 text-xs sm:text-sm font-semibold tracking-wide text-[#E2E8F0]"
-          style={{ textShadow: '0 2px 6px rgba(0,0,0,0.9)' }}
+          className="mt-1.5 text-xs sm:text-sm font-semibold tracking-wide text-[#FDE68A]"
+          style={{ textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}
         >
           {language === 'en'
             ? 'AI Game Director · Multimedia Strategist · Creative Technologist'
             : 'Đạo diễn Game AI · Chiến lược gia Đa phương tiện · Kỹ sư Sáng tạo'}
         </p>
         <p
-          className="mt-1 font-mono text-[11px] font-medium text-[#CBD5E1]/90"
+          className="mt-1 font-mono text-[11px] font-medium text-[#E2E8F0]/90"
           style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}
         >
           @2026 Developed by MrLuke1618.
@@ -558,7 +704,7 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
 
       {/* Bottom-Center Foxfire '95 Dynamic Command Menu Box */}
       <div className="absolute inset-x-0 bottom-16 sm:bottom-10 z-20 flex justify-center px-4">
-        <div className="w-full max-w-[540px] rounded-xl border-2 border-[#D97706]/70 bg-[#0B101B]/92 p-3 shadow-[0_18px_48px_rgba(0,0,0,0.85),4px_4px_0_rgba(2,6,23,0.95)] backdrop-blur-md">
+        <div className="w-full max-w-[540px] rounded-xl border-2 border-[#F59E0B]/70 bg-[#0B101B]/88 p-3 shadow-[0_18px_48px_rgba(0,0,0,0.85),4px_4px_0_rgba(2,6,23,0.95)] backdrop-blur-md">
           {/* Primary Menu Rows */}
           <div className="space-y-1.5">
             {PRIMARY_ITEMS.map((item, idx) => {
@@ -612,7 +758,7 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
             })}
           </div>
 
-          {/* Secondary 4-Button Sub-Row (Codex | Guide | Settings | Audio equivalent) */}
+          {/* Secondary 4-Button Sub-Row */}
           <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             {SECONDARY_ITEMS.map((item, idx) => {
               const isSelected = focusRow === 'secondary' && secondaryIdx === idx;
