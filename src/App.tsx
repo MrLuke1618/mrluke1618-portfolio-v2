@@ -1,9 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PerformanceTier, GameZoneId, TradingCardItem, EasterEggSnippet } from './types/game';
 import { GAME_ZONES } from './constants/gameData';
 import { EASTER_EGGS } from './constants/easterEggs';
 import { sound } from './constants/soundEffects';
 import { voiceNarrator } from './utils/voiceNarrator';
+import {
+  isTrustedEcosystemOrigin,
+  loadStoredEcosystemXp,
+  parseEcosystemXpMessage,
+  saveStoredEcosystemXp,
+} from './utils/ecosystemXp';
 
 // Canvas & Ambient Components
 import { LayeredAmbientBackground } from './components/canvas/LayeredAmbientBackground';
@@ -39,6 +45,48 @@ export const App: React.FC = () => {
   const [isAIDrawerOpen, setIsAIDrawerOpen] = useState<boolean>(false);
   const [activeModalCard, setActiveModalCard] = useState<TradingCardItem | null>(null);
   const [activeEasterEgg, setActiveEasterEgg] = useState<EasterEggSnippet | null>(null);
+  const [ecosystemXp, setEcosystemXp] = useState<number>(() => loadStoredEcosystemXp());
+  const [xpToast, setXpToast] = useState<{ appId: string; xpDelta: number; missionTitle: string } | null>(null);
+  const xpToastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const handleEcosystemMessage = (event: MessageEvent) => {
+      if (!isTrustedEcosystemOrigin(event.origin)) return;
+      const msg = parseEcosystemXpMessage(event.data);
+      if (!msg) return;
+
+      setEcosystemXp((prev) => {
+        const next = prev + msg.xpDelta;
+        saveStoredEcosystemXp(next);
+        return next;
+      });
+
+      if (msg.xpDelta > 0) {
+        sound.playBip(880, 0.06);
+        setXpToast({
+          appId: msg.appId,
+          xpDelta: msg.xpDelta,
+          missionTitle: msg.missionTitle,
+        });
+        if (xpToastTimerRef.current !== null) {
+          window.clearTimeout(xpToastTimerRef.current);
+        }
+        xpToastTimerRef.current = window.setTimeout(() => {
+          setXpToast(null);
+          xpToastTimerRef.current = null;
+        }, 4200);
+      }
+    };
+
+    window.addEventListener('message', handleEcosystemMessage);
+    return () => {
+      window.removeEventListener('message', handleEcosystemMessage);
+      if (xpToastTimerRef.current !== null) {
+        window.clearTimeout(xpToastTimerRef.current);
+        xpToastTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     return voiceNarrator.subscribe(() => {
@@ -141,6 +189,7 @@ export const App: React.FC = () => {
         activeZone={activeZone}
         onSelectZone={(z) => handleSelectZone(z, true)}
         onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
+        ecosystemXp={ecosystemXp}
       />
 
       {/* Unified Full-Screen 2.5D RPG Overworld */}
@@ -180,7 +229,9 @@ export const App: React.FC = () => {
         {openBuildingZone === 'arcade' && (
           <PlaygroundGamesZone onOpenCard={handleOpenCard} language={language} />
         )}
-        {openBuildingZone === 'projects' && <AIProjectsLabZone language={language} />}
+        {openBuildingZone === 'projects' && (
+          <AIProjectsLabZone language={language} ecosystemXp={ecosystemXp} />
+        )}
         {openBuildingZone === 'vault' && (
           <VideoVaultZone
             onOpenCard={handleOpenCard}
@@ -236,6 +287,27 @@ export const App: React.FC = () => {
           onClose={() => setActiveEasterEgg(null)}
           language={language}
         />
+      )}
+
+      {/* Non-Intrusive Ecosystem XP Sync Toast */}
+      {xpToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 top-16 z-[70] flex max-w-xs items-center gap-2.5 rounded-xl border border-amber-400/50 bg-[#0B101B]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-md"
+        >
+          <span className="inline-flex shrink-0 items-center rounded-lg bg-amber-500/20 px-2 py-1 font-mono text-xs font-extrabold text-[#F59E0B]">
+            +{xpToast.xpDelta} XP
+          </span>
+          <div className="min-w-0">
+            <div className="truncate font-mono text-[11px] font-bold text-white">
+              {xpToast.appId}
+            </div>
+            <div className="truncate text-[11px] text-[#94A3B8]">
+              {xpToast.missionTitle || (language === 'en' ? 'Ecosystem mission synced' : 'Đã đồng bộ nhiệm vụ')}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

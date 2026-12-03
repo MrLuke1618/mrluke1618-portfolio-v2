@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Github } from 'lucide-react';
+import { ExternalLink, Github, Globe } from 'lucide-react';
+import { isTrustedEcosystemOrigin } from '../../utils/ecosystemXp';
 
 export interface LiveDioramaCardProps {
   indexLabel: string;
@@ -9,6 +10,8 @@ export interface LiveDioramaCardProps {
   accent: string;
   badge: string;
   liveUrl?: string;
+  cloudflareUrl?: string;
+  pipeline?: 'A' | 'B' | 'C';
   githubUrl?: string;
   onClick?: () => void;
   heightClass?: string;
@@ -853,6 +856,8 @@ export const LiveDioramaCard: React.FC<LiveDioramaCardProps> = ({
   accent,
   badge,
   liveUrl,
+  cloudflareUrl,
+  pipeline,
   githubUrl,
   onClick,
   heightClass = 'h-36',
@@ -916,24 +921,47 @@ export const LiveDioramaCard: React.FC<LiveDioramaCardProps> = ({
       {/* 2.5D Perspective Hardware-Rendered Code Stage */}
       <div className={`relative w-full ${heightClass} overflow-hidden`}>
         <canvas ref={canvasRef} className="block h-full w-full" />
-        <div
-          className="absolute left-2.5 top-2 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider"
-          style={{ backgroundColor: 'rgba(7, 13, 25, 0.85)', color: accent, border: `1px solid ${accent}44` }}
-        >
-          {badge}
+        <div className="absolute left-2.5 top-2 flex items-center gap-1">
+          <div
+            className="rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider"
+            style={{ backgroundColor: 'rgba(7, 13, 25, 0.85)', color: accent, border: `1px solid ${accent}44` }}
+          >
+            {badge}
+          </div>
+          {pipeline && (
+            <div
+              className="rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider"
+              style={{ backgroundColor: 'rgba(7, 13, 25, 0.9)', color: '#F59E0B', border: '1px solid rgba(245, 158, 11, 0.45)' }}
+            >
+              PIPE {pipeline}
+            </div>
+          )}
         </div>
-        {(liveUrl || githubUrl) && (
-          <div className="absolute right-2 top-2 flex items-center gap-1.5 opacity-95">
+        {(liveUrl || cloudflareUrl || githubUrl) && (
+          <div className="absolute right-2 top-2 flex items-center gap-1 opacity-95">
             {liveUrl && (
               <a
                 href={liveUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={isTrustedEcosystemOrigin(liveUrl) ? undefined : 'noopener noreferrer'}
                 onClick={(e) => e.stopPropagation()}
+                title="GitHub Pages Live"
                 className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] font-bold text-[#090D16] transition hover:brightness-110"
                 style={{ backgroundColor: accent }}
               >
                 <ExternalLink className="h-2.5 w-2.5" /> LIVE
+              </a>
+            )}
+            {cloudflareUrl && (
+              <a
+                href={cloudflareUrl}
+                target="_blank"
+                rel={isTrustedEcosystemOrigin(cloudflareUrl) ? undefined : 'noopener noreferrer'}
+                onClick={(e) => e.stopPropagation()}
+                title="Cloudflare Pages Mirror"
+                className="inline-flex items-center gap-1 rounded border border-amber-400/50 bg-[#070D19]/90 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#F59E0B] transition hover:border-amber-300 hover:bg-amber-500/15"
+              >
+                <Globe className="h-2.5 w-2.5" /> CF
               </a>
             )}
             {githubUrl && (

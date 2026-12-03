@@ -236,9 +236,10 @@
     {
       "id": "storyboard-ai",
       "wing": "creator-lab",
+      "pipeline": "A",
       "title": "Storyboard AI",
       "tagline": "AI storyboard workstation for film directors & shot planners",
-      "status": "upgrading",
+      "status": "live",
       "featured": true,
       "tech": [
         "React 19",
@@ -247,11 +248,13 @@
         "Visual Shot Grid"
       ],
       "highlights": [
-        "Instant sample film script -> shot-by-shot storyboard demo",
-        "Optional BYOK Gemini live shot breakdown"
+        "2027 Midnight Obsidian HUD with Dual-AI (Instant Demo + Gemini BYOK) & [P] DEV-00 Sandbox",
+        "Dual Handoff (#handoff + .mission.json) from Shopify Video Gen to AI Audio Studio",
+        "Character continuity profiles, shot list table, voice input & PDF/PNG export"
       ],
       "githubUrl": "https://github.com/MrLuke1618/storyboard-ai",
-      "liveUrl": "",
+      "liveUrl": "https://mrluke1618.github.io/storyboard-ai/",
+      "cloudflareUrl": "https://storyboard-ai.pages.dev/",
       "pos": {
         "x": 480,
         "y": -440
@@ -260,6 +263,7 @@
     {
       "id": "ai-audio-studio",
       "wing": "creator-lab",
+      "pipeline": "A",
       "title": "AI Audio Studio",
       "tagline": "Gemini-powered voiceover & sound design studio",
       "status": "live",
@@ -271,11 +275,12 @@
         "Gemini TTS"
       ],
       "highlights": [
-        "Live waveform visualizer & instant studio voice presets",
-        "Dual-Mode demo + BYOK Gemini audio synthesis"
+        "2027 Modular Audio Console with 10 studio tools, SVG waveform deck & [P] DEV-00 Sandbox",
+        "Dual-AI (Zero-Key Demo + Gemini BYOK) & Dual Handoff from Storyboard AI to Creator's Toolbox"
       ],
       "githubUrl": "https://github.com/MrLuke1618/ai-audio-studio",
-      "liveUrl": "https://mrluke1618.github.io/ai-audio-studio",
+      "liveUrl": "https://mrluke1618.github.io/ai-audio-studio/",
+      "cloudflareUrl": "https://ai-audio-studio.pages.dev/",
       "pos": {
         "x": 310,
         "y": -340
@@ -308,6 +313,7 @@
     {
       "id": "mrluke1618-creators-toolbox",
       "wing": "creator-lab",
+      "pipeline": "A",
       "title": "Creator's Toolbox",
       "tagline": "YouTube content creation & packaging utility suite",
       "status": "live",
@@ -319,11 +325,12 @@
         "Gemini"
       ],
       "highlights": [
-        "Title/CTR scorer, chapter formatter, and metadata studio",
-        "Zero-setup demo mode with real YouTube workflow presets"
+        "2027 Launch Cockpit with 17 creator/SEO modules, readiness score & [P] DEV-00 Sandbox",
+        "Dual-AI (Zero-Key Demo + Gemini BYOK) & Dual Handoff closing Pipeline A from AI Audio Studio"
       ],
       "githubUrl": "https://github.com/MrLuke1618/mrluke1618-creators-toolbox",
-      "liveUrl": "https://mrluke1618.github.io/mrluke1818-creators-toolbox",
+      "liveUrl": "https://mrluke1618.github.io/mrluke1618-creators-toolbox/",
+      "cloudflareUrl": "https://mrluke1618-creators-toolbox.pages.dev/",
       "pos": {
         "x": 360,
         "y": -230
@@ -356,6 +363,7 @@
     {
       "id": "content-compass",
       "wing": "growth-ops",
+      "pipeline": "A",
       "title": "Content Compass",
       "tagline": "Marketing content strategy & SEO compass built for Avada Commerce",
       "status": "live",
@@ -367,11 +375,12 @@
         "Marketing Ops"
       ],
       "highlights": [
-        "Preloaded SaaS campaign matrix + topic cluster explorer",
-        "Dual-Mode demo + BYOK Gemini brief generator"
+        "2027 Strategic Radar & Command Deck with 3-mode brief/strategy/audit & [P] DEV-00 Sandbox",
+        "Dual-AI (Zero-Key Demo + Gemini BYOK) & Dual Handoff (#handoff + .mission.json) to Shopify Video Gen"
       ],
       "githubUrl": "https://github.com/MrLuke1618/content-compass",
-      "liveUrl": "https://mrluke1618.github.io/content-compass",
+      "liveUrl": "https://mrluke1618.github.io/content-compass/",
+      "cloudflareUrl": "https://content-compass.pages.dev/",
       "pos": {
         "x": -480,
         "y": 440
@@ -404,6 +413,7 @@
     {
       "id": "shopify-growth-video-idea-generator-v2",
       "wing": "growth-ops",
+      "pipeline": "A",
       "title": "Shopify Growth Video Idea Gen",
       "tagline": "E-commerce short-form & tutorial video generator for Shopify apps",
       "status": "live",
@@ -415,11 +425,12 @@
         "Gemini"
       ],
       "highlights": [
-        "Merchant pain-point -> high-converting video script matrix",
-        "Instant demo datasets + BYOK Gemini generation"
+        "2027 Growth Matrix & Hook Vault with keyword research, script expander & [P] DEV-00 Sandbox",
+        "Dual-AI (Zero-Key Demo + Gemini BYOK) & Dual Handoff from Content Compass to Storyboard AI"
       ],
       "githubUrl": "https://github.com/MrLuke1618/shopify-growth-video-idea-generator-v2",
       "liveUrl": "https://mrluke1618.github.io/shopify-growth-video-idea-generator-v2/",
+      "cloudflareUrl": "https://shopify-growth-video-idea-generator-v2.pages.dev/",
       "pos": {
         "x": -310,
         "y": 340

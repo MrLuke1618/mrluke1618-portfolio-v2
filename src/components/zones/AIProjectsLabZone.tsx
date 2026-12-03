@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Cpu } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Cpu, Zap } from 'lucide-react';
 import catalogRaw from '../../data/projects.json';
 import { LiveDioramaCard } from '../common/LiveDioramaCard';
+import { isTrustedEcosystemOrigin } from '../../utils/ecosystemXp';
 
 interface AIProjectsLabZoneProps {
   language: 'en' | 'vi';
+  ecosystemXp?: number;
 }
 
 interface CatalogProject {
   id: string;
   wing: string;
+  pipeline?: 'A' | 'B' | 'C';
   title: string;
   tagline: string;
   status: string;
@@ -18,6 +21,7 @@ interface CatalogProject {
   highlights: string[];
   githubUrl: string;
   liveUrl: string;
+  cloudflareUrl?: string;
 }
 
 const APP_WINGS = [
@@ -31,7 +35,7 @@ const LAB_PROJECTS = (catalogRaw.projects as CatalogProject[]).filter((p) => p.w
 
 const PAGE_SIZE = 6;
 
-export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }) => {
+export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language, ecosystemXp = 0 }) => {
   const [filter, setFilter] = useState<'all' | 'creator-lab' | 'growth-ops' | 'language-dojo'>('all');
   const [page, setPage] = useState(0);
   const shown = filter === 'all' ? LAB_PROJECTS : LAB_PROJECTS.filter((p) => p.wing === filter);
@@ -52,6 +56,13 @@ export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }
               ? `GitHub AI Apps (${shown.length})`
               : `Kho App AI (${shown.length})`}
           </h2>
+          <div
+            className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F59E0B]"
+            title={language === 'en' ? 'Ecosystem XP synced from live apps' : 'Điểm XP đồng bộ từ hệ sinh thái'}
+          >
+            <Zap className="h-3 w-3" />
+            <span>ECO XP: {ecosystemXp.toLocaleString()}</span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -116,10 +127,20 @@ export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }
               sceneId={proj.id}
               accent={accent}
               badge={proj.wing}
+              pipeline={proj.pipeline}
               liveUrl={proj.liveUrl}
+              cloudflareUrl={proj.cloudflareUrl}
               githubUrl={proj.githubUrl}
               heightClass="h-28"
-              onClick={() => window.open(proj.liveUrl || proj.githubUrl, '_blank', 'noopener,noreferrer')}
+              onClick={() => {
+                const targetUrl = proj.liveUrl || proj.cloudflareUrl || proj.githubUrl;
+                if (!targetUrl) return;
+                if (isTrustedEcosystemOrigin(targetUrl)) {
+                  window.open(targetUrl, '_blank');
+                } else {
+                  window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                }
+              }}
             />
           );
         })}
