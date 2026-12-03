@@ -2,7 +2,24 @@ import React, { useState } from 'react';
 import { TradingCardItem } from '../../types/game';
 import { QUEST_LOG_DATA, SKILL_TREE_DATA } from '../../constants/gameData';
 import { sound } from '../../constants/soundEffects';
-import { GraduationCap, Award, GitBranch, ArrowUpRight, ShieldCheck, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Award,
+  Briefcase,
+  Clapperboard,
+  Code2,
+  Cpu,
+  Film,
+  Gamepad2,
+  GitBranch,
+  Globe2,
+  GraduationCap,
+  Megaphone,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import { LiveDioramaCard } from '../common/LiveDioramaCard';
 import certificatesData from '../../data/certificates.json';
 
@@ -30,7 +47,7 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
   onOpenCard: _onOpenCard,
   language
 }) => {
-  const [tab, setTab] = useState<'questlog' | 'certificates' | 'skilltree' | 'education'>('questlog');
+  const [tab, setTab] = useState<'profile' | 'certificates' | 'skilltree'>('profile');
   const [selectedQuestId, setSelectedQuestId] = useState<string>(QUEST_LOG_DATA[0]?.id || 'quest-chuyen');
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
 
@@ -40,11 +57,18 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
 
   const activeQuest = QUEST_LOG_DATA.find((q) => q.id === selectedQuestId) || QUEST_LOG_DATA[0];
 
-  const tabs: Array<{ id: 'questlog' | 'certificates' | 'skilltree' | 'education'; icon: React.ReactNode; en: string; vi: string }> = [
-    { id: 'questlog', icon: <Award className="h-3.5 w-3.5" />, en: 'Career Quests', vi: 'Sự nghiệp' },
+  const getQuestIcon = (id: string) => {
+    if (id.includes('chuyen')) return <Clapperboard className="h-4 w-4 text-[#F59E0B]" />;
+    if (id.includes('deviation')) return <Sparkles className="h-4 w-4 text-[#22D3EE]" />;
+    if (id.includes('duong')) return <Megaphone className="h-4 w-4 text-[#A855F7]" />;
+    if (id.includes('avada')) return <Cpu className="h-4 w-4 text-[#34D399]" />;
+    return <Film className="h-4 w-4 text-[#F43F5E]" />;
+  };
+
+  const tabs: Array<{ id: 'profile' | 'certificates' | 'skilltree'; icon: React.ReactNode; en: string; vi: string }> = [
+    { id: 'profile', icon: <UserCheck className="h-3.5 w-3.5" />, en: 'About, Career & Education', vi: 'Giới thiệu, Sự nghiệp & Học vấn' },
     { id: 'certificates', icon: <ShieldCheck className="h-3.5 w-3.5" />, en: `Certificates (${CERTIFICATES.length})`, vi: `Chứng chỉ (${CERTIFICATES.length})` },
     { id: 'skilltree', icon: <GitBranch className="h-3.5 w-3.5" />, en: 'Skill Tree', vi: 'Kỹ năng' },
-    { id: 'education', icon: <GraduationCap className="h-3.5 w-3.5" />, en: 'Education', vi: 'Học vấn' },
   ];
 
   return (
@@ -115,82 +139,217 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
         </div>
       )}
 
-      {/* Tab 1: Career Quest Log (Master-Detail Bento Split, Zero Scroll) */}
-      {tab === 'questlog' && activeQuest && (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden lg:grid-cols-12">
-          <div className="flex min-h-0 flex-col justify-between gap-2 overflow-hidden lg:col-span-5">
-            {QUEST_LOG_DATA.map((quest) => {
-              const selected = quest.id === activeQuest.id;
-              return (
-                <button
-                  key={quest.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedQuestId(quest.id);
-                    sound.playTerminalClick();
-                  }}
-                  className={`rounded-xl border p-2.5 text-left transition ${
-                    selected
-                      ? 'border-[#8B5CF6] bg-[#131B2E] shadow-lg'
-                      : 'border-[#1E293B] bg-[#0F172A]/70 hover:border-[#8B5CF6]/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[10px] text-[#94A3B8]">
-                    <span>{language === 'en' ? quest.period : (quest.periodVi || quest.period)}</span>
-                    <span className="font-semibold text-[#A78BFA]">{quest.questRank}</span>
-                  </div>
-                  <div className="mt-0.5 text-xs font-bold text-[#F8FAFC] line-clamp-1">
-                    {language === 'en' ? quest.role : (quest.roleVi || quest.role)}
-                  </div>
-                  <div className="text-[11px] text-[#94A3B8] line-clamp-1">{quest.company}</div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 lg:col-span-7">
-            <div className="space-y-3">
-              <div>
-                <div className="flex items-center gap-2 text-xs text-[#A78BFA]">
-                  <span>{language === 'en' ? activeQuest.period : (activeQuest.periodVi || activeQuest.period)}</span>
-                  <span>·</span>
-                  <span>{activeQuest.company}</span>
+      {/* Merged Tab 1: Intro About Me (First!) + Career Quests + Education */}
+      {tab === 'profile' && activeQuest && (
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
+          {/* 1. Hero Intro About Me Banner */}
+          <div className="relative shrink-0 overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-[#0B1324] via-[#111C33] to-[#0D192B] p-4 shadow-lg">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/40 bg-[#090D16] shadow-[0_0_20px_rgba(52,211,153,0.2)]">
+                  <Sparkles className="h-6 w-6 animate-pulse text-[#34D399]" />
+                  <span className="absolute -right-1 -top-1 flex h-3 w-3">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
+                  </span>
                 </div>
-                <h3 className="mt-0.5 text-lg font-bold text-white">
-                  {language === 'en' ? activeQuest.role : (activeQuest.roleVi || activeQuest.role)}
-                </h3>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#34D399]">
+                      {language === 'en' ? 'ABOUT ME · CREATOR PROFILE' : 'GIỚI THIỆU · HỒ SƠ NHÀ SÁNG TẠO'}
+                    </span>
+                    <span className="rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 font-mono text-[10px] text-[#CBD5E1]">
+                      Cao Minh Hoang · MrLuke1618
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#E2E8F0]">{summaryText}</p>
+                </div>
               </div>
 
-              <p className="text-xs leading-relaxed text-[#CBD5E1]">
-                {language === 'en' ? activeQuest.summaryEn : activeQuest.summaryVi}
-              </p>
-
-              <div className="space-y-1.5 border-t border-[#1E293B] pt-2.5">
-                {activeQuest.achievements.map((ach, idx) => (
-                  <div key={idx} className="flex items-start gap-2 text-xs text-[#94A3B8]">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B5CF6]" />
-                    <span>{language === 'en' ? ach : (activeQuest.achievementsVi?.[idx] || ach)}</span>
+              {/* Animated Quick-Stat Crest Pills */}
+              <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4 lg:w-[420px] lg:grid-cols-2">
+                {[
+                  { icon: <Briefcase className="h-3.5 w-3.5 text-[#F59E0B]" />, val: '6+ Yrs', sub: language === 'en' ? 'Production' : 'Kinh nghiệm' },
+                  { icon: <GraduationCap className="h-3.5 w-3.5 text-[#34D399]" />, val: 'DCU MSc', sub: language === 'en' ? 'Grade 1 Honours' : 'Thạc sĩ Loại Giỏi' },
+                  { icon: <Gamepad2 className="h-3.5 w-3.5 text-[#22D3EE]" />, val: '4 Games', sub: language === 'en' ? 'Live in Arena' : 'Game Chơi Ngay' },
+                  { icon: <Globe2 className="h-3.5 w-3.5 text-[#A855F7]" />, val: 'IELTS 7.5', sub: 'TOEIC 960' },
+                ].map((stat, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-2 rounded-xl border border-[#1E293B] bg-[#090D16]/85 px-2.5 py-1.5 transition hover:-translate-y-0.5 hover:border-emerald-400/50"
+                  >
+                    {stat.icon}
+                    <div className="min-w-0">
+                      <div className="truncate font-mono text-xs font-extrabold text-white">{stat.val}</div>
+                      <div className="truncate text-[10px] text-[#94A3B8]">{stat.sub}</div>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
+          </div>
 
-            {activeQuest.lootLinks && (
-              <div className="mt-3 flex flex-wrap gap-2 border-t border-[#1E293B] pt-3">
-                {activeQuest.lootLinks.map((link, idx) => (
-                  <a
-                    key={idx}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1 text-[11px] text-[#F8FAFC] transition hover:border-[#8B5CF6]"
-                  >
-                    <span>{link.name}</span>
-                    <ArrowUpRight className="h-3 w-3 text-[#8B5CF6]" />
-                  </a>
-                ))}
+          {/* 2. Career Quests (Left) + Quest Details & Degrees (Right) */}
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
+            {/* Career Timeline List */}
+            <div className="flex flex-col gap-2 lg:col-span-5">
+              <div className="flex items-center gap-1.5 px-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#A78BFA]">
+                <Award className="h-3.5 w-3.5" />
+                <span>{language === 'en' ? 'CAREER QUESTS' : 'HÀNH TRÌNH SỰ NGHIỆP'}</span>
               </div>
-            )}
+              {QUEST_LOG_DATA.map((quest) => {
+                const selected = quest.id === activeQuest.id;
+                return (
+                  <button
+                    key={quest.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedQuestId(quest.id);
+                      sound.playTerminalClick();
+                    }}
+                    className={`group flex items-center gap-3 rounded-xl border p-2.5 text-left transition-all ${
+                      selected
+                        ? 'border-[#8B5CF6] bg-[#131B2E] shadow-[0_0_18px_rgba(139,92,246,0.18)]'
+                        : 'border-[#1E293B] bg-[#0F172A]/70 hover:border-[#8B5CF6]/50 hover:bg-[#131B2E]/60'
+                    }`}
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#1E293B] bg-[#090D16] transition group-hover:scale-105">
+                      {getQuestIcon(quest.id)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between text-[10px] text-[#94A3B8]">
+                        <span>{language === 'en' ? quest.period : (quest.periodVi || quest.period)}</span>
+                        <span className="font-mono font-bold text-[#A78BFA]">{quest.questRank}</span>
+                      </div>
+                      <div className="mt-0.5 line-clamp-1 text-xs font-bold text-[#F8FAFC]">
+                        {language === 'en' ? quest.role : (quest.roleVi || quest.role)}
+                      </div>
+                      <div className="line-clamp-1 text-[11px] text-[#94A3B8]">{quest.company}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Active Quest Details + Merged Education Cards */}
+            <div className="flex flex-col gap-3 lg:col-span-7">
+              <div className="flex flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4">
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#8B5CF6]/40 bg-[#090D16]">
+                        {getQuestIcon(activeQuest.id)}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 text-xs text-[#A78BFA]">
+                          <span>{language === 'en' ? activeQuest.period : (activeQuest.periodVi || activeQuest.period)}</span>
+                          <span>·</span>
+                          <span>{activeQuest.company}</span>
+                        </div>
+                        <h3 className="text-base font-extrabold text-white">
+                          {language === 'en' ? activeQuest.role : (activeQuest.roleVi || activeQuest.role)}
+                        </h3>
+                      </div>
+                    </div>
+                    <span className="rounded-md border border-purple-500/35 bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#C4B5FD]">
+                      {activeQuest.questRank}
+                    </span>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-[#CBD5E1]">
+                    {language === 'en' ? activeQuest.summaryEn : activeQuest.summaryVi}
+                  </p>
+
+                  <div className="space-y-1 border-t border-[#1E293B] pt-2">
+                    {activeQuest.achievements.slice(0, 4).map((ach, idx) => (
+                      <div key={idx} className="flex items-start gap-2 text-xs text-[#94A3B8]">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B5CF6]" />
+                        <span>{language === 'en' ? ach : (activeQuest.achievementsVi?.[idx] || ach)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {activeQuest.lootLinks && (
+                  <div className="mt-2.5 flex flex-wrap gap-2 border-t border-[#1E293B] pt-2.5">
+                    {activeQuest.lootLinks.map((link, idx) => (
+                      <a
+                        key={idx}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1 text-[11px] font-semibold text-[#F8FAFC] transition hover:border-[#8B5CF6]"
+                      >
+                        <span>{link.name}</span>
+                        <ArrowUpRight className="h-3 w-3 text-[#8B5CF6]" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Merged Education Strip */}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="flex flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 transition hover:border-[#F59E0B]/60">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F59E0B]">
+                        <GraduationCap className="h-3.5 w-3.5" />
+                        {language === 'en' ? 'FIRST CLASS HONOURS (2:1)' : 'LOẠI GIỎI (2:1)'}
+                      </span>
+                      <span className="text-[10px] text-[#94A3B8]">Dublin, IE</span>
+                    </div>
+                    <h4 className="mt-1 text-xs font-extrabold text-white">
+                      {language === 'en'
+                        ? 'MSc Communication & Media Studies'
+                        : 'Thạc sĩ Truyền thông & Đa phương tiện'}
+                    </h4>
+                    <p className="text-[11px] text-[#94A3B8]">Dublin City University (2024–2025)</p>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1 border-t border-[#1E293B] pt-2">
+                    {[
+                      { name: 'Sailboat WebGL', url: 'https://mrluke1618.github.io/Major-Project-WebGL' },
+                      { name: 'Liberties Blog', url: 'https://minhhoangcaodcu.wordpress.com/2024/12/05/stories-of-the-liberties' },
+                      { name: 'Unity App', url: 'https://www.youtube.com/watch?v=M3MkM_OE3Oc' },
+                    ].map((proj, idx) => (
+                      <a
+                        key={idx}
+                        href={proj.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded border border-[#1E293B] bg-[#090D16] px-2 py-0.5 text-[10px] text-[#F8FAFC] transition hover:border-[#F59E0B]"
+                      >
+                        <span>{proj.name}</span>
+                        <ArrowUpRight className="h-2.5 w-2.5 text-[#F59E0B]" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 transition hover:border-[#22D3EE]/60">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#22D3EE]">
+                        <Code2 className="h-3.5 w-3.5" />
+                        {language === 'en' ? 'GRADE: 8.29 / 10' : 'ĐIỂM: 8.29 / 10'}
+                      </span>
+                      <span className="text-[10px] text-[#94A3B8]">Hanoi, VN</span>
+                    </div>
+                    <h4 className="mt-1 text-xs font-extrabold text-white">
+                      {language === 'en'
+                        ? 'B.Tech Information Technology'
+                        : 'Cử nhân Công nghệ Thông tin'}
+                    </h4>
+                    <p className="text-[11px] text-[#94A3B8]">PTIT Hanoi (2013–2018)</p>
+                  </div>
+                  <p className="mt-2 border-t border-[#1E293B] pt-2 text-[11px] leading-snug text-[#CBD5E1]">
+                    {language === 'en'
+                      ? 'Built interactive English grammar testing platforms with question banks & gamified feedback loops.'
+                      : 'Xây dựng nền tảng luyện ngữ pháp tiếng Anh tương tác với cơ chế phản hồi gamify.'}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -225,94 +384,6 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
               </p>
             </div>
           ))}
-        </div>
-      )}
-
-      {/* Tab 4: Education & Summary Bento Split (Zero Scroll) */}
-      {tab === 'education' && (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden lg:grid-cols-2">
-          {/* DCU Master's Degree */}
-          <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#F59E0B]">
-                  {language === 'en' ? 'FIRST CLASS HONOURS (2:1)' : 'TỐT NGHIỆP LOẠI GIỎI (2:1)'}
-                </span>
-                <span className="text-[11px] text-[#94A3B8]">Dublin, Ireland</span>
-              </div>
-              <h3 className="text-base font-bold text-[#F8FAFC]">
-                {language === 'en'
-                  ? 'Master’s Degree in Communication and Media Studies'
-                  : 'Thạc sĩ Truyền thông & Nghiên cứu Đa phương tiện'}
-              </h3>
-              <p className="text-xs text-[#94A3B8]">
-                {language === 'en' ? 'Dublin City University (2024–2025)' : 'Đại học Dublin City, Ireland (2024–2025)'}
-              </p>
-              <p className="text-xs leading-relaxed text-[#94A3B8]">
-                <strong>{language === 'en' ? 'Core Modules: ' : 'Môn học trọng tâm: '}</strong>
-                {language === 'en'
-                  ? 'Audio & Sonic Design, Moving Image & Video Production, Visual Design, Responsive Media, Screenwriting, Project Planning & Management, Major Project.'
-                  : 'Thiết kế Âm thanh & Sonic, Sản xuất Video & Hình ảnh Động, Thiết kế Thị giác, Truyền thông Tương tác, Biên kịch, Quản trị Dự án, Đồ án Tốt nghiệp.'}
-              </p>
-            </div>
-
-            <div className="border-t border-[#1E293B] pt-2.5">
-              <div className="mb-1.5 text-[11px] font-semibold text-[#F8FAFC]">
-                {language === 'en' ? 'DCU Master’s Artifacts & Major Project:' : 'Dự án Tốt nghiệp DCU:'}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  { name: 'The Sailboat (WebGL)', url: 'https://mrluke1618.github.io/Major-Project-WebGL' },
-                  { name: 'Stories Of The Liberties', url: 'https://minhhoangcaodcu.wordpress.com/2024/12/05/stories-of-the-liberties' },
-                  { name: 'Visual Asset Archive', url: 'https://drive.google.com/drive/folders/1ongFDTY1WamiKPnmdiLkW2Q-zz_6jQuv' },
-                  { name: 'The Post (Unity App)', url: 'https://www.youtube.com/watch?v=M3MkM_OE3Oc' }
-                ].map((proj, idx) => (
-                  <a
-                    key={idx}
-                    href={proj.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1 text-[11px] text-[#F8FAFC] transition hover:border-[#8B5CF6]"
-                  >
-                    <span>{proj.name}</span>
-                    <ArrowUpRight className="h-3 w-3 text-[#8B5CF6]" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* PTIT Bachelor's + Summary */}
-          <div className="flex flex-col justify-between gap-3">
-            <div className="space-y-2 rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4">
-              <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
-                <span>{language === 'en' ? 'Final Grade: 8.29 / 10' : 'Điểm tốt nghiệp: 8.29 / 10'}</span>
-                <span>Hanoi, Vietnam</span>
-              </div>
-              <h3 className="text-base font-bold text-[#F8FAFC]">
-                {language === 'en'
-                  ? 'Bachelor of Technology (Information Technology)'
-                  : 'Cử nhân Công nghệ Thông tin'}
-              </h3>
-              <p className="text-xs text-[#94A3B8]">
-                {language === 'en'
-                  ? 'Posts and Telecommunications Institute of Technology (2013–2018)'
-                  : 'Học viện Công nghệ Bưu chính Viễn thông (2013–2018)'}
-              </p>
-              <p className="text-xs leading-relaxed text-[#94A3B8]">
-                {language === 'en'
-                  ? 'Developed interactive English grammar testing platforms with question databases and gamified feedback loops.'
-                  : 'Phát triển nền tảng trắc nghiệm ngữ pháp tiếng Anh tương tác với cơ sở dữ liệu câu hỏi và cơ chế gamification.'}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4">
-              <div className="mb-1.5 text-xs font-bold text-[#A78BFA]">
-                {language === 'en' ? 'Professional Summary' : 'Tổng quan Chuyên môn'}
-              </div>
-              <p className="text-xs leading-relaxed text-[#CBD5E1]">{summaryText}</p>
-            </div>
-          </div>
         </div>
       )}
 
