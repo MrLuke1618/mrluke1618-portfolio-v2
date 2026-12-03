@@ -4,32 +4,32 @@ export type VoiceClipId = 'intro' | GameZoneId;
 
 export const CLIP_SCRIPTS: Record<VoiceClipId, { en: string; vi: string }> = {
   intro: {
-    en: "Welcome to Hoang Cao Minh's 2.5D interactive portfolio.",
-    vi: 'Chào mừng đến với thế giới danh mục 2.5D của Cao Minh Hoàng.',
+    en: "Welcome to Hoang Cao Minh's interactive AI Content Creator portfolio.",
+    vi: 'Chào mừng đến với danh mục tương tác của Cao Minh Hoàng.',
   },
   vault: {
-    en: 'YouTube Cinema and Video Vault: seventy-two thousand subscriber growth and Hyperframes pipelines.',
-    vi: 'Rạp YouTube và Kho Video với thành tích bảy mươi hai nghìn người đăng ký.',
+    en: 'YouTube Cinema and Video Vault: 72,000+ subscriber growth, 550+ automated studio videos, and Hyperframes pipelines.',
+    vi: 'Rạp YouTube và Kho Video với hơn 72.000 người đăng ký, 550+ video tự động và quy trình Hyperframes.',
   },
   arcade: {
-    en: 'AI Games Arena: Midnight Express, Football Fantastic FCs, and ten retro games.',
-    vi: 'Đấu Trường Game AI với Midnight Express, Football Fantastic FCs và mười game retro.',
+    en: 'AI Games Arena: six playable Google Playground AI games including Foxfire 95 and Isekai Defenders, plus ten retro apps.',
+    vi: 'Đấu Trường Game AI với 6 tựa game Google Playground như Foxfire 95, Isekai Defenders và 10 ứng dụng retro.',
   },
   projects: {
-    en: 'AI Projects Lab: sixteen upgraded 2026 GitHub AI apps with live demos.',
-    vi: 'Phòng Lab Dự Án AI với mười sáu ứng dụng AI nâng cấp chuẩn 2026.',
+    en: 'AI Projects Lab: seventeen upgraded 2026 GitHub AI apps with live demos and Categorized GitHub index.',
+    vi: 'Phòng Lab Dự Án AI với 17 ứng dụng AI chuẩn 2026 kèm bản chạy thử trực tiếp.',
   },
   academy: {
-    en: "Career and Certificates Tower: DCU Master's Honours, IELTS 7.5, and TOEIC 960.",
-    vi: 'Tháp Sự Nghiệp và Chứng Chỉ: Thạc sĩ DCU loại Giỏi, IELTS 7.5 và TOEIC 960.',
+    en: "Career and Certificates Tower: 10 career roles (2018–Present), DCU Master's Honours, IELTS 7.5, and TOEIC 960.",
+    vi: 'Tháp Sự Nghiệp và Chứng Chỉ: 10 cột mốc công việc (2018–Hiện tại), Thạc sĩ DCU, IELTS 7.5 và TOEIC 960.',
   },
   shipyard: {
-    en: 'AntiGravity and Code Shipyard: autonomous agentic workflows and CLI emulators.',
-    vi: 'Trạm AntiGravity và Code Shipyard với quy trình tự động hóa và CLI.',
+    en: 'AI Workflows and Stack: autonomous agentic pipelines, Python/FFmpeg automation, and CLI emulators.',
+    vi: 'Quy Trình AI và Công Nghệ với pipeline Python/FFmpeg tự động hóa và trình giả lập CLI.',
   },
   lounge: {
-    en: 'Lo-Fi Lounge and Contact Hub: live Web Audio synth, Pomodoro, and direct links.',
-    vi: 'Phòng Lo-Fi và Trạm Kết Nối với bộ tổng hợp Web Audio và liên kết trực tiếp.',
+    en: 'Lo-Fi Lounge and Contact Hub: 20-song multi-instrument Web Audio synth, Pomodoro, and direct links.',
+    vi: 'Phòng Lo-Fi và Trạm Kết Nối với bộ tổng hợp 20 bản nhạc đa nhạc cụ Web Audio và liên kết trực tiếp.',
   },
 };
 
