@@ -190,23 +190,80 @@
       "status": "playable",
       "featured": true,
       "tech": [
-        "React 19",
+        "React 18",
         "TypeScript",
         "HTML5 Canvas",
         "Procedural Animation",
         "Web Audio"
       ],
       "highlights": [
-        "Zero external image assets — 100% code-generated stickman animations & UI",
-        "398 playable clubs & nations with tactics, transfers, stadium & jukebox",
-        "Built for Google Playground at 60fps hardware-accelerated canvas speed"
+        "398 playable clubs & nations across 16 interconnected game modes",
+        "2.5D behind-the-kicker free kicks, VAR replay booth & 20-song jukebox",
+        "Live static build deployed on Cloudflare Pages & GitHub Pages"
       ],
-      "githubUrl": "https://github.com/MrLuke1618",
-      "liveUrl": "",
+      "githubUrl": "https://github.com/MrLuke1618/football-fantastic-fcs",
+      "liveUrl": "https://football-fantastic-fcs.pages.dev/",
+      "cloudflareUrl": "https://football-fantastic-fcs.pages.dev/",
       "previewImage": "/previews/football-fantastic-fcs.jpg",
       "pos": {
         "x": -560,
         "y": -370
+      }
+    },
+    {
+      "id": "last-shift-protocol",
+      "wing": "ai-games",
+      "title": "Last Shift Protocol",
+      "tagline": "50-Worker Tactical Survival RPG & 80-Cutscene Command Engine",
+      "status": "playable",
+      "featured": true,
+      "tech": [
+        "React 18",
+        "TypeScript",
+        "HTML5 Canvas",
+        "Tactical RPG",
+        "Web Audio"
+      ],
+      "highlights": [
+        "50-worker roster management with 15 crisis zones & 80 animated cutscenes",
+        "22-language localization, 120 achievements & tactical momentum combat",
+        "Live static build deployed on Cloudflare Pages & GitHub Pages"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/last-shift-protocol",
+      "liveUrl": "https://last-shift-protocol.pages.dev/",
+      "cloudflareUrl": "https://last-shift-protocol.pages.dev/",
+      "previewImage": "/previews/last-shift-protocol.png",
+      "pos": {
+        "x": -620,
+        "y": -320
+      }
+    },
+    {
+      "id": "necrogenesis-zero-hour",
+      "wing": "ai-games",
+      "title": "Necrogenesis: Zero Hour",
+      "tagline": "Isometric Bio-Horror Survival Shooter & Containment Breach Thriller",
+      "status": "playable",
+      "featured": true,
+      "tech": [
+        "React 18",
+        "TypeScript",
+        "HTML5 Canvas",
+        "Dynamic Lighting",
+        "Web Audio"
+      ],
+      "highlights": [
+        "3 multi-floor containment sectors with 3 multi-phase bio-bosses",
+        "Flashlight cone lighting, tactical weapons, knee-stagger & CRT save terminals",
+        "Live static build deployed on Cloudflare Pages & GitHub Pages"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/necrogenesis-zero-hour",
+      "liveUrl": "https://necrogenesis-zero-hour.pages.dev/",
+      "cloudflareUrl": "https://necrogenesis-zero-hour.pages.dev/",
+      "previewImage": "/previews/necrogenesis-zero-hour.png",
+      "pos": {
+        "x": -680,
+        "y": -270
       }
     },
     {

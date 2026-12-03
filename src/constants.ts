@@ -137,6 +137,9 @@ export const i18n: { en: LanguageData; vi: LanguageData } = {
     ],
     projectsData: [
         { name: 'Midnight Express: Trans-Siberian', description: '20-episode survival-noir rail strategy visual novel with 301 scenes, 560 endings, 65+ medals, and 45 studio voices across 22 languages.', link: 'https://midnight-express-trans-siberian.pages.dev/' },
+        { name: 'Football: Fantastic FCs', description: '398 playable clubs & nations across 16 modes with 2.5D set pieces, VAR replay, and procedural stickman animation.', link: 'https://football-fantastic-fcs.pages.dev/' },
+        { name: 'Last Shift Protocol', description: '50-worker tactical survival RPG featuring 15 crisis zones, 80 animated cutscenes, and 120 achievements across 22 languages.', link: 'https://last-shift-protocol.pages.dev/' },
+        { name: 'Necrogenesis: Zero Hour', description: 'Isometric bio-horror survival shooter with flashlight cone lighting, 3 facility floors, and 3 multi-phase bosses.', link: 'https://necrogenesis-zero-hour.pages.dev/' },
         { name: 'IELTS Sniper Simulator', description: 'An AI-powered gamified application supporting ADHD children during IELTS exam prep with simulated personalized guidance.', link: 'https://ielts-sniper-simulator-111129719916.asia-southeast1.run.app' },
         { name: 'Khang\'s Learning Universe', description: 'A gamified English learning experience built with Remix to personalize educational gameplay paths.', link: 'https://remix-khang-s-learning-universe-111129719916.asia-southeast1.run.app' },
         { name: 'Content Compass', description: 'Strategy & brief command deck using Dual-AI (Demo + Gemini BYOK) and Dual Handoff.', link: 'https://mrluke1618.github.io/content-compass/' },
@@ -332,6 +335,9 @@ export const i18n: { en: LanguageData; vi: LanguageData } = {
     ],
     projectsData: [
         { name: 'Midnight Express: Trans-Siberian', description: 'Tiểu thuyết tương tác sinh tồn noir gồm 20 tập, 301 cảnh, 560 kết thúc, 65+ huy chương và 45 giọng lồng tiếng qua 22 ngôn ngữ.', link: 'https://midnight-express-trans-siberian.pages.dev/' },
+        { name: 'Football: Fantastic FCs', description: '398 đội tuyển & CLB qua 16 chế độ chơi với đá phạt 2.5D, VAR và hoạt họa người que lập trình thuần.', link: 'https://football-fantastic-fcs.pages.dev/' },
+        { name: 'Last Shift Protocol', description: 'RPG sinh tồn chiến thuật 50 nhân sự với 15 khu vực khủng hoảng, 80 đoạn cắt cảnh và 120 thành tựu qua 22 ngôn ngữ.', link: 'https://last-shift-protocol.pages.dev/' },
+        { name: 'Necrogenesis: Zero Hour', description: 'Game bắn súng sinh tồn kinh dị góc nhìn isometric với ánh sáng đèn pin động, 3 tầng hầm và 3 trùm cuối.', link: 'https://necrogenesis-zero-hour.pages.dev/' },
         { name: 'IELTS Sniper Simulator', description: 'Ứng dụng Demo hỗ trợ trẻ ADHD trong quá trình học và luyện đề thi IELTS hiệu quả thông qua cơ chế game hóa.', link: 'https://ielts-sniper-simulator-111129719916.asia-southeast1.run.app' },
         { name: 'Khang\'s Learning Universe', description: 'Ứng dụng học tiếng Anh theo kiểu gamify tương tác xây dựng trên Remix giúp tối ưu hóa lộ trình học tập cá nhân hóa.', link: 'https://remix-khang-s-learning-universe-111129719916.asia-southeast1.run.app' },
         { name: 'Content Compass', description: 'Trạm điều phối chiến lược & brief AI với Dual-AI (Demo + Gemini BYOK) và Dual Handoff.', link: 'https://mrluke1618.github.io/content-compass/' },

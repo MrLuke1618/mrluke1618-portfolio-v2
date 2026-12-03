@@ -577,6 +577,45 @@ export const TRADING_CARDS: TradingCardItem[] = [
     featured: true
   },
   {
+    id: 'card-football-fantastic-fcs',
+    title: 'Football: Fantastic FCs (Playable)',
+    categoryEn: 'Stickman Sports RPG',
+    categoryVi: 'Game Bóng đá RPG',
+    type: 'demo',
+    url: 'https://football-fantastic-fcs.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', '398 Teams', '16 Modes', '2.5D Set Pieces'],
+    descriptionEn: '398 playable clubs and nations across 16 interconnected modes with 2.5D behind-the-kicker free kicks, VAR replay, and a 20-song jukebox.',
+    descriptionVi: '398 CLB và đội tuyển quốc gia qua 16 chế độ chơi với đá phạt 2.5D, phòng VAR và kho nhạc 20 bài.',
+    featured: true
+  },
+  {
+    id: 'card-last-shift-protocol',
+    title: 'Last Shift Protocol (Playable)',
+    categoryEn: 'Tactical Survival RPG',
+    categoryVi: 'RPG Sinh tồn Chiến thuật',
+    type: 'demo',
+    url: 'https://last-shift-protocol.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', '50 Workers', '80 Cutscenes', '120 Medals'],
+    descriptionEn: '50-worker tactical survival RPG featuring 15 crisis zones, 80 animated cutscenes, 120 achievements, and 22-language localization.',
+    descriptionVi: 'RPG sinh tồn chiến thuật 50 nhân sự với 15 khu vực khủng hoảng, 80 cắt cảnh hoạt họa và 120 thành tựu qua 22 ngôn ngữ.',
+    featured: true
+  },
+  {
+    id: 'card-necrogenesis-zero-hour',
+    title: 'Necrogenesis: Zero Hour (Playable)',
+    categoryEn: 'Bio-Horror Survival Shooter',
+    categoryVi: 'Game Bắn súng Sinh tồn Kinh dị',
+    type: 'demo',
+    url: 'https://necrogenesis-zero-hour.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', 'Survival Horror', '3 Bosses', 'Isometric'],
+    descriptionEn: 'Isometric bio-horror survival shooter across 3 containment floors with dynamic flashlight lighting, tactical combat, and 3 multi-phase bosses.',
+    descriptionVi: 'Game bắn súng sinh tồn kinh dị góc nhìn isometric qua 3 tầng cách ly với ánh sáng đèn pin động và 3 trùm cuối.',
+    featured: true
+  },
+  {
     id: 'card-playground-games-playlist',
     title: 'Google Playground AI Games Showcase',
     categoryEn: 'AI Games Video Playlist',
