@@ -22,6 +22,7 @@ interface CatalogProject {
   highlights: string[];
   githubUrl: string;
   liveUrl: string;
+  previewImage?: string;
 }
 
 const ALL_GAMES = (catalogRaw.projects as CatalogProject[]).filter((p) => p.wing === 'ai-games');
@@ -143,7 +144,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               tab === 'retro' ? 'bg-[#8B5CF6] text-white' : 'text-[#94A3B8] hover:text-white'
             }`}
           >
-            {language === 'en' ? '10 Retro Browser Games' : '10 Game Retro'}
+            {language === 'en' ? 'Web Apps' : 'Ứng dụng Web'}
           </button>
         </div>
       </div>
@@ -209,29 +210,86 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
 
       {tab === 'playground' && activeGame ? (
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
-          {/* Left (7 cols): True 16:9 Spotlight Diorama */}
-          <div className="flex min-h-0 flex-col justify-center overflow-hidden lg:col-span-7">
-            <LiveDioramaCard
-              key={activeGame.id}
-              indexLabel={String(activeGameIdx + 1).padStart(2, '0')}
-              title={activeGame.title}
-              subtitle={activeGame.tagline}
-              sceneId={activeGame.id}
-              accent="#F59E0B"
-              badge="PLAYGROUND FLAGSHIP"
-              liveUrl={activeGame.liveUrl}
-              githubUrl={activeGame.githubUrl}
-              heightClass="aspect-video w-full max-h-full"
-              onClick={() =>
-                activeGame.liveUrl
-                  ? handleLaunchInline(activeGame)
-                  : window.open(activeGame.githubUrl, '_blank', 'noopener,noreferrer')
-              }
-            />
+          {/* Left (8 cols): True 16:9 In-Game Screenshot Preview */}
+          <div className="flex min-h-0 flex-col justify-center overflow-hidden lg:col-span-8">
+            {activeGame.previewImage ? (
+              <div
+                onClick={() =>
+                  activeGame.liveUrl
+                    ? handleLaunchInline(activeGame)
+                    : window.open(activeGame.githubUrl, '_blank', 'noopener,noreferrer')
+                }
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activeGame.liveUrl
+                      ? handleLaunchInline(activeGame)
+                      : window.open(activeGame.githubUrl, '_blank', 'noopener,noreferrer');
+                  }
+                }}
+                className="group relative aspect-video w-full max-h-full cursor-pointer overflow-hidden rounded-2xl border border-[#1E293B] bg-[#05070B] shadow-2xl transition-all duration-300 hover:border-[#F59E0B] hover:shadow-[0_0_32px_rgba(245,158,11,0.25)]"
+              >
+                <img
+                  src={activeGame.previewImage}
+                  alt={activeGame.title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05070B] via-[#05070B]/25 to-transparent" />
+
+                <div className="absolute left-3.5 right-3.5 top-3.5 flex items-center justify-between gap-2">
+                  <span className="rounded-md border border-amber-500/40 bg-[#090D16]/85 px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#FDE68A] backdrop-blur-sm">
+                    PLAYGROUND FLAGSHIP
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {activeGame.liveUrl && (
+                      <span className="rounded-md bg-[#F59E0B] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#090D16] shadow">
+                        LIVE
+                      </span>
+                    )}
+                    <span className="rounded-md border border-white/20 bg-[#090D16]/85 px-2 py-0.5 font-mono text-[10px] font-bold text-[#F8FAFC] backdrop-blur-sm">
+                      CODE
+                    </span>
+                  </div>
+                </div>
+
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-mono text-xs font-extrabold uppercase tracking-wider text-[#FDE68A]">
+                      {String(activeGameIdx + 1).padStart(2, '0')}. {activeGame.title}
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-[#CBD5E1]">{activeGame.tagline}</p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F59E0B]/60 bg-[#090D16]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#F59E0B] transition group-hover:bg-[#F59E0B] group-hover:text-[#090D16]">
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>{activeGame.liveUrl ? (language === 'en' ? 'PLAY NOW' : 'CHƠI NGAY') : 'GITHUB'}</span>
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <LiveDioramaCard
+                key={activeGame.id}
+                indexLabel={String(activeGameIdx + 1).padStart(2, '0')}
+                title={activeGame.title}
+                subtitle={activeGame.tagline}
+                sceneId={activeGame.id}
+                accent="#F59E0B"
+                badge="PLAYGROUND FLAGSHIP"
+                liveUrl={activeGame.liveUrl}
+                githubUrl={activeGame.githubUrl}
+                heightClass="aspect-video w-full max-h-full"
+                onClick={() =>
+                  activeGame.liveUrl
+                    ? handleLaunchInline(activeGame)
+                    : window.open(activeGame.githubUrl, '_blank', 'noopener,noreferrer')
+                }
+              />
+            )}
           </div>
 
-          {/* Right (5 cols): Single-Game Carousel Controls, Highlights, Tech Stack & Actions */}
-          <div className="flex min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E293B] bg-[#131B2E] p-5 lg:col-span-5">
+          {/* Right (4 cols): Compact Details & 2x2 Even Action Grid */}
+          <div className="flex min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 lg:col-span-4">
             {/* Carousel Switcher Bar */}
             <div className="flex shrink-0 items-center justify-between border-b border-[#1E293B] pb-3">
               <div className="flex items-center gap-2">
@@ -317,14 +375,14 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               </div>
             </div>
 
-            {/* Action Buttons — Uniform Height */}
-            <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[#1E293B] pt-3">
-              {activeGame.liveUrl && (
+            {/* Action Buttons — Even 2x2 Grid with Distinct Hover Highlights */}
+            <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#1E293B] pt-3">
+              {activeGame.liveUrl ? (
                 <>
                   <button
                     type="button"
                     onClick={() => handleLaunchInline(activeGame)}
-                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F59E0B] px-3 text-xs font-bold text-[#090D16] transition hover:brightness-110"
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B] bg-[#F59E0B] px-3 text-xs font-bold text-[#090D16] transition hover:bg-[#FBBF24] hover:shadow-[0_0_16px_rgba(251,191,36,0.4)]"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
                     <span>{language === 'en' ? 'Play Here' : 'Chơi Tại Đây'}</span>
@@ -333,21 +391,25 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                     href={activeGame.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={language === 'en' ? 'Open in new tab' : 'Mở ở tab mới'}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F59E0B]/40 bg-[#090D16] text-xs font-semibold text-[#F59E0B] transition hover:border-[#F59E0B]"
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-bold text-[#F8FAFC] transition hover:border-[#F59E0B] hover:bg-[#F59E0B]/15 hover:text-[#FDE68A]"
                   >
+                    <span>{language === 'en' ? 'New Tab' : 'Tab Mới'}</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </>
+              ) : (
+                <div className="col-span-2 flex h-10 items-center justify-center rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-semibold text-[#94A3B8]">
+                  {language === 'en' ? 'Live Link Coming Soon' : 'Sắp Ra Mắt'}
+                </div>
               )}
               {activeGame.githubUrl && (
                 <a
                   href={activeGame.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#090D16] px-3 text-xs font-semibold text-[#F8FAFC] transition hover:border-[#F59E0B]"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-bold text-[#F8FAFC] transition hover:border-[#38BDF8] hover:bg-[#38BDF8]/15 hover:text-[#BAE6FD]"
                 >
-                  <GitBranch className="h-3.5 w-3.5 text-[#F59E0B]" />
+                  <GitBranch className="h-3.5 w-3.5 text-[#38BDF8]" />
                   <span>GitHub</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
@@ -355,9 +417,9 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               <button
                 type="button"
                 onClick={() => setTab('videos')}
-                className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-semibold text-[#FDA4AF] transition hover:bg-rose-500/20"
+                className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-bold text-[#FDA4AF] transition hover:border-[#F43F5E] hover:bg-[#F43F5E] hover:text-white"
               >
-                <Youtube className="h-3.5 w-3.5 text-[#F43F5E]" />
+                <Youtube className="h-3.5 w-3.5" />
                 <span>{language === 'en' ? 'Gameplay Videos' : 'Video'}</span>
               </button>
             </div>

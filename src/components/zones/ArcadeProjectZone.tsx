@@ -1,285 +1,331 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import catalogRaw from '../../data/projects.json';
 import { TradingCardItem } from '../../types/game';
-import { TRADING_CARDS } from '../../constants/gameData';
-import { calculateReadingTime } from '../../utils/readingTime';
 import { sound } from '../../constants/soundEffects';
-import { Gamepad2, ExternalLink, Clock, Play, Cpu, ChevronLeft, ChevronRight } from 'lucide-react';
-import { ARCADE_GAMES, ArcadeGameInfo } from '../arcade/arcadeGamesData';
-import { KineticVideoThumbnail } from '../arcade/KineticVideoThumbnail';
-import { ArcadeGameModal } from '../arcade/ArcadeGameModal';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Cpu,
+  ExternalLink,
+  GitBranch,
+  Maximize2,
+  Play,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
 
 interface ArcadeProjectZoneProps {
   onOpenCard: (card: TradingCardItem) => void;
   language: 'en' | 'vi';
 }
 
+interface CatalogApp {
+  id: string;
+  wing: string;
+  title: string;
+  tagline: string;
+  status: string;
+  featured: boolean;
+  tech: string[];
+  highlights: string[];
+  githubUrl: string;
+  liveUrl: string;
+}
+
+const ALL_WEB_APPS = (catalogRaw.projects as CatalogApp[]).filter((p) => p.wing !== 'ai-games');
 const PAGE_SIZE = 6;
 
-export const ArcadeProjectZone: React.FC<ArcadeProjectZoneProps> = ({
-  onOpenCard,
-  language,
-}) => {
-  const [hubSection, setHubSection] = useState<'arcade' | 'apps'>('arcade');
-  const [activeGameFilter, setActiveGameFilter] = useState<'all' | 'action' | 'puzzle' | 'strategy'>('all');
-  const [activeAppFilter, setActiveAppFilter] = useState<'all' | 'ai' | 'ecommerce' | 'education'>('all');
+const WING_META: Record<
+  string,
+  { labelEn: string; labelVi: string; accent: string; badgeBg: string; borderHover: string; xp: string }
+> = {
+  'creator-lab': {
+    labelEn: 'CREATOR LAB',
+    labelVi: 'PHÒNG LAB SÁNG TẠO',
+    accent: '#38BDF8',
+    badgeBg: 'border-sky-500/35 bg-sky-500/15 text-sky-300',
+    borderHover: 'hover:border-[#38BDF8] hover:shadow-[0_0_24px_rgba(56,189,248,0.2)]',
+    xp: '+250 XP',
+  },
+  'growth-ops': {
+    labelEn: 'GROWTH & AI OPS',
+    labelVi: 'TĂNG TRƯỞNG & AI',
+    accent: '#F59E0B',
+    badgeBg: 'border-amber-500/35 bg-amber-500/15 text-amber-300',
+    borderHover: 'hover:border-[#F59E0B] hover:shadow-[0_0_24px_rgba(245,158,11,0.2)]',
+    xp: '+300 XP',
+  },
+  'language-dojo': {
+    labelEn: 'LANGUAGE DOJO',
+    labelVi: 'ĐẤU TRƯỜNG NGÔN NGỮ',
+    accent: '#A855F7',
+    badgeBg: 'border-purple-500/35 bg-purple-500/15 text-purple-300',
+    borderHover: 'hover:border-[#A855F7] hover:shadow-[0_0_24px_rgba(168,85,247,0.2)]',
+    xp: '+350 XP',
+  },
+};
+
+export const ArcadeProjectZone: React.FC<ArcadeProjectZoneProps> = ({ language }) => {
+  const [activeFilter, setActiveFilter] = useState<'all' | 'creator-lab' | 'growth-ops' | 'language-dojo'>('all');
   const [page, setPage] = useState(0);
-  const [hoveredGameId, setHoveredGameId] = useState<string | null>(null);
-  const [selectedGame, setSelectedGame] = useState<ArcadeGameInfo | null>(null);
+  const [launchedApp, setLaunchedApp] = useState<CatalogApp | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
-  const filteredArcadeGames = ARCADE_GAMES.filter((game) => {
-    if (activeGameFilter === 'action') {
-      return ['neural-snake', 'cyber-pong', 'pixel-jump', 'grid-racer', 'reactor-core', 'void-breaker'].includes(game.id);
-    }
-    if (activeGameFilter === 'puzzle') {
-      return ['memory-core', 'cipher-break'].includes(game.id);
-    }
-    if (activeGameFilter === 'strategy') {
-      return ['neon-tetris', 'tic-tac-quantum'].includes(game.id);
-    }
-    return true;
-  });
-
-  const allProjects = TRADING_CARDS.filter(
-    (c) => c.type === 'tool' || c.type === 'demo' || c.categoryEn.includes('App') || c.categoryEn.includes('Tool')
-  );
-
-  const filteredProjects = allProjects.filter((p) => {
-    if (activeAppFilter === 'ai') return p.tags.includes('AI Prompting') || p.tags.includes('AI Trends') || p.tags.includes('NLP');
-    if (activeAppFilter === 'ecommerce') return p.tags.includes('Shopify') || p.tags.includes('E-commerce');
-    if (activeAppFilter === 'education') return p.tags.includes('ADHD Support') || p.tags.includes('Gamification');
-    return true;
-  });
-
-  const totalItems = hubSection === 'arcade' ? filteredArcadeGames.length : filteredProjects.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const filteredApps = ALL_WEB_APPS.filter((app) => activeFilter === 'all' || app.wing === activeFilter);
+  const totalPages = Math.max(1, Math.ceil(filteredApps.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages - 1);
+  const visibleApps = filteredApps.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
 
-  const visibleGames = filteredArcadeGames.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
-  const visibleApps = filteredProjects.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
-
-  const handleLaunchGame = (game: ArcadeGameInfo) => {
-    setSelectedGame(game);
+  const handleLaunchApp = (app: CatalogApp) => {
+    if (!app.liveUrl) return;
     sound.playLevelUp();
+    setLaunchedApp(app);
+  };
+
+  const handleToggleFullscreen = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      el.requestFullscreen?.().catch(() => {});
+    }
   };
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2.5 overflow-hidden font-sans">
-      {/* Compact Single-Row Toolbar: Section Switch + Filters + Carousel Pager */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
-        <div className="flex items-center gap-1 rounded-xl border border-[#1E293B] bg-[#090D16] p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setHubSection('arcade');
-              setPage(0);
-              sound.playTerminalClick();
-            }}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-[11px] font-bold transition ${
-              hubSection === 'arcade' ? 'bg-[#8B5CF6] text-white' : 'text-[#94A3B8] hover:text-white'
-            }`}
-          >
-            <Gamepad2 className="h-3.5 w-3.5" />
-            <span>{language === 'en' ? '10 Arcade Games' : '10 Game Retro'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setHubSection('apps');
-              setPage(0);
-              sound.playTerminalClick();
-            }}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-[11px] font-bold transition ${
-              hubSection === 'apps' ? 'bg-[#8B5CF6] text-white' : 'text-[#94A3B8] hover:text-white'
-            }`}
-          >
-            <Cpu className="h-3.5 w-3.5" />
-            <span>{language === 'en' ? 'Web Apps' : 'Ứng dụng Web'}</span>
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {hubSection === 'arcade'
-            ? [
-                { id: 'all', labelEn: 'All (10)', labelVi: 'Tất cả (10)' },
-                { id: 'action', labelEn: 'Action', labelVi: 'Hành động' },
-                { id: 'puzzle', labelEn: 'Puzzle', labelVi: 'Trí tuệ' },
-                { id: 'strategy', labelEn: 'Strategy', labelVi: 'Chiến thuật' },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveGameFilter(t.id as typeof activeGameFilter);
-                    setPage(0);
-                    sound.playBip(600, 0.04);
-                  }}
-                  className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
-                    activeGameFilter === t.id
-                      ? 'border-[#8B5CF6] bg-[#8B5CF6]/20 font-bold text-white'
-                      : 'border-[#1E293B] bg-[#131B2E] text-[#94A3B8] hover:text-white'
-                  }`}
-                >
-                  {language === 'en' ? t.labelEn : t.labelVi}
-                </button>
-              ))
-            : [
-                { id: 'all', labelEn: 'All Apps', labelVi: 'Tất cả' },
-                { id: 'ecommerce', labelEn: 'Shopify', labelVi: 'Shopify' },
-                { id: 'ai', labelEn: 'AI & Trends', labelVi: 'AI & Xu hướng' },
-                { id: 'education', labelEn: 'Education', labelVi: 'Giáo dục' },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveAppFilter(t.id as typeof activeAppFilter);
-                    setPage(0);
-                    sound.playBip(650, 0.04);
-                  }}
-                  className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
-                    activeAppFilter === t.id
-                      ? 'border-[#8B5CF6] bg-[#8B5CF6]/20 font-bold text-white'
-                      : 'border-[#1E293B] bg-[#131B2E] text-[#94A3B8] hover:text-white'
-                  }`}
-                >
-                  {language === 'en' ? t.labelEn : t.labelVi}
-                </button>
-              ))}
-
-          {/* Carousel Pager */}
-          <div className="ml-1 flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5">
-            <button
-              type="button"
-              disabled={safePage === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-              aria-label="Previous arcade page"
-              className="rounded p-1 text-[#94A3B8] transition hover:bg-white/5 hover:text-white disabled:opacity-30"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </button>
-            <span className="px-1.5 font-mono text-[11px] font-bold text-[#E2E8F0]">
-              {safePage + 1} / {totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={safePage >= totalPages - 1}
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              aria-label="Next arcade page"
-              className="rounded p-1 text-[#94A3B8] transition hover:bg-white/5 hover:text-white disabled:opacity-30"
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 3x2 Zero-Scroll Bento Grid */}
-      {hubSection === 'arcade' ? (
-        <div className="grid min-h-0 flex-1 grid-cols-1 content-stretch gap-3 overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
-          {visibleGames.map((game) => (
-            <div
-              key={game.id}
-              onMouseEnter={() => {
-                setHoveredGameId(game.id);
-                sound.playBip(500, 0.02);
-              }}
-              onMouseLeave={() => setHoveredGameId(null)}
-              onClick={() => handleLaunchGame(game)}
-              className="group flex min-h-0 cursor-pointer flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3 shadow-lg transition hover:border-[#8B5CF6]"
-            >
-              <div className="min-h-0 flex-1 overflow-hidden">
-                <div className="mb-2 h-24 overflow-hidden rounded-xl">
-                  <KineticVideoThumbnail
-                    gameId={game.id}
-                    title={game.title}
-                    badge={game.badge}
-                    isHovered={hoveredGameId === game.id}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between font-mono text-[10px]">
-                  <span className="font-semibold text-[#8B5CF6]">
-                    {language === 'en' ? game.genreEn : game.genreVi}
-                  </span>
-                  <span className="rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 text-[#94A3B8]">
-                    {game.difficulty}
-                  </span>
-                </div>
-
-                <h3 className="mt-1 flex items-center justify-between font-mono text-sm font-bold text-[#F8FAFC] group-hover:text-[#8B5CF6]">
-                  <span className="truncate">{game.title}</span>
-                  <Play className="h-3.5 w-3.5 shrink-0 text-[#8B5CF6] opacity-0 transition-opacity group-hover:opacity-100" />
-                </h3>
-
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-[#94A3B8]">
-                  {language === 'en' ? game.taglineEn : game.taglineVi}
-                </p>
-              </div>
-
-              <div className="mt-2 flex shrink-0 items-center justify-between border-t border-[#1E293B] pt-2 font-mono text-[10px]">
-                <span className="max-w-[170px] truncate text-[#94A3B8]">
-                  {language === 'en' ? game.controlsEn.split('.')[0] : game.controlsVi.split('.')[0]}
-                </span>
-                <span className="flex items-center gap-1 font-bold text-[#8B5CF6]">
-                  <span>{language === 'en' ? 'PLAY' : 'CHƠI'}</span>
-                  <span>›</span>
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
-          {visibleApps.map((card) => {
-            const content = language === 'en' ? card.descriptionEn : card.descriptionVi;
-            const readMetrics = calculateReadingTime(content, language);
-
-            return (
-              <div
-                key={card.id}
+      {launchedApp && (
+        <div ref={stageRef} className="fixed inset-0 z-[80] flex flex-col bg-[#030508]">
+          <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B101B] px-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
                 onClick={() => {
-                  onOpenCard(card);
-                  sound.playBip(700, 0.05);
+                  sound.playBip(520, 0.04);
+                  setLaunchedApp(null);
                 }}
-                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 shadow-lg transition hover:border-[#8B5CF6]"
+                className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#131B2E] px-2.5 text-xs font-bold text-[#F8FAFC] transition hover:border-[#8B5CF6] hover:text-[#C4B5FD]"
               >
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] text-[#94A3B8]">
-                    <span className="font-medium text-[#8B5CF6]">
-                      {language === 'en' ? card.categoryEn : card.categoryVi}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {readMetrics.text}
-                    </span>
-                  </div>
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>{language === 'en' ? 'Back to Web Apps' : 'Quay lại'}</span>
+              </button>
+              <span className="truncate text-sm font-extrabold text-white">{launchedApp.title}</span>
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-purple-500/35 bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300">
+                <Sparkles className="h-3 w-3" />
+                <span>{language === 'en' ? 'GAMIFIED APP SANDBOX' : 'CHẠY TRỰC TIẾP'}</span>
+              </span>
+            </div>
 
-                  <h4 className="line-clamp-1 text-sm font-bold text-[#F8FAFC] group-hover:text-[#8B5CF6]">
-                    {card.title}
-                  </h4>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {launchedApp.githubUrl && (
+                <a
+                  href={launchedApp.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#131B2E] px-2.5 text-xs font-semibold text-[#F8FAFC] transition hover:border-[#38BDF8]"
+                >
+                  <GitBranch className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  <span className="hidden sm:inline">GitHub</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleToggleFullscreen}
+                className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#131B2E] px-2.5 text-xs font-semibold text-[#F8FAFC] transition hover:border-[#8B5CF6]"
+              >
+                <Maximize2 className="h-3.5 w-3.5 text-[#8B5CF6]" />
+                <span className="hidden sm:inline">{language === 'en' ? 'Fullscreen' : 'Toàn màn hình'}</span>
+              </button>
+              <a
+                href={launchedApp.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#8B5CF6] px-2.5 text-xs font-bold text-white transition hover:bg-[#7C3AED]"
+              >
+                <span>{language === 'en' ? 'New Tab' : 'Tab mới'}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
 
-                  <p className="mt-1 line-clamp-2 text-xs leading-snug text-[#94A3B8]">{content}</p>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between border-t border-[#1E293B] pt-2 font-mono text-[10px]">
-                  <span className="truncate text-[#94A3B8]">{card.tags.slice(0, 3).join(' · ')}</span>
-                  <span className="flex shrink-0 items-center gap-1 font-bold text-[#8B5CF6]">
-                    <span>{language === 'en' ? 'Launch' : 'Chạy thử'}</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+          <div className="flex min-h-0 flex-1 items-center justify-center bg-[#030508] p-1 sm:p-2">
+            <div className="aspect-video h-full max-h-full w-auto max-w-full overflow-hidden rounded-lg border border-[#1E293B] bg-black shadow-2xl">
+              <iframe
+                src={launchedApp.liveUrl}
+                title={launchedApp.title}
+                className="h-full w-full border-0"
+                allow="autoplay; fullscreen; microphone; clipboard-read; clipboard-write"
+                allowFullScreen
+              />
+            </div>
+          </div>
         </div>
       )}
 
-      <ArcadeGameModal
-        game={selectedGame}
-        onClose={() => setSelectedGame(null)}
-        language={language}
-      />
+      {/* Toolbar: Gamified Web Apps Header + Wing Filters + Pagination */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
+        <div className="flex items-center gap-2">
+          <div className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/35 bg-purple-500/15 px-3 py-1.5 font-mono text-[11px] font-bold text-[#C4B5FD]">
+            <Cpu className="h-3.5 w-3.5" />
+            <span>{language === 'en' ? `GAMIFIED WEB APPS (${ALL_WEB_APPS.length})` : `ỨNG DỤNG WEB (${ALL_WEB_APPS.length})`}</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { id: 'all', labelEn: `All (${ALL_WEB_APPS.length})`, labelVi: `Tất cả (${ALL_WEB_APPS.length})` },
+            { id: 'creator-lab', labelEn: 'Creator Lab', labelVi: 'Creator Lab' },
+            { id: 'growth-ops', labelEn: 'Growth & AI', labelVi: 'Growth & AI' },
+            { id: 'language-dojo', labelEn: 'Language Dojo', labelVi: 'Language Dojo' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                setActiveFilter(t.id as typeof activeFilter);
+                setPage(0);
+                sound.playBip(620, 0.04);
+              }}
+              className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
+                activeFilter === t.id
+                  ? 'border-[#8B5CF6] bg-[#8B5CF6]/25 font-bold text-white'
+                  : 'border-[#1E293B] bg-[#131B2E] text-[#94A3B8] hover:border-[#8B5CF6]/50 hover:text-white'
+              }`}
+            >
+              {language === 'en' ? t.labelEn : t.labelVi}
+            </button>
+          ))}
+
+          {totalPages > 1 && (
+            <div className="ml-1 flex items-center gap-1 border-l border-[#1E293B] pl-2">
+              <button
+                type="button"
+                disabled={safePage === 0}
+                onClick={() => {
+                  setPage((p) => Math.max(0, p - 1));
+                  sound.playBip(560, 0.04);
+                }}
+                aria-label="Previous page"
+                className="rounded-lg border border-[#1E293B] bg-[#131B2E] p-1 text-[#94A3B8] transition hover:border-[#8B5CF6] hover:text-white disabled:opacity-35"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <span className="font-mono text-[11px] font-bold text-[#CBD5E1]">
+                {safePage + 1} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages - 1}
+                onClick={() => {
+                  setPage((p) => Math.min(totalPages - 1, p + 1));
+                  sound.playBip(640, 0.04);
+                }}
+                aria-label="Next page"
+                className="rounded-lg border border-[#1E293B] bg-[#131B2E] p-1 text-[#94A3B8] transition hover:border-[#8B5CF6] hover:text-white disabled:opacity-35"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Gamified Web App Cards Grid */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+        {visibleApps.map((app, idx) => {
+          const meta = WING_META[app.wing] || WING_META['creator-lab'];
+          const levelNum = String(safePage * PAGE_SIZE + idx + 1).padStart(2, '0');
+          const hasLive = Boolean(app.liveUrl);
+
+          return (
+            <div
+              key={app.id}
+              className={`group flex flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#111827] p-3.5 shadow-lg transition-all duration-200 hover:-translate-y-0.5 ${meta.borderHover}`}
+            >
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold ${meta.badgeBg}`}>
+                    LVL {levelNum} · {language === 'en' ? meta.labelEn : meta.labelVi}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-emerald-300">
+                    <Trophy className="h-3 w-3" />
+                    {meta.xp}
+                  </span>
+                </div>
+
+                <h4 className="line-clamp-1 text-sm font-extrabold text-white transition group-hover:text-[#FDE68A]">
+                  {app.title}
+                </h4>
+
+                <p className="mt-1 line-clamp-2 text-xs leading-snug text-[#CBD5E1]">{app.tagline}</p>
+
+                {app.highlights?.[0] && (
+                  <p className="mt-1.5 line-clamp-1 text-[11px] text-[#94A3B8]">
+                    • {app.highlights[0]}
+                  </p>
+                )}
+
+                <div className="mt-2.5 flex flex-wrap gap-1">
+                  {app.tech.slice(0, 3).map((t) => (
+                    <span
+                      key={t}
+                      className="rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 font-mono text-[10px] text-[#94A3B8]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-1.5 border-t border-[#1E293B] pt-2.5">
+                {hasLive ? (
+                  <button
+                    type="button"
+                    onClick={() => handleLaunchApp(app)}
+                    className="flex h-8 items-center justify-center gap-1 rounded-lg bg-[#8B5CF6] px-2.5 text-xs font-bold text-white transition hover:bg-[#A78BFA] hover:text-[#090D16]"
+                  >
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>{language === 'en' ? 'Play / Run' : 'Chạy App'}</span>
+                  </button>
+                ) : (
+                  <a
+                    href={app.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-8 items-center justify-center gap-1 rounded-lg border border-[#334155] bg-[#090D16] px-2.5 text-xs font-bold text-[#CBD5E1] transition hover:border-[#38BDF8] hover:text-white"
+                  >
+                    <span>{language === 'en' ? 'View Code' : 'Xem Code'}</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+
+                {app.githubUrl ? (
+                  <a
+                    href={app.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-8 items-center justify-center gap-1 rounded-lg border border-[#334155] bg-[#090D16] px-2.5 text-xs font-bold text-[#F8FAFC] transition hover:border-[#38BDF8] hover:bg-[#38BDF8]/15 hover:text-[#BAE6FD]"
+                  >
+                    <GitBranch className="h-3 w-3 text-[#38BDF8]" />
+                    <span>GitHub</span>
+                  </a>
+                ) : (
+                  <a
+                    href={app.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-8 items-center justify-center gap-1 rounded-lg border border-[#334155] bg-[#090D16] px-2.5 text-xs font-bold text-[#F8FAFC] transition hover:border-[#8B5CF6]"
+                  >
+                    <span>{language === 'en' ? 'New Tab' : 'Tab Mới'}</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };
