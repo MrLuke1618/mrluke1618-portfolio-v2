@@ -12,6 +12,8 @@ import {
   ChevronRight,
   Play,
   Pause,
+  SkipBack,
+  SkipForward,
   Volume2,
   VolumeX,
   AudioLines,
@@ -20,7 +22,7 @@ import {
 import { GAME_ZONES } from '../../constants/gameData';
 import { GameZoneId } from '../../types/game';
 import { sound } from '../../constants/soundEffects';
-import { lofiAudioEngine, LoFiMood } from '../../utils/lofiAudioEngine';
+import { lofiAudioEngine, LoFiMood, MOOD_CONFIGS, MOOD_ORDER } from '../../utils/lofiAudioEngine';
 
 interface SimpleMainMenuProps {
   activeZone: GameZoneId;
@@ -620,7 +622,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
               className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2.5"
               style={{ backgroundColor: '#04060A' }}
             >
-              {/* Music: Play/Pause + Lo-Fi / Elevator / Cyber */}
+              {/* Music: Play/Pause + Prev + Active Track (01/20) + Next */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
@@ -635,23 +637,54 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                   <span>{isMusicPlaying ? (language === 'en' ? 'Pause' : 'Dừng') : (language === 'en' ? 'Play' : 'Phát')}</span>
                 </button>
 
-                {(['latenight', 'elevator', 'cyberpunk'] as LoFiMood[]).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => {
-                      lofiAudioEngine.setMood(m);
-                      sound.playBip(700, 0.04);
-                    }}
-                    className={`rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-bold transition ${
-                      musicMood === m
-                        ? 'border-[#F59E0B] bg-[#F59E0B]/25 text-[#FDE68A]'
-                        : 'border-[#D97706]/30 bg-[#23160E] text-[#E7E5E4] hover:border-[#F59E0B]/60'
-                    }`}
-                  >
-                    {m === 'latenight' ? 'Lo-Fi' : m === 'elevator' ? 'Elevator' : 'Cyber'}
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    lofiAudioEngine.prevTrack();
+                    if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
+                    sound.playBip(640, 0.04);
+                  }}
+                  aria-label="Previous song"
+                  className="rounded-lg border border-white/15 bg-[#111827] p-1.5 text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
+                >
+                  <SkipBack className="h-3.5 w-3.5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    lofiAudioEngine.nextTrack();
+                    if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
+                    sound.playBip(720, 0.04);
+                  }}
+                  title={
+                    language === 'en'
+                      ? `${MOOD_CONFIGS[musicMood].instrumentLabelEn} — Click for next song`
+                      : `${MOOD_CONFIGS[musicMood].instrumentLabelVi} — Nhấn để chuyển bài`
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#F59E0B]/40 bg-[#111827] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#FDE68A] transition hover:border-[#F59E0B]"
+                >
+                  <span className="text-[#F59E0B]">
+                    {String(MOOD_ORDER.indexOf(musicMood) + 1).padStart(2, '0')}/{MOOD_ORDER.length}
+                  </span>
+                  <span className="max-w-[140px] sm:max-w-[180px] truncate">
+                    {language === 'en' ? MOOD_CONFIGS[musicMood].nameEn : MOOD_CONFIGS[musicMood].nameVi}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    lofiAudioEngine.nextTrack();
+                    if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
+                    sound.playBip(720, 0.04);
+                  }}
+                  aria-label="Next song"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#111827] px-2 py-1.5 font-mono text-[11px] font-bold text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
+                >
+                  <span className="hidden sm:inline">{language === 'en' ? 'Next' : 'Tiếp'}</span>
+                  <SkipForward className="h-3.5 w-3.5" />
+                </button>
               </div>
 
               {/* Voice, EN|VI, Mute, Ask AI */}

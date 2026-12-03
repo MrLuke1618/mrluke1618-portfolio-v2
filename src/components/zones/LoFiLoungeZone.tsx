@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { lofiAudioEngine, MOOD_CONFIGS, LoFiMood } from '../../utils/lofiAudioEngine';
+import { lofiAudioEngine, MOOD_CONFIGS, MOOD_ORDER, LoFiMood } from '../../utils/lofiAudioEngine';
 import { sound } from '../../constants/soundEffects';
 import { 
   Play, 
@@ -8,6 +8,7 @@ import {
   Sliders, 
   Timer, 
   Headphones, 
+  SkipBack,
   SkipForward, 
   Mail,
   Copy
@@ -133,9 +134,13 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
   };
 
   const handleCycleMood = () => {
-    const moods: LoFiMood[] = ['latenight', 'elevator', 'cyberpunk', 'binaural', 'chillhop'];
-    const nextIdx = (moods.indexOf(currentMood) + 1) % moods.length;
-    handleSelectMood(moods[nextIdx]);
+    const next = lofiAudioEngine.nextTrack();
+    handleSelectMood(next);
+  };
+
+  const handlePrevMood = () => {
+    const prev = lofiAudioEngine.prevTrack();
+    handleSelectMood(prev);
   };
 
   const handleBpmChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -247,15 +252,23 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
           {/* Compact Web Audio Lo-Fi Synth */}
           <div className="flex min-h-0 flex-1 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <div className="font-mono text-[10px] font-bold text-[#818CF8]">
-                  {isPlaying ? 'NOW SYNTHESIZING' : 'SYNTH READY'} · {bpm} BPM
+                  {String(MOOD_ORDER.indexOf(currentMood) + 1).padStart(2, '0')}/{MOOD_ORDER.length} · {language === 'en' ? activeMoodConfig.instrumentLabelEn : activeMoodConfig.instrumentLabelVi} · {bpm} BPM
                 </div>
-                <div className="text-sm font-bold text-[#F8FAFC]">
+                <div className="truncate text-sm font-bold text-[#F8FAFC]">
                   {language === 'en' ? activeMoodConfig.nameEn : activeMoodConfig.nameVi}
                 </div>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handlePrevMood}
+                  aria-label="Previous song"
+                  className="rounded-xl border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] hover:border-[#8B5CF6] hover:text-white"
+                >
+                  <SkipBack className="h-3.5 w-3.5" />
+                </button>
                 <button
                   type="button"
                   onClick={handleTogglePlay}
@@ -271,7 +284,7 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
                 <button
                   type="button"
                   onClick={handleCycleMood}
-                  aria-label="Next mood"
+                  aria-label="Next song"
                   className="rounded-xl border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] hover:border-[#8B5CF6] hover:text-white"
                 >
                   <SkipForward className="h-3.5 w-3.5" />
@@ -289,8 +302,8 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
               ))}
             </div>
 
-            <div className="grid grid-cols-5 gap-1">
-              {(['latenight', 'elevator', 'cyberpunk', 'binaural', 'chillhop'] as LoFiMood[]).map((moodKey) => {
+            <div className="grid max-h-28 grid-cols-2 gap-1.5 overflow-y-auto pr-1">
+              {MOOD_ORDER.map((moodKey, idx) => {
                 const cfg = MOOD_CONFIGS[moodKey];
                 const isSelected = currentMood === moodKey;
                 return (
@@ -298,14 +311,17 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
                     key={moodKey}
                     type="button"
                     onClick={() => handleSelectMood(moodKey)}
-                    className={`rounded-lg border px-1.5 py-1.5 text-center transition ${
+                    className={`rounded-lg border px-2 py-1.5 text-left transition ${
                       isSelected
                         ? 'border-[#8B5CF6] bg-[#1E293B] text-[#F8FAFC]'
                         : 'border-[#1E293B] bg-[#090D16] text-[#94A3B8] hover:text-white'
                     }`}
                   >
                     <div className="truncate text-[10px] font-bold">
-                      {language === 'en' ? cfg.nameEn.split(' ')[0] : cfg.nameVi.split(' ')[0]}
+                      {String(idx + 1).padStart(2, '0')}. {language === 'en' ? cfg.nameEn : cfg.nameVi}
+                    </div>
+                    <div className="truncate font-mono text-[9px] opacity-75">
+                      {language === 'en' ? cfg.instrumentLabelEn : cfg.instrumentLabelVi}
                     </div>
                   </button>
                 );
