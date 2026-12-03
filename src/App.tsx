@@ -4,7 +4,6 @@ import { GAME_ZONES } from './constants/gameData';
 import { EASTER_EGGS } from './constants/easterEggs';
 import { sound } from './constants/soundEffects';
 import { voiceNarrator } from './utils/voiceNarrator';
-import { lofiAudioEngine } from './utils/lofiAudioEngine';
 import {
   isTrustedEcosystemOrigin,
   loadStoredEcosystemXp,
@@ -14,13 +13,15 @@ import {
 
 // Canvas & Ambient Components
 import { LayeredAmbientBackground } from './components/canvas/LayeredAmbientBackground';
-import { PortfolioMainMenu } from './components/canvas/PortfolioMainMenu';
+import { GameCanvas2D } from './components/canvas/GameCanvas2D';
 
 // HUD Components
 import { TopNavBar } from './components/hud/TopNavBar';
+import { FastTravelDock } from './components/hud/FastTravelDock';
 import { ZoneOverlayModal } from './components/hud/ZoneOverlayModal';
 import { InteractiveCardModal } from './components/hud/InteractiveCardModal';
 import { EasterEggModal } from './components/hud/EasterEggModal';
+import { BottomAudioDock } from './components/hud/BottomAudioDock';
 
 // AI Assistant Drawer
 import { AICompanionModal } from './components/companion/AICompanionModal';
@@ -88,36 +89,11 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', language === 'en' ? 'daylight' : 'dark');
-  }, [language]);
-
-  useEffect(() => {
     return voiceNarrator.subscribe(() => {
       setIsVoiceEnabled(voiceNarrator.isEnabled());
       setIsVoiceSpeaking(voiceNarrator.isSpeaking());
     });
   }, []);
-
-  // Auto-arm Vietnam Cool Summer Sunset Lo-Fi soundtrack on first user gesture
-  useEffect(() => {
-    let armed = true;
-    const startAmbientMusic = () => {
-      if (!armed) return;
-      armed = false;
-      if (!isMuted && !lofiAudioEngine.getIsPlaying()) {
-        lofiAudioEngine.play().catch(() => {});
-      }
-      window.removeEventListener('pointerdown', startAmbientMusic);
-      window.removeEventListener('keydown', startAmbientMusic);
-    };
-    window.addEventListener('pointerdown', startAmbientMusic, { once: true });
-    window.addEventListener('keydown', startAmbientMusic, { once: true });
-    return () => {
-      armed = false;
-      window.removeEventListener('pointerdown', startAmbientMusic);
-      window.removeEventListener('keydown', startAmbientMusic);
-    };
-  }, [isMuted]);
 
   // Dynamic Performance Tier Auto-Detection on Mount
   useEffect(() => {
@@ -199,39 +175,30 @@ export const App: React.FC = () => {
       {/* Living 2.5D Layered Ambient Background */}
       <LayeredAmbientBackground tier={performanceTier} activeZoneColor={activeZoneConfig.glowColor} />
 
-      {/* Top Navigation Bar — Hidden on Main Menu for zero corner clutter */}
-      {openBuildingZone && (
-        <TopNavBar
-          performanceTier={performanceTier}
-          onSetTier={setPerformanceTier}
-          language={language}
-          onSetLanguage={setLanguage}
-          isMuted={isMuted}
-          onToggleMute={handleToggleMute}
-          isVoiceEnabled={isVoiceEnabled}
-          isVoiceSpeaking={isVoiceSpeaking}
-          onToggleVoice={handleToggleVoice}
-          activeZone={activeZone}
-          onSelectZone={(z) => handleSelectZone(z, true)}
-          onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
-          ecosystemXp={ecosystemXp}
-        />
-      )}
+      {/* Top Navigation Bar */}
+      <TopNavBar
+        performanceTier={performanceTier}
+        onSetTier={setPerformanceTier}
+        language={language}
+        onSetLanguage={setLanguage}
+        isMuted={isMuted}
+        onToggleMute={handleToggleMute}
+        isVoiceEnabled={isVoiceEnabled}
+        isVoiceSpeaking={isVoiceSpeaking}
+        onToggleVoice={handleToggleVoice}
+        activeZone={activeZone}
+        onSelectZone={(z) => handleSelectZone(z, true)}
+        onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
+        ecosystemXp={ecosystemXp}
+      />
 
-      {/* Foxfire '95-Style Dynamic Portfolio Main Menu */}
+      {/* Unified Full-Screen 2.5D RPG Overworld */}
       <main className="relative flex-1 w-full overflow-hidden z-10">
-        <PortfolioMainMenu
+        <GameCanvas2D
           activeZone={activeZone}
           onSelectZone={handleSelectZone}
-          onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
-          ecosystemXp={ecosystemXp}
+          onOpenEasterEgg={handleOpenEasterEgg}
           language={language}
-          onSetLanguage={setLanguage}
-          isMuted={isMuted}
-          onToggleMute={handleToggleMute}
-          isVoiceEnabled={isVoiceEnabled}
-          onToggleVoice={handleToggleVoice}
-          isModalOpen={Boolean(openBuildingZone || isAIDrawerOpen || activeModalCard || activeEasterEgg)}
         />
       </main>
 
@@ -281,7 +248,17 @@ export const App: React.FC = () => {
         {openBuildingZone === 'lounge' && <LoFiLoungeZone language={language} />}
       </ZoneOverlayModal>
 
-      {/* Bottom Lo-Fi Dock hidden on Main Menu (moved into Settings) */}
+      {/* Persistent Bottom Lo-Fi Audio Player Dock (hidden when 16:9 focus console is open) */}
+      {!openBuildingZone && <BottomAudioDock language={language} />}
+
+      {/* Fast Travel Dock (hidden while inside a building modal) */}
+      {!openBuildingZone && (
+        <FastTravelDock
+          activeZone={activeZone}
+          onSelectZone={(z) => handleSelectZone(z, true)}
+          language={language}
+        />
+      )}
 
       {/* AI Assistant Drawer ("Ask AI about Hoang") */}
       {!openBuildingZone && (
@@ -291,7 +268,6 @@ export const App: React.FC = () => {
           isOpen={isAIDrawerOpen}
           onClose={() => setIsAIDrawerOpen(false)}
           onOpen={() => setIsAIDrawerOpen(true)}
-          hideTrigger={!openBuildingZone}
         />
       )}
 

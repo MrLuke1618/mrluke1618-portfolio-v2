@@ -84,7 +84,7 @@ export const ZoneOverlayModal: React.FC<ZoneOverlayModalProps> = ({
             className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#1E293B] bg-[#0B101B] px-2.5 text-xs font-bold text-[#F8FAFC] shadow-[2px_2px_0_rgba(2,6,23,0.85)] transition hover:border-[#22D3EE] hover:bg-[#0E1E30]"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[#22D3EE]" />
-            <span>{language === 'en' ? 'MAIN MENU' : 'MENU CHÍNH'}</span>
+            <span>{language === 'en' ? '2.5D World' : 'Thế giới 2.5D'}</span>
             <span className={HUD_KEYCAP_CLASS}>ESC</span>
           </button>
 

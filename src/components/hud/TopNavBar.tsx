@@ -18,7 +18,6 @@ interface TopNavBarProps {
   onSelectZone?: (zone: GameZoneId, shouldOpen?: boolean) => void;
   onOpenAIDrawer?: () => void;
   ecosystemXp?: number;
-  minimalMode?: boolean;
 }
 
 export const TopNavBar: React.FC<TopNavBarProps> = ({
@@ -33,7 +32,6 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
   onSelectZone,
   onOpenAIDrawer,
   ecosystemXp = 0,
-  minimalMode = false,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const currentZoneConfig = GAME_ZONES.find(z => z.id === activeZone) || GAME_ZONES[0];
@@ -111,52 +109,48 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
             {language === 'vi' ? 'CAO MINH HOÀNG' : 'HOANG CAO MINH'}
           </a>
 
-          {!minimalMode && (
-            <span className="hidden xl:inline text-xs font-mono text-[#94A3B8] border-l border-[#1E293B] pl-3">
-              {language === 'en' ? currentZoneConfig.titleEn : currentZoneConfig.titleVi}
-            </span>
-          )}
+          <span className="hidden xl:inline text-xs font-mono text-[#94A3B8] border-l border-[#1E293B] pl-3">
+            {language === 'en' ? currentZoneConfig.titleEn : currentZoneConfig.titleVi}
+          </span>
         </div>
 
-        {/* Zone 2: Navigation Links (Desktop) — Hidden in Minimal Main Menu Mode */}
-        {!minimalMode && (
-          <nav
-            onMouseEnter={() => setIsNavHovered(true)}
-            onMouseLeave={() => {
-              setIsNavHovered(false);
-              setHoveredIdx(null);
-            }}
-            className="relative hidden lg:flex items-center gap-4 xl:gap-5 text-xs font-medium text-[#94A3B8]"
-          >
-            {navItems.map((item, idx) => {
-              const isHighlighted = idx === displayIdx;
+        {/* Zone 2: Navigation Links (Desktop) with Sliding White Auto-Cycle Underline */}
+        <nav
+          onMouseEnter={() => setIsNavHovered(true)}
+          onMouseLeave={() => {
+            setIsNavHovered(false);
+            setHoveredIdx(null);
+          }}
+          className="relative hidden lg:flex items-center gap-4 xl:gap-5 text-xs font-medium text-[#94A3B8]"
+        >
+          {navItems.map((item, idx) => {
+            const isHighlighted = idx === displayIdx;
 
-              return (
-                <button
-                  key={item.id}
-                  ref={(el) => {
-                    buttonRefs.current[idx] = el;
-                  }}
-                  onMouseEnter={() => setHoveredIdx(idx)}
-                  onClick={(e) => handleNavClick(e, item)}
-                  className={`relative whitespace-nowrap py-1.5 cursor-pointer transition-colors duration-300 ${
-                    isHighlighted
-                      ? 'text-white font-semibold'
-                      : 'text-[#94A3B8] hover:text-[#F8FAFC]'
-                  }`}
-                >
-                  <span>{language === 'en' ? item.labelEn : item.labelVi}</span>
-                </button>
-              );
-            })}
+            return (
+              <button
+                key={item.id}
+                ref={(el) => {
+                  buttonRefs.current[idx] = el;
+                }}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onClick={(e) => handleNavClick(e, item)}
+                className={`relative whitespace-nowrap py-1.5 cursor-pointer transition-colors duration-300 ${
+                  isHighlighted
+                    ? 'text-white font-semibold'
+                    : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                }`}
+              >
+                <span>{language === 'en' ? item.labelEn : item.labelVi}</span>
+              </button>
+            );
+          })}
 
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 h-[2px] rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.85)] transition-all duration-500 ease-out"
-              style={{ left: underlineStyle.left, width: underlineStyle.width }}
-            />
-          </nav>
-        )}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 h-[2px] rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.85)] transition-all duration-500 ease-out"
+            style={{ left: underlineStyle.left, width: underlineStyle.width }}
+          />
+        </nav>
 
         {/* Zone 3: Primary Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -194,8 +188,8 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
             </button>
           )}
 
-          {/* Ask AI Button (Desktop / Tablet) — Hidden on Minimal Main Menu */}
-          {!minimalMode && onOpenAIDrawer && (
+          {/* Ask AI Button (Desktop / Tablet) */}
+          {onOpenAIDrawer && (
             <button
               onClick={onOpenAIDrawer}
               className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#131B2E] hover:bg-[#1E293B] border border-[#1E293B] hover:border-[#8B5CF6]/50 text-xs font-medium text-[#F8FAFC] transition-colors"
