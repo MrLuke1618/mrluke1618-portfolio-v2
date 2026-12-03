@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Gamepad2, GitBranch, Maximize2, Play, Youtube } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Gamepad2, GitBranch, Maximize2, Play, Shuffle, Youtube } from 'lucide-react';
 import catalogRaw from '../../data/projects.json';
 import { TradingCardItem } from '../../types/game';
 import { sound } from '../../constants/soundEffects';
@@ -16,6 +16,7 @@ interface CatalogProject {
   wing: string;
   title: string;
   tagline: string;
+  synopsis?: string;
   status: string;
   featured: boolean;
   tech: string[];
@@ -91,6 +92,16 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
   const handleNextGame = () => {
     sound.playBip(700, 0.04);
     setActiveGameIdx((prev) => (prev + 1) % ALL_GAMES.length);
+  };
+
+  const handleRandomBoot = () => {
+    const playable = ALL_GAMES.map((g, idx) => ({ g, idx })).filter((item) => Boolean(item.g.liveUrl));
+    if (playable.length === 0) return;
+    const pool = playable.length > 1 ? playable.filter((item) => item.idx !== activeGameIdx) : playable;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    sound.playBip(880, 0.07);
+    setActiveGameIdx(pick.idx);
+    setPlayingGame(pick.g);
   };
 
   return (
@@ -320,6 +331,15 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
+                  onClick={handleRandomBoot}
+                  title={language === 'en' ? 'Pick a random game and boot it now' : 'Chọn ngẫu nhiên và chơi ngay'}
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-[#090D16]"
+                >
+                  <Shuffle className="h-3.5 w-3.5" />
+                  <span>{language === 'en' ? 'Random' : 'Ngẫu nhiên'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handlePrevGame}
                   aria-label="Previous game"
                   className="rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#F59E0B] hover:text-white"
@@ -352,10 +372,19 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                 <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#CBD5E1]">{activeGame.tagline}</p>
               </div>
 
+              {activeGame.synopsis && (
+                <div className="rounded-xl border border-amber-500/25 bg-[#0B101B]/90 p-3">
+                  <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#F59E0B]">
+                    {language === 'en' ? 'ABOUT THIS GAME' : 'GIỚI THIỆU & CỐT TRUYỆN'}
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#E2E8F0]">{activeGame.synopsis}</p>
+                </div>
+              )}
+
               {activeGame.highlights?.length > 0 && (
-                <div className="space-y-2 rounded-xl border border-[#1E293B] bg-[#0B101B]/80 p-3">
-                  {activeGame.highlights.slice(0, 4).map((hl, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs leading-relaxed text-[#E2E8F0]">
+                <div className="space-y-1.5 rounded-xl border border-[#1E293B] bg-[#0B101B]/65 p-3">
+                  {activeGame.highlights.slice(0, 3).map((hl, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs leading-relaxed text-[#CBD5E1]">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F59E0B]" />
                       <span>{hl}</span>
                     </div>
