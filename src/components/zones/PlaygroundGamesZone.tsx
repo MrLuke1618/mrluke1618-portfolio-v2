@@ -236,7 +236,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                       : window.open(activeGame.githubUrl, '_blank', 'noopener,noreferrer');
                   }
                 }}
-                className="group relative aspect-video w-full max-h-full cursor-pointer overflow-hidden rounded-2xl border border-[#1E293B] bg-[#05070B] shadow-2xl transition-all duration-300 hover:border-[#F59E0B] hover:shadow-[0_0_32px_rgba(245,158,11,0.25)]"
+                className="keep-dark group relative aspect-video w-full max-h-full cursor-pointer overflow-hidden rounded-2xl border border-[#1E293B] bg-[#05070B] shadow-2xl transition-all duration-300 hover:border-[#F59E0B] hover:shadow-[0_0_32px_rgba(245,158,11,0.25)]"
               >
                 <img
                   src={activeGame.previewImage}

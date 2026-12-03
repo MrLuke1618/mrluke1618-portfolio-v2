@@ -89,6 +89,10 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-theme', language === 'en' ? 'daylight' : 'dark');
+  }, [language]);
+
+  useEffect(() => {
     return voiceNarrator.subscribe(() => {
       setIsVoiceEnabled(voiceNarrator.isEnabled());
       setIsVoiceSpeaking(voiceNarrator.isSpeaking());

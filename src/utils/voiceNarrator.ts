@@ -5,7 +5,7 @@ export type VoiceClipId = 'intro' | GameZoneId;
 export const CLIP_SCRIPTS: Record<VoiceClipId, { en: string; vi: string }> = {
   intro: {
     en: "Welcome to Hoang Cao Minh's 2.5D interactive portfolio.",
-    vi: 'Chào mừng đến với thế giới danh mục 2.5D của Hoàng Cao Minh.',
+    vi: 'Chào mừng đến với thế giới danh mục 2.5D của Cao Minh Hoàng.',
   },
   vault: {
     en: 'YouTube Cinema and Video Vault: seventy-two thousand subscriber growth and Hyperframes pipelines.',

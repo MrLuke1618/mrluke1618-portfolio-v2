@@ -89,7 +89,7 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
         : "Hello! I am Hoang's interactive portfolio assistant. Ask me anything about his video editing career, 72k Lotus Media growth, AI tools, or technical workflows."
       : isKeyUnlocked
         ? "Đã mở khóa trợ lý đa năng với Gemini API Key cá nhân! Bạn có thể hỏi về hồ sơ của Hoàng, quy trình video, hoặc bất kỳ prompt lập trình & sáng tạo nội dung nào."
-        : "Xin chào! Tôi là trợ lý danh mục của Hoàng Cao Minh. Hãy hỏi tôi về kinh nghiệm dựng video, tăng trưởng 72k subscriber tại Lotus Media, các công cụ AI hay quy trình kỹ thuật.";
+        : "Xin chào! Tôi là trợ lý danh mục của Cao Minh Hoàng. Hãy hỏi tôi về kinh nghiệm dựng video, tăng trưởng 72k subscriber tại Lotus Media, các công cụ AI hay quy trình kỹ thuật.";
 
     if (messages.length === 0) {
       setMessages([

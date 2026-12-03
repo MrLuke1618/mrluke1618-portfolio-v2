@@ -31,6 +31,68 @@
         background-color: #090D16;
         color: #F8FAFC;
         overflow-x: hidden;
+        transition: background-color 220ms ease, color 220ms ease;
+      }
+      /* Language-linked Bright Daylight Mode (English) */
+      html[data-theme="daylight"] body {
+        background-color: #F1F5F9;
+        color: #0F172A;
+      }
+      html[data-theme="daylight"] .bg-\[\#090D16\],
+      html[data-theme="daylight"] .bg-\[\#090D16\]\/95,
+      html[data-theme="daylight"] .bg-\[\#090D16\]\/90,
+      html[data-theme="daylight"] .bg-\[\#090D16\]\/85,
+      html[data-theme="daylight"] .bg-\[\#06090F\],
+      html[data-theme="daylight"] .bg-\[\#05070B\],
+      html[data-theme="daylight"] .bg-\[\#04070E\]\/85 {
+        background-color: #F1F5F9 !important;
+      }
+      html[data-theme="daylight"] .bg-\[\#0B101B\],
+      html[data-theme="daylight"] .bg-\[\#0B101B\]\/95,
+      html[data-theme="daylight"] .bg-\[\#0B101B\]\/90,
+      html[data-theme="daylight"] .bg-\[\#0B101B\]\/65,
+      html[data-theme="daylight"] .bg-\[\#0A0F1D\]\/95,
+      html[data-theme="daylight"] .bg-\[\#0F172A\],
+      html[data-theme="daylight"] .bg-\[\#111827\] {
+        background-color: #FFFFFF !important;
+      }
+      html[data-theme="daylight"] .bg-\[\#131B2E\],
+      html[data-theme="daylight"] .bg-\[\#131B2E\]\/95 {
+        background-color: #F8FAFC !important;
+      }
+      html[data-theme="daylight"] .text-white,
+      html[data-theme="daylight"] .text-\[\#F8FAFC\],
+      html[data-theme="daylight"] .text-\[\#E2E8F0\] {
+        color: #0F172A !important;
+      }
+      html[data-theme="daylight"] .text-\[\#CBD5E1\] {
+        color: #334155 !important;
+      }
+      html[data-theme="daylight"] .text-\[\#94A3B8\] {
+        color: #475569 !important;
+      }
+      html[data-theme="daylight"] .text-\[\#FDE68A\] {
+        color: #92400E !important;
+      }
+      html[data-theme="daylight"] .border-\[\#1E293B\],
+      html[data-theme="daylight"] .border-\[\#334155\] {
+        border-color: #CBD5E1 !important;
+      }
+      /* Preserve dark contrast inside media/thumbnail overlays */
+      html[data-theme="daylight"] .keep-dark,
+      html[data-theme="daylight"] .keep-dark .bg-\[\#090D16\]\/90,
+      html[data-theme="daylight"] .keep-dark .bg-\[\#090D16\]\/85 {
+        background-color: rgba(9, 13, 22, 0.88) !important;
+      }
+      html[data-theme="daylight"] .keep-dark .text-white,
+      html[data-theme="daylight"] .keep-dark .text-\[\#F8FAFC\] {
+        color: #F8FAFC !important;
+      }
+      html[data-theme="daylight"] .keep-dark .text-\[\#CBD5E1\] {
+        color: #CBD5E1 !important;
+      }
+      html[data-theme="daylight"] .keep-dark .text-\[\#FDE68A\] {
+        color: #FDE68A !important;
       }
       @keyframes fadeIn {
         from { opacity: 0; transform: translateY(6px); }
