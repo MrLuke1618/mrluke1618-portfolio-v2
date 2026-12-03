@@ -21,7 +21,6 @@ import { TopNavBar } from './components/hud/TopNavBar';
 import { ZoneOverlayModal } from './components/hud/ZoneOverlayModal';
 import { InteractiveCardModal } from './components/hud/InteractiveCardModal';
 import { EasterEggModal } from './components/hud/EasterEggModal';
-import { BottomAudioDock } from './components/hud/BottomAudioDock';
 
 // AI Assistant Drawer
 import { AICompanionModal } from './components/companion/AICompanionModal';
@@ -200,23 +199,24 @@ export const App: React.FC = () => {
       {/* Living 2.5D Layered Ambient Background */}
       <LayeredAmbientBackground tier={performanceTier} activeZoneColor={activeZoneConfig.glowColor} />
 
-      {/* Top Navigation Bar */}
-      <TopNavBar
-        performanceTier={performanceTier}
-        onSetTier={setPerformanceTier}
-        language={language}
-        onSetLanguage={setLanguage}
-        isMuted={isMuted}
-        onToggleMute={handleToggleMute}
-        isVoiceEnabled={isVoiceEnabled}
-        isVoiceSpeaking={isVoiceSpeaking}
-        onToggleVoice={handleToggleVoice}
-        activeZone={activeZone}
-        onSelectZone={(z) => handleSelectZone(z, true)}
-        onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
-        ecosystemXp={ecosystemXp}
-        minimalMode={!openBuildingZone}
-      />
+      {/* Top Navigation Bar — Hidden on Main Menu for zero corner clutter */}
+      {openBuildingZone && (
+        <TopNavBar
+          performanceTier={performanceTier}
+          onSetTier={setPerformanceTier}
+          language={language}
+          onSetLanguage={setLanguage}
+          isMuted={isMuted}
+          onToggleMute={handleToggleMute}
+          isVoiceEnabled={isVoiceEnabled}
+          isVoiceSpeaking={isVoiceSpeaking}
+          onToggleVoice={handleToggleVoice}
+          activeZone={activeZone}
+          onSelectZone={(z) => handleSelectZone(z, true)}
+          onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
+          ecosystemXp={ecosystemXp}
+        />
+      )}
 
       {/* Foxfire '95-Style Dynamic Portfolio Main Menu */}
       <main className="relative flex-1 w-full overflow-hidden z-10">
@@ -226,6 +226,11 @@ export const App: React.FC = () => {
           onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
           ecosystemXp={ecosystemXp}
           language={language}
+          onSetLanguage={setLanguage}
+          isMuted={isMuted}
+          onToggleMute={handleToggleMute}
+          isVoiceEnabled={isVoiceEnabled}
+          onToggleVoice={handleToggleVoice}
           isModalOpen={Boolean(openBuildingZone || isAIDrawerOpen || activeModalCard || activeEasterEgg)}
         />
       </main>
@@ -276,8 +281,7 @@ export const App: React.FC = () => {
         {openBuildingZone === 'lounge' && <LoFiLoungeZone language={language} />}
       </ZoneOverlayModal>
 
-      {/* Persistent Bottom Lo-Fi Audio Player Dock (hidden when 16:9 focus console is open) */}
-      {!openBuildingZone && <BottomAudioDock language={language} />}
+      {/* Bottom Lo-Fi Dock hidden on Main Menu (moved into Settings) */}
 
       {/* AI Assistant Drawer ("Ask AI about Hoang") */}
       {!openBuildingZone && (
