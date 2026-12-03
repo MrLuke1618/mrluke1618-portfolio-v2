@@ -268,10 +268,6 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                     </div>
                     <p className="mt-0.5 truncate text-xs text-[#CBD5E1]">{activeGame.tagline}</p>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F59E0B]/60 bg-[#090D16]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#F59E0B] transition group-hover:bg-[#F59E0B] group-hover:text-[#090D16]">
-                    <Play className="h-3 w-3 fill-current" />
-                    <span>{activeGame.liveUrl ? (language === 'en' ? 'PLAY NOW' : 'CHƠI NGAY') : 'GITHUB'}</span>
-                  </span>
                 </div>
               </div>
             ) : (
