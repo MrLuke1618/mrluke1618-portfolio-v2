@@ -899,7 +899,10 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
             className="mt-3 text-center font-mono text-xs sm:text-sm font-semibold text-white"
             style={{ textShadow: '0 2px 6px rgba(0,0,0,0.95)' }}
           >
-            @2026 Developed by MrLuke1618.
+            {(() => {
+              const y = new Date().getFullYear();
+              return y > 2026 ? `@2026 - ${y}. Developed by MrLuke1618` : '@2026 Developed by MrLuke1618.';
+            })()}
           </div>
         </div>
       </div>
