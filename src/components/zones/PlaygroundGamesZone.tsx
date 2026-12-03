@@ -199,7 +199,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                 rel="noopener noreferrer"
                 className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#F59E0B] px-2.5 text-xs font-bold text-[#090D16] transition hover:brightness-110"
               >
-                <span>{language === 'en' ? 'New Tab' : 'Tab mới'}</span>
+                <span>{language === 'en' ? 'Play Full Page' : 'Mở Toàn Trang'}</span>
                 <ExternalLink className="h-3 w-3" />
               </a>
             </div>
@@ -301,31 +301,28 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
 
           {/* Right (4 cols): Compact Details & 2x2 Even Action Grid */}
           <div className="flex min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 lg:col-span-4">
-            {/* Carousel Switcher Bar */}
-            <div className="flex shrink-0 items-center justify-between border-b border-[#1E293B] pb-3">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-[#F59E0B]">
-                  GAME {String(activeGameIdx + 1).padStart(2, '0')} / {String(ALL_GAMES.length).padStart(2, '0')}
+            {/* Carousel Switcher Bar — Scales cleanly for 4 to 50+ games */}
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] pb-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="shrink-0 font-mono text-xs font-bold text-[#F59E0B]">
+                  {String(activeGameIdx + 1).padStart(2, '0')} / {String(ALL_GAMES.length).padStart(2, '0')}
                 </span>
-                <div className="flex items-center gap-1">
+                <select
+                  aria-label={language === 'en' ? 'Select game' : 'Chọn game'}
+                  value={activeGameIdx}
+                  onChange={(e) => {
+                    const idx = Number(e.target.value);
+                    setActiveGameIdx(idx);
+                    sound.playBip(680 + idx * 30, 0.04);
+                  }}
+                  className="h-7 min-w-0 flex-1 max-w-[175px] cursor-pointer truncate rounded-lg border border-[#334155] bg-[#090D16] px-2 text-xs font-semibold text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
+                >
                   {ALL_GAMES.map((g, idx) => (
-                    <button
-                      key={g.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveGameIdx(idx);
-                        sound.playBip(680 + idx * 40, 0.04);
-                      }}
-                      className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold transition ${
-                        idx === activeGameIdx
-                          ? 'bg-[#F59E0B] text-[#090D16]'
-                          : 'border border-[#1E293B] bg-[#090D16] text-[#94A3B8] hover:text-white'
-                      }`}
-                    >
-                      {String(idx + 1).padStart(2, '0')}
-                    </button>
+                    <option key={g.id} value={idx} className="bg-[#090D16] text-[#F8FAFC]">
+                      {String(idx + 1).padStart(2, '0')}. {g.title}
+                    </option>
                   ))}
-                </div>
+                </select>
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -422,7 +419,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                     rel="noopener noreferrer"
                     className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#0B101B] px-3 text-xs font-bold text-[#F8FAFC] transition hover:border-[#F59E0B] hover:bg-[#F59E0B]/15 hover:text-[#FDE68A]"
                   >
-                    <span>{language === 'en' ? 'New Tab' : 'Tab Mới'}</span>
+                    <span>{language === 'en' ? 'Play Full Page' : 'Mở Toàn Trang'}</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </>
