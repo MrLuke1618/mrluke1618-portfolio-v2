@@ -389,7 +389,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
     if (idx >= 0) setSelectedIdx(idx);
   }, [activeZone]);
 
-  // Lightweight Ambient Wind, Petals & Sun-Motes Canvas (Tiny RAM footprint: 26 particles)
+  // Animator-Grade Ambient Motion Canvas (Drifting Mist, Flying Birds, Water Glints, Lantern Glows, Tumbling Petals)
   useEffect(() => {
     const canvas = particleCanvasRef.current;
     if (!canvas) return;
@@ -398,15 +398,29 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
 
     let animId = 0;
     const start = performance.now();
-    const particles = Array.from({ length: 26 }, (_, i) => ({
+
+    const particles = Array.from({ length: 34 }, (_, i) => ({
       x: ((i * 151) % 1000) / 1000,
       y: ((i * 89) % 1000) / 1000,
-      vx: 0.018 + (i % 4) * 0.006,
-      vy: 0.012 + (i % 5) * 0.005,
+      vx: 0.02 + (i % 4) * 0.006,
+      vy: 0.014 + (i % 5) * 0.005,
       phase: i * 0.9,
-      size: 2 + (i % 3),
+      size: 2.2 + (i % 3),
       isPetal: i % 2 === 0,
     }));
+
+    const waterGlints = Array.from({ length: 18 }, (_, i) => ({
+      x: 0.12 + ((i * 73) % 76) / 100,
+      y: 0.52 + ((i * 37) % 42) / 100,
+      w: 14 + (i % 4) * 8,
+      phase: i * 1.1,
+    }));
+
+    const birds = [
+      { baseX: 0.22, baseY: 0.16, speed: 0.022, scale: 1.0, phase: 0.4 },
+      { baseX: 0.27, baseY: 0.19, speed: 0.022, scale: 0.8, phase: 1.2 },
+      { baseX: 0.65, baseY: 0.13, speed: 0.017, scale: 0.7, phase: 2.5 },
+    ];
 
     const resize = () => {
       const parent = canvas.parentElement;
@@ -423,15 +437,74 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
+      // 1. Soft Drifting Bay Mist Layers across Karsts
+      for (let m = 0; m < 2; m++) {
+        const mx = (((t * (0.012 + m * 0.006) + m * 0.45) % 1.4) - 0.2) * w;
+        const my = h * (0.42 + m * 0.06);
+        const mistGrad = ctx.createRadialGradient(mx, my, 10, mx, my, w * 0.22);
+        mistGrad.addColorStop(0, 'rgba(254, 249, 195, 0.14)');
+        mistGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+        ctx.fillStyle = mistGrad;
+        ctx.beginPath();
+        ctx.ellipse(mx, my, w * 0.22, h * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Animated Shimmering Water Ripples & Sun Glints
+      waterGlints.forEach((g) => {
+        const alpha = Math.max(0, Math.sin(t * 2.2 + g.phase)) * 0.45;
+        if (alpha <= 0.04) return;
+        const gx = (g.x + Math.sin(t * 0.7 + g.phase) * 0.01) * w;
+        const gy = g.y * h;
+        ctx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(2)})`;
+        ctx.fillRect(gx, gy, g.w, 2);
+      });
+
+      // 3. Animated Warm Glow Pulses on Pavilion Lanterns & Holographic AI Crystal
+      const lanternPulse = 0.22 + 0.1 * Math.sin(t * 2.8);
+      const lGrad = ctx.createRadialGradient(w * 0.35, h * 0.44, 4, w * 0.35, h * 0.44, w * 0.12);
+      lGrad.addColorStop(0, `rgba(251, 191, 36, ${lanternPulse.toFixed(2)})`);
+      lGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = lGrad;
+      ctx.beginPath();
+      ctx.arc(w * 0.35, h * 0.44, w * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      const aiPulse = 0.24 + 0.14 * Math.sin(t * 3.4);
+      const aiGrad = ctx.createRadialGradient(w * 0.9, h * 0.56, 4, w * 0.9, h * 0.56, w * 0.09);
+      aiGrad.addColorStop(0, `rgba(34, 211, 238, ${aiPulse.toFixed(2)})`);
+      aiGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = aiGrad;
+      ctx.beginPath();
+      ctx.arc(w * 0.9, h * 0.56, w * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Flying Birds Gliding Across the Sky
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.65)';
+      ctx.lineWidth = 1.6;
+      birds.forEach((b) => {
+        const bx = ((b.baseX + t * b.speed) % 1.15 - 0.05) * w;
+        const by = (b.baseY + Math.sin(t * 1.3 + b.phase) * 0.015) * h;
+        const flap = Math.sin(t * 7.5 + b.phase) * 4 * b.scale;
+        ctx.beginPath();
+        ctx.moveTo(bx - 7 * b.scale, by + flap);
+        ctx.quadraticCurveTo(bx - 3 * b.scale, by - 3 * b.scale, bx, by);
+        ctx.quadraticCurveTo(bx + 3 * b.scale, by - 3 * b.scale, bx + 7 * b.scale, by + flap);
+        ctx.stroke();
+      });
+
+      // 5. Tumbling Wind-Blown Hoa Phuong Do Petals & Sun-Motes
       particles.forEach((p) => {
         if (p.isPetal) {
-          // Wind-blown Hoa Phuong Do crimson petals
-          const px = ((p.x + t * p.vx + Math.sin(t * 1.4 + p.phase) * 0.018) % 1 + 1) % 1;
+          const px = ((p.x + t * p.vx + Math.sin(t * 1.5 + p.phase) * 0.022) % 1 + 1) % 1;
           const py = ((p.y + t * p.vy) % 1 + 1) % 1;
-          ctx.fillStyle = 'rgba(244, 63, 94, 0.72)';
-          ctx.fillRect(px * w, py * h, p.size + 1.5, p.size);
+          ctx.save();
+          ctx.translate(px * w, py * h);
+          ctx.rotate(t * 2.4 + p.phase);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.8)';
+          ctx.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size);
+          ctx.restore();
         } else {
-          // Gentle warm sunlit motes & water sparkles
           const px = ((p.x + Math.sin(t * 0.8 + p.phase) * 0.015) % 1 + 1) % 1;
           const py = ((p.y - t * p.vy * 0.45) % 1 + 1) % 1;
           const alpha = 0.35 + 0.45 * Math.sin(t * 2.6 + p.phase);
@@ -525,9 +598,9 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
         }
       `}</style>
 
-      {/* Layer 1: Subtle Motion Courtyard Backdrop */}
+      {/* Layer 1: Subtle Motion Enriched Courtyard Backdrop */}
       <img
-        src="/bg/vietnam-courtyard-daylight.png"
+        src="/bg/vietnam-courtyard-enriched.png"
         alt="Vietnamese Summer Courtyard Backdrop"
         className="animate-breeze-pan pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       />
