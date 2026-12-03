@@ -376,6 +376,18 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
 
   const [isMusicPlaying, setIsMusicPlaying] = useState<boolean>(lofiAudioEngine.getIsPlaying());
   const [musicMood, setMusicMood] = useState<LoFiMood>(lofiAudioEngine.getMood());
+  const bgImages = typeof __BG_IMAGES__ !== 'undefined' && __BG_IMAGES__.length > 0
+    ? __BG_IMAGES__
+    : ['/bg/vietnam-courtyard-enriched.png'];
+  const [bgIdx, setBgIdx] = useState<number>(0);
+
+  useEffect(() => {
+    if (bgImages.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setBgIdx((prev) => (prev + 1) % bgImages.length);
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [bgImages.length]);
 
   useEffect(() => {
     return lofiAudioEngine.subscribe(() => {
@@ -598,12 +610,17 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
         }
       `}</style>
 
-      {/* Layer 1: Subtle Motion Enriched Courtyard Backdrop */}
-      <img
-        src="/bg/vietnam-courtyard-enriched.png"
-        alt="Vietnamese Summer Courtyard Backdrop"
-        className="animate-breeze-pan pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-      />
+      {/* Layer 1: Subtle Motion Crossfading Backdrops from public/bg */}
+      {bgImages.map((src, idx) => (
+        <img
+          key={src}
+          src={src}
+          alt={`Portfolio Courtyard Backdrop ${idx + 1}`}
+          className={`animate-breeze-pan pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ease-in-out ${
+            idx === bgIdx ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ))}
 
       {/* Layer 2: GPU-only Sunlit God-Ray Lighting */}
       <div
