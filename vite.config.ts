@@ -5,16 +5,16 @@ import react from '@vitejs/plugin-react'
 
 function discoverBackgrounds(): string[] {
   const bgDir = path.resolve(__dirname, 'public/bg')
-  if (!fs.existsSync(bgDir)) return ['/bg/vietnam-courtyard-enriched.png']
+  if (!fs.existsSync(bgDir)) return ['/bg/vietnam-courtyard-enriched.jpg']
   const files = fs
     .readdirSync(bgDir)
-    .filter((f) => /\.(png|jpe?g|webp|avif)$/i.test(f))
+    .filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f))
     .sort((a, b) => {
-      if (a === 'vietnam-courtyard-enriched.png') return -1
-      if (b === 'vietnam-courtyard-enriched.png') return 1
+      if (a === 'vietnam-courtyard-enriched.jpg') return -1
+      if (b === 'vietnam-courtyard-enriched.jpg') return 1
       return a.localeCompare(b)
     })
-  return files.length > 0 ? files.map((f) => `/bg/${f}`) : ['/bg/vietnam-courtyard-enriched.png']
+  return files.length > 0 ? files.map((f) => `/bg/${f}`) : ['/bg/vietnam-courtyard-enriched.jpg']
 }
 
 // https://vitejs.dev/config/

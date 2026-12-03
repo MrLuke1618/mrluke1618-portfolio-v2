@@ -378,7 +378,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
   const [musicMood, setMusicMood] = useState<LoFiMood>(lofiAudioEngine.getMood());
   const bgImages = typeof __BG_IMAGES__ !== 'undefined' && __BG_IMAGES__.length > 0
     ? __BG_IMAGES__
-    : ['/bg/vietnam-courtyard-enriched.png'];
+    : ['/bg/vietnam-courtyard-enriched.jpg'];
   const [bgIdx, setBgIdx] = useState<number>(0);
 
   useEffect(() => {
