@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Gamepad2, GitBranch, Maximize2, Play, Shuffle, Youtube } from 'lucide-react';
 import catalogRaw from '../../data/projects.json';
 import { TradingCardItem } from '../../types/game';
@@ -156,12 +157,12 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
         </div>
       </div>
 
-      {tab === 'playground' && playingGame && (
+      {tab === 'playground' && playingGame && typeof document !== 'undefined' && createPortal(
         <div
           ref={stageContainerRef}
-          className="fixed inset-0 z-[80] flex flex-col bg-[#030508]"
+          className="fixed inset-0 z-[120] flex flex-col bg-[#030508]"
         >
-          <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B101B] px-3">
+          <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B101B] px-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
@@ -175,7 +176,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                 <span>{language === 'en' ? 'Back to Arena' : 'Quay lại'}</span>
               </button>
               <span className="text-sm font-extrabold text-white">{playingGame.title}</span>
-              <span className="hidden sm:inline-flex items-center rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+              <span className="hidden sm:inline-flex items-center rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
                 {language === 'en' ? '16:9 PLAYABLE STAGE' : 'CHƠI TRỰC TIẾP 16:9'}
               </span>
             </div>
@@ -201,7 +202,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-1 items-center justify-center bg-[#030508] p-1 sm:p-2">
+          <div className="flex min-h-0 flex-1 items-center justify-center bg-[#030508] p-0.5 sm:p-1">
             <div className="aspect-video h-full max-h-full w-auto max-w-full overflow-hidden rounded-lg border border-[#1E293B] bg-black shadow-2xl">
               <iframe
                 src={playingGame.liveUrl}
@@ -212,7 +213,8 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {tab === 'playground' && activeGame ? (
