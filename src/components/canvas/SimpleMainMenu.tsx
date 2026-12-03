@@ -79,91 +79,98 @@ const SectionSpritePreview: React.FC<{ zoneId: GameZoneId; glowColor: string }> 
       t: number,
       accent: string,
       pose: 'run' | 'direct' | 'celebrate' | 'vibe' | 'code' | 'research',
+      jumpOffset = 0,
+      facing = 1,
     ) => {
-      // 2.5D isometric ground shadow
+      // 2.5D isometric ground shadow (shrinks slightly when jumping)
+      const shadowScale = Math.max(0.55, 1 - jumpOffset / 45);
       ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
       ctx.beginPath();
-      ctx.ellipse(x, y + 2, 14, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y + 2, 14 * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const bounce =
         pose === 'run'
-          ? Math.abs(Math.sin(t * 7)) * 5
+          ? Math.abs(Math.sin(t * 8)) * 4
           : pose === 'vibe'
-            ? Math.sin(t * 4) * 2.5
-            : Math.sin(t * 3) * 1.5;
-      const hipY = y - 22 - bounce;
+            ? Math.sin(t * 5) * 3
+            : Math.abs(Math.sin(t * 4.5)) * 2.5;
+      const baseY = y - jumpOffset;
+      const hipY = baseY - 22 - bounce;
       const shoulderY = hipY - 22;
       const headY = shoulderY - 11;
 
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Legs (articulated 2.5D stride)
-      const stride = pose === 'run' ? Math.sin(t * 7) * 10 : Math.sin(t * 2) * 2;
+      // Articulated 2.5D stride
+      const stride =
+        pose === 'run'
+          ? Math.sin(t * 8) * 11
+          : Math.sin(t * 5.5) * 7;
       ctx.strokeStyle = '#E2E8F0';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.moveTo(x - 2, hipY);
-      ctx.lineTo(x - 5 + stride, y - 2);
+      ctx.lineTo(x - 4 + stride, baseY - 2);
       ctx.moveTo(x + 2, hipY);
-      ctx.lineTo(x + 5 - stride, y - 2);
+      ctx.lineTo(x + 4 - stride, baseY - 2);
       ctx.stroke();
 
-      // Torso
+      // Slight forward lean when moving
+      const lean = facing * 3;
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 3.6;
       ctx.beginPath();
-      ctx.moveTo(x, shoulderY);
+      ctx.moveTo(x + lean, shoulderY);
       ctx.lineTo(x, hipY);
       ctx.stroke();
 
-      // Arms per action pose
+      // Interactive Arms per action pose
       ctx.strokeStyle = '#F8FAFC';
       ctx.lineWidth = 3;
       ctx.beginPath();
       if (pose === 'celebrate') {
-        const wave = Math.sin(t * 5) * 4;
-        ctx.moveTo(x, shoulderY + 3);
-        ctx.lineTo(x - 13, shoulderY - 10 + wave);
-        ctx.moveTo(x, shoulderY + 3);
-        ctx.lineTo(x + 13, shoulderY - 12 - wave);
+        const wave = Math.sin(t * 6) * 4;
+        ctx.moveTo(x + lean, shoulderY + 3);
+        ctx.lineTo(x + lean - 11, shoulderY - 13 + wave);
+        ctx.moveTo(x + lean, shoulderY + 3);
+        ctx.lineTo(x + lean + 11, shoulderY - 14 - wave);
       } else if (pose === 'direct' || pose === 'research') {
-        const point = Math.sin(t * 3.5) * 3;
-        ctx.moveTo(x, shoulderY + 3);
-        ctx.lineTo(x - 10, shoulderY + 12);
-        ctx.moveTo(x, shoulderY + 3);
-        ctx.lineTo(x + 16, shoulderY - 4 + point);
+        const reach = Math.sin(t * 5) * 4;
+        ctx.moveTo(x + lean, shoulderY + 3);
+        ctx.lineTo(x + lean - 10 * facing, shoulderY + 11);
+        ctx.moveTo(x + lean, shoulderY + 3);
+        ctx.lineTo(x + lean + 19 * facing, shoulderY - 5 + reach);
       } else if (pose === 'vibe') {
-        const nod = Math.sin(t * 4) * 3;
-        ctx.moveTo(x, shoulderY + 3);
-        ctx.lineTo(x - 11, shoulderY + 9 + nod);
-        ctx.moveTo(x, shoulderY + 3);
-        ctx.lineTo(x + 12, shoulderY + 6 - nod);
+        const scratch = Math.sin(t * 7) * 5;
+        ctx.moveTo(x + lean, shoulderY + 3);
+        ctx.lineTo(x + lean - 10, shoulderY + 10);
+        ctx.moveTo(x + lean, shoulderY + 3);
+        ctx.lineTo(x + lean + 18, shoulderY - 2 + scratch);
       } else {
-        const swing = pose === 'run' ? Math.cos(t * 7) * 9 : Math.sin(t * 4) * 4;
-        ctx.moveTo(x, shoulderY + 3);
-        ctx.lineTo(x - 10 - swing, shoulderY + 12);
-        ctx.moveTo(x, shoulderY + 3);
-        ctx.lineTo(x + 10 + swing, shoulderY + 12);
+        const swing = Math.cos(t * 8) * 10;
+        ctx.moveTo(x + lean, shoulderY + 3);
+        ctx.lineTo(x + lean - 10 - swing, shoulderY + 11);
+        ctx.moveTo(x + lean, shoulderY + 3);
+        ctx.lineTo(x + lean + 10 + swing, shoulderY + 11);
       }
       ctx.stroke();
 
-      // Head + glowing accent visor/headband
+      // Head + glowing accent visor
       ctx.fillStyle = '#0B101B';
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.arc(x, headY, 8.5, 0, Math.PI * 2);
+      ctx.arc(x + lean, headY, 8.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Accent visor/headband matching section color
       ctx.strokeStyle = accent;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(x - 6, headY - 2);
-      ctx.lineTo(x + 7, headY - 2);
+      ctx.moveTo(x + lean - 5, headY - 2);
+      ctx.lineTo(x + lean + 7 * facing, headY - 2);
       ctx.stroke();
     };
 
@@ -186,7 +193,7 @@ const SectionSpritePreview: React.FC<{ zoneId: GameZoneId; glowColor: string }> 
       ctx.lineWidth = 1;
       const floorY = h - 38;
       for (let i = -4; i <= 6; i++) {
-        const sx = i * 36 + ((t * 16) % 36);
+        const sx = i * 36 + ((t * 18) % 36);
         ctx.beginPath();
         ctx.moveTo(sx, floorY);
         ctx.lineTo(sx - 44, h);
@@ -198,95 +205,137 @@ const SectionSpritePreview: React.FC<{ zoneId: GameZoneId; glowColor: string }> 
       ctx.stroke();
 
       if (zoneId === 'vault') {
-        // Stickfigure Director + Animated Cinema Timeline Screen
+        // Stickfigure walks along the cinema screen & taps active EQ bars with sparks
+        const walkX = 64 + (Math.sin(t * 1.1) * 0.5 + 0.5) * 60;
+        const facing = Math.cos(t * 1.1) >= 0 ? 1 : -1;
+        const jump = Math.max(0, Math.sin(t * 3.2)) * 12;
+
         ctx.fillStyle = '#1E293B';
-        ctx.fillRect(w - 134, 22, 112, 68);
+        ctx.fillRect(w - 134, 20, 112, 68);
         ctx.fillStyle = '#090D16';
-        ctx.fillRect(w - 128, 28, 100, 56);
+        ctx.fillRect(w - 128, 26, 100, 56);
         for (let b = 0; b < 7; b++) {
-          const bh = 10 + Math.abs(Math.sin(t * 4.5 + b * 0.7)) * 32;
-          ctx.fillStyle = b % 2 === 0 ? '#F43F5E' : '#F59E0B';
-          ctx.fillRect(w - 122 + b * 13, 80 - bh, 8, bh);
+          const bx = w - 122 + b * 13;
+          const isTouched = Math.abs(walkX + 20 - bx) < 16;
+          const bh = (isTouched ? 44 : 10) + Math.abs(Math.sin(t * 4.5 + b * 0.7)) * 18;
+          ctx.fillStyle = isTouched ? '#FEF3C7' : b % 2 === 0 ? '#F43F5E' : '#F59E0B';
+          ctx.fillRect(bx, 78 - bh, 8, bh);
         }
-        drawStickFigure25D(68, h - 18, t, glowColor, 'direct');
+        drawStickFigure25D(walkX, h - 18, t, glowColor, 'direct', jump, facing);
       } else if (zoneId === 'arcade') {
-        // Stickfigure Runner + Floating Coins & Pixel Arcade
-        const runnerX = 48 + ((t * 46) % (w - 96));
+        // Stickfigure sprints & leaps to grab coins (popping sparkles on touch)
+        const runnerX = 36 + ((t * 58) % (w - 72));
+        const jump = Math.max(0, Math.sin(t * 5.2)) * 22;
         for (let c = 0; c < 3; c++) {
-          const cx = 64 + c * 62;
-          const cy = 34 + Math.sin(t * 4 + c) * 5;
-          ctx.fillStyle = '#FBBF24';
+          const cx = 64 + c * 64;
+          const cy = 44 + Math.sin(t * 4 + c) * 5;
+          const hit = Math.abs(runnerX - cx) < 18 && jump > 8;
+          ctx.fillStyle = hit ? '#FEF3C7' : '#FBBF24';
           ctx.beginPath();
-          ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+          ctx.arc(cx, cy, hit ? 9 : 6, 0, Math.PI * 2);
           ctx.fill();
         }
-        drawStickFigure25D(runnerX, h - 18, t, glowColor, 'run');
+        drawStickFigure25D(runnerX, h - 18, t, glowColor, 'run', jump, 1);
       } else if (zoneId === 'academy') {
-        // Stickfigure Graduate + Floating Trophy & Rising Stars
-        const cx = w - 74;
-        const bob = Math.sin(t * 2.5) * 3;
+        // Stickfigure hops onto podium & hoists the golden trophy overhead
+        const cycle = (t * 0.7) % 2;
+        const onPodium = cycle > 0.7;
+        const figX = onPodium ? w / 2 : 54 + (cycle / 0.7) * (w / 2 - 54);
+        const hop = onPodium ? Math.abs(Math.sin(t * 4)) * 6 : Math.max(0, Math.sin(cycle * Math.PI)) * 18;
+        // Podium
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(w / 2 - 26, h - 32, 52, 14);
+
+        const trophyY = onPodium ? 22 - hop : 56;
+        const trophyX = onPodium ? figX : w / 2;
         ctx.fillStyle = '#F59E0B';
-        ctx.fillRect(cx - 12, 42 + bob, 24, 18);
-        ctx.fillRect(cx - 4, 60 + bob, 8, 12);
-        ctx.fillRect(cx - 14, 72 + bob, 28, 6);
+        ctx.fillRect(trophyX - 10, trophyY, 20, 14);
+        ctx.fillRect(trophyX - 3, trophyY + 14, 6, 8);
+        ctx.fillRect(trophyX - 10, trophyY + 22, 20, 4);
+
         for (let i = 0; i < 5; i++) {
-          const sy = ((h - 24 - ((t * 24 + i * 20) % 72)) + 72) % 72 + 12;
+          const sy = ((h - 24 - ((t * 28 + i * 20) % 78)) + 78) % 78 + 10;
           ctx.fillStyle = '#10B981';
           ctx.fillRect(36 + i * 44, sy, 5, 5);
         }
-        drawStickFigure25D(76, h - 18, t, glowColor, 'celebrate');
+        drawStickFigure25D(figX, onPodium ? h - 32 : h - 18, t, glowColor, onPodium ? 'celebrate' : 'run', hop, 1);
       } else if (zoneId === 'lounge') {
-        // Stickfigure Vibing beside Spinning Vinyl + Notes
-        const vx = w - 72;
-        const vy = 62;
+        // Stickfigure steps over to turntable & scratches the spinning vinyl, launching music notes
+        const grooveX = w - 122 + Math.sin(t * 2.2) * 14;
+        const vx = w - 68;
+        const vy = 66;
         ctx.fillStyle = '#1E1B4B';
         ctx.beginPath();
         ctx.arc(vx, vy, 24, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#A855F7';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.arc(vx, vy, 15, t * 3, t * 3 + Math.PI);
+        ctx.arc(vx, vy, 15, t * 4, t * 4 + Math.PI);
         ctx.stroke();
         ctx.fillStyle = '#F59E0B';
         ctx.beginPath();
         ctx.arc(vx, vy, 5, 0, Math.PI * 2);
         ctx.fill();
-        drawStickFigure25D(74, h - 18, t, glowColor, 'vibe');
+
+        for (let n = 0; n < 4; n++) {
+          const ny = 58 - ((t * 24 + n * 14) % 44);
+          const nx = vx - 8 + Math.sin(t * 3 + n) * 14;
+          ctx.fillStyle = n % 2 === 0 ? '#C084FC' : '#FDE68A';
+          ctx.fillRect(nx, ny, 4, 8);
+          ctx.fillRect(nx, ny, 7, 3);
+        }
+        drawStickFigure25D(grooveX, h - 18, t, glowColor, 'vibe', 0, 1);
       } else if (zoneId === 'shipyard') {
-        // Stickfigure Engineer + Pipeline Nodes & Data Packet
-        const yMid = 48;
+        // Stickfigure paces & launches glowing data packets across 3 pipeline nodes
+        const paceX = 52 + (Math.sin(t * 1.4) * 0.5 + 0.5) * 44;
+        const facing = Math.cos(t * 1.4) >= 0 ? 1 : -1;
+        const yMid = 50;
+        const pktX = 114 + ((t * 68) % (w - 142));
+
         ctx.strokeStyle = '#38BDF8';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(118, yMid);
+        ctx.moveTo(114, yMid);
         ctx.lineTo(w - 28, yMid);
         ctx.stroke();
-        [118, 176, w - 28].forEach((nx) => {
-          ctx.fillStyle = '#0F172A';
+        [114, 174, w - 28].forEach((nx) => {
+          const activeNode = Math.abs(pktX - nx) < 16;
+          ctx.fillStyle = activeNode ? '#0284C7' : '#0F172A';
           ctx.fillRect(nx - 9, yMid - 9, 18, 18);
+          ctx.strokeStyle = activeNode ? '#FEF3C7' : '#38BDF8';
           ctx.strokeRect(nx - 9, yMid - 9, 18, 18);
         });
-        const pktX = 118 + ((t * 58) % (w - 146));
         ctx.fillStyle = '#FDE68A';
         ctx.fillRect(pktX - 4, yMid - 4, 8, 8);
-        drawStickFigure25D(62, h - 18, t, glowColor, 'code');
+        drawStickFigure25D(paceX, h - 18, t, glowColor, 'direct', 0, facing);
       } else {
-        // 'projects': Stickfigure Researcher + Holographic AI Core
-        const cx = w - 76;
-        const cy = 54 + Math.sin(t * 2.5) * 4;
+        // 'projects': Stickfigure walks & channels a cyan energy beam into the Holographic AI Core
+        const figX = 58 + Math.sin(t * 1.5) * 18;
+        const cx = w - 72;
+        const cy = 54 + Math.sin(t * 2.5) * 5;
+
+        // Energy beam from stickfigure's hand to AI Core
+        ctx.strokeStyle = `rgba(34, 211, 238, ${(0.45 + 0.35 * Math.sin(t * 8)).toFixed(2)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(figX + 20, h - 66);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        const pulse = 1 + Math.sin(t * 6) * 0.14;
         ctx.fillStyle = '#0891B2';
         ctx.beginPath();
-        ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 16 * pulse, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#67E8F9';
         ctx.fillRect(cx - 6, cy - 6, 12, 12);
         for (let s = 0; s < 3; s++) {
-          const ang = t * 1.8 + (s * Math.PI * 2) / 3;
+          const ang = t * 2.4 + (s * Math.PI * 2) / 3;
           ctx.fillStyle = s === 0 ? '#A855F7' : '#22D3EE';
-          ctx.fillRect(cx + Math.cos(ang) * 30 - 3, cy + Math.sin(ang) * 14 - 3, 6, 6);
+          ctx.fillRect(cx + Math.cos(ang) * 32 - 3, cy + Math.sin(ang) * 15 - 3, 6, 6);
         }
-        drawStickFigure25D(72, h - 18, t, glowColor, 'research');
+        drawStickFigure25D(figX, h - 18, t, glowColor, 'research', 0, 1);
       }
 
       animId = requestAnimationFrame(drawLoop);
