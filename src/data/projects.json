@@ -271,6 +271,64 @@
       }
     },
     {
+      "id": "foxfire-95",
+      "wing": "ai-games",
+      "title": "Foxfire '95",
+      "tagline": "Retro 2.5D Raycaster Shrine FPS & Culinary Sanctuary",
+      "synopsis": "Beneath rain-swept vermilion torii gates, corrupted spirits have hijacked the Great Loom. Step into a 480x270 software-rendered 2.5D shrine with katana, tessen fan, and kusarigama—parry cursed foxfire, cleanse four haunted sanctuaries, and return to cook comforting bowls between runs.",
+      "status": "playable",
+      "featured": true,
+      "tech": [
+        "React 18",
+        "TypeScript",
+        "2.5D Raycaster",
+        "XPBD Cloth",
+        "Web Audio"
+      ],
+      "highlights": [
+        "Custom 480x270 Uint32Array 2.5D raycaster with dynamic shrine lighting",
+        "3 signature weapons (Katana, Tessen, Kusarigama) & culinary sanctuary loop",
+        "Live static build deployed on Cloudflare Pages & GitHub Pages"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/foxfire-95",
+      "liveUrl": "https://foxfire-95.pages.dev/",
+      "cloudflareUrl": "https://foxfire-95.pages.dev/",
+      "previewImage": "/previews/foxfire-95.jpg",
+      "pos": {
+        "x": -740,
+        "y": -220
+      }
+    },
+    {
+      "id": "isekai-defenders",
+      "wing": "ai-games",
+      "title": "Isekai Defenders",
+      "tagline": "10-Chapter Tactical Anime Tower Defense RPG",
+      "synopsis": "When the Ashen Gate fractures, shadow legions pour across ten besieged realms. Deploy arcane towers, command eight distinct fantasy champions across the battlefield, chain elemental relics, and hold the citadel line against escalating boss waves.",
+      "status": "playable",
+      "featured": true,
+      "tech": [
+        "React 18",
+        "TypeScript",
+        "HTML5 Canvas",
+        "Tower Defense",
+        "Web Audio"
+      ],
+      "highlights": [
+        "10-chapter campaign with 10 tower archetypes & 8 playable champions",
+        "Relic synergies, boss waves, and full tactical world map",
+        "Live static build deployed on Cloudflare Pages & GitHub Pages"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/isekai-defenders",
+      "liveUrl": "https://isekai-defenders.pages.dev/",
+      "cloudflareUrl": "https://isekai-defenders.pages.dev/",
+      "previewImage": "/previews/isekai-defenders.jpg",
+      "pos": {
+        "x": -800,
+        "y": -170
+      }
+    },
+    {
       "id": "Major-Project-WebGL",
       "wing": "creator-lab",
       "title": "Major Project WebGL",

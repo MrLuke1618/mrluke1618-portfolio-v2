@@ -616,6 +616,32 @@ export const TRADING_CARDS: TradingCardItem[] = [
     featured: true
   },
   {
+    id: 'card-foxfire-95',
+    title: "Foxfire '95 (Playable)",
+    categoryEn: '2.5D Raycaster Shrine FPS',
+    categoryVi: 'Game FPS Raycaster 2.5D',
+    type: 'demo',
+    url: 'https://foxfire-95.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', '2.5D Raycaster', 'Katana', 'Shrine FPS'],
+    descriptionEn: 'Retro 480x270 software-rendered 2.5D shrine FPS with katana, tessen, and kusarigama combat across 4 haunted sanctuaries.',
+    descriptionVi: 'Game FPS raycaster 2.5D phong cách cổ điển với chiến đấu katana, quạt tessen qua 4 khu đền bị nguyền rủa.',
+    featured: true
+  },
+  {
+    id: 'card-isekai-defenders',
+    title: 'Isekai Defenders (Playable)',
+    categoryEn: 'Tactical Anime Tower Defense',
+    categoryVi: 'Game Thủ Thành Chiến Thuật',
+    type: 'demo',
+    url: 'https://isekai-defenders.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', '10 Chapters', '8 Champions', 'Tower Defense'],
+    descriptionEn: '10-chapter tactical anime tower defense RPG featuring 10 tower archetypes, 8 playable champions, and elemental relic synergies.',
+    descriptionVi: 'Game thủ thành anime 10 chương với 10 loại tháp, 8 tướng và hệ thống kết hợp thánh tích nguyên tố.',
+    featured: true
+  },
+  {
     id: 'card-playground-games-playlist',
     title: 'Google Playground AI Games Showcase',
     categoryEn: 'AI Games Video Playlist',
