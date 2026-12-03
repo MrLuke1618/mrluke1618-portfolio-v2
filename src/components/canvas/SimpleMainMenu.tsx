@@ -426,9 +426,9 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
       {/* Subtle Top/Bottom Vignette */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#090D16]/40 via-transparent to-[#090D16]/65" />
 
-      {/* UI Layout: Keeps Middle Courtyard Unobstructed on 9:16 & 16:9 */}
-      <div className="relative z-10 flex h-full w-full flex-col justify-between px-4 py-5 sm:px-8 sm:py-7">
-        {/* Top-Center Hero Title — Single Color */}
+      {/* UI Layout: Centered in the Middle for 9:16 & 16:9 */}
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-5 sm:gap-7 overflow-y-auto px-4 py-6 sm:px-8">
+        {/* Centered Hero Title — Single Color */}
         <div className="text-center">
           <h1
             className="font-serif text-3xl sm:text-5xl font-black tracking-wide text-[#FFFBEB]"
@@ -446,14 +446,14 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
           </p>
         </div>
 
-        {/* Bottom-Center Larger High-Contrast Carousel Card + Unified Controls */}
+        {/* Centered Single-Card Carousel + Unified Controls (Close-to-Black Background) */}
         <div className="mx-auto w-full max-w-[780px]">
           <div
             className="rounded-2xl border-2 p-4 sm:p-5 shadow-2xl transition-colors"
             style={{
-              backgroundColor: 'rgba(24, 15, 10, 0.94)',
-              borderColor: '#D97706',
-              boxShadow: `0 22px 54px rgba(0,0,0,0.85), 0 0 32px ${currentZone.glowColor}28`,
+              backgroundColor: 'rgba(7, 9, 15, 0.94)',
+              borderColor: `${currentZone.glowColor}88`,
+              boxShadow: `0 22px 54px rgba(0,0,0,0.88), 0 0 32px ${currentZone.glowColor}25`,
             }}
           >
             {/* Carousel Header: Counter + Prev/Dots/Next */}
@@ -547,8 +547,8 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
 
             {/* Unified Controls Bar Below Main Carousel Option */}
             <div
-              className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D97706]/30 px-3 py-2.5"
-              style={{ backgroundColor: '#110A07' }}
+              className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2.5"
+              style={{ backgroundColor: '#04060A' }}
             >
               {/* Music: Play/Pause + Lo-Fi / Elevator / Cyber */}
               <div className="flex flex-wrap items-center gap-1.5">
@@ -652,8 +652,8 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
           </div>
 
           <div
-            className="mt-2 text-center font-mono text-[10px] text-[#FEF3C7]/85"
-            style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}
+            className="mt-3 text-center font-mono text-xs sm:text-sm font-semibold text-white"
+            style={{ textShadow: '0 2px 6px rgba(0,0,0,0.95)' }}
           >
             @2026 Developed by MrLuke1618.
           </div>
