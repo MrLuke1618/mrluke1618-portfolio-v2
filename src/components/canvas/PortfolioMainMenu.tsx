@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
+import { motion } from 'motion/react';
 import {
   Gamepad2,
   Video,
@@ -116,7 +117,7 @@ const SECONDARY_ITEMS: SecondaryMenuItem[] = [
   },
 ];
 
-const easeOutCubic = (x: number): number => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+const REMOTION_SPRING = { type: 'spring' as const, stiffness: 160, damping: 20, mass: 0.9 };
 
 export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
   activeZone,
@@ -131,16 +132,12 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
   onToggleVoice,
   isModalOpen,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mouseRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
-  const smoothMouseRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
-
+  const [parallax, setParallax] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [focusRow, setFocusRow] = useState<'primary' | 'secondary'>('primary');
   const [primaryIdx, setPrimaryIdx] = useState<number>(0);
   const [secondaryIdx, setSecondaryIdx] = useState<number>(0);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
 
-  // Audio state synced for Settings modal
   const [isMusicPlaying, setIsMusicPlaying] = useState<boolean>(lofiAudioEngine.getIsPlaying());
   const [musicMood, setMusicMood] = useState<LoFiMood>(lofiAudioEngine.getMood());
   const [musicVolume, setMusicVolume] = useState<number>(lofiAudioEngine.getMasterVolume());
@@ -161,15 +158,6 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
       : SECONDARY_ITEMS[secondaryIdx].id === 'ask-ai' || SECONDARY_ITEMS[secondaryIdx].id === 'settings'
         ? activeZone
         : (SECONDARY_ITEMS[secondaryIdx].id as GameZoneId);
-
-  const highlightedZoneRef = useRef<GameZoneId>(currentHighlightedZone);
-  highlightedZoneRef.current = currentHighlightedZone;
-
-  const isDaylightRef = useRef<boolean>(isDaylight);
-  isDaylightRef.current = isDaylight;
-
-  const xpRef = useRef<number>(ecosystemXp);
-  xpRef.current = ecosystemXp;
 
   const triggerSelection = useCallback(
     (row: 'primary' | 'secondary', pIdx: number, sIdx: number) => {
@@ -267,449 +255,324 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [focusRow, primaryIdx, secondaryIdx, isModalOpen, isSettingsOpen, onSelectZone, triggerSelection]);
 
-  // Smooth 2D Layered Courtyard Scene
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId = 0;
-    const startTime = performance.now();
-
-    const propFocus = { vault: 0, arcade: 1, ai: 0, career: 0 };
-
-    const particles = Array.from({ length: 40 }, (_, i) => ({
-      x: ((i * 137) % 1000) / 1000,
-      y: ((i * 73) % 1000) / 1000,
-      speedX: 0.014 + (i % 4) * 0.005,
-      speedY: 0.02 + (i % 5) * 0.006,
-      phase: i * 0.7,
-      size: 2.5 + (i % 3),
-      isPetal: i % 2 === 0,
-    }));
-
-    const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(parent.clientWidth * dpr);
-      canvas.height = Math.floor(parent.clientHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-
-    const drawRect = (x: number, y: number, w: number, h: number, color: string) => {
-      ctx.fillStyle = color;
-      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-    };
-
-    const drawHoiAnLantern = (
-      cx: number,
-      cy: number,
-      scale: number,
-      color: string,
-      glowColor: string,
-      t: number,
-      phase: number,
-      alpha: number,
-    ) => {
-      if (alpha <= 0.01) return;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      const sway = Math.sin(t * 1.3 + phase) * 3.5 * scale;
-      const lx = cx + sway;
-      const ly = cy + Math.cos(t * 1.1 + phase) * 2.5 * scale;
-
-      const rad = ctx.createRadialGradient(lx, ly, 2, lx, ly, 36 * scale);
-      rad.addColorStop(0, glowColor);
-      rad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = rad;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 36 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      drawRect(lx - 1 * scale, ly - 16 * scale, 2 * scale, 5 * scale, '#29170B');
-      drawRect(lx - 5 * scale, ly - 11 * scale, 10 * scale, 3 * scale, '#D97706');
-      drawRect(lx - 8 * scale, ly - 8 * scale, 16 * scale, 16 * scale, color);
-      drawRect(lx - 10 * scale, ly - 5 * scale, 20 * scale, 10 * scale, color);
-      drawRect(lx - 4 * scale, ly - 4 * scale, 8 * scale, 8 * scale, '#FEF3C7');
-      drawRect(lx - 5 * scale, ly + 8 * scale, 10 * scale, 3 * scale, '#D97706');
-      drawRect(lx - 1.5 * scale, ly + 11 * scale, 3 * scale, 7 * scale, '#EF4444');
-      ctx.restore();
-    };
-
-    const drawVietnamesePavilion = (cx: number, horizonY: number, scale: number, daylight: boolean, build: number) => {
-      if (build <= 0.01) return;
-      ctx.save();
-      ctx.globalAlpha = build;
-      const dropY = (1 - build) * 20 * scale;
-      const baseY = horizonY + dropY;
-      const w = 174 * scale;
-
-      // Stone terrace balustrade behind props
-      drawRect(cx - w * 2.6, baseY - 4 * scale, w * 5.2, 6 * scale, daylight ? '#CBD5E1' : '#334155');
-      drawRect(cx - w * 2.6, baseY - 12 * scale, w * 5.2, 3 * scale, daylight ? '#94A3B8' : '#475569');
-
-      // Pavilion stone platform
-      drawRect(cx - w * 0.65, baseY - 12 * scale, w * 1.3, 12 * scale, daylight ? '#94A3B8' : '#334155');
-      drawRect(cx - w * 0.58, baseY - 18 * scale, w * 1.16, 6 * scale, daylight ? '#CBD5E1' : '#475569');
-
-      // Four vermilion pillars
-      [-0.42, -0.18, 0.14, 0.38].forEach((px) => {
-        drawRect(cx + w * px, baseY - 66 * scale, 8 * scale, 48 * scale, '#B91C1C');
-        drawRect(cx + w * px + 2 * scale, baseY - 66 * scale, 2.5 * scale, 48 * scale, '#EF4444');
-      });
-
-      // Warm glowing interior
-      drawRect(cx - 28 * scale, baseY - 62 * scale, 56 * scale, 40 * scale, daylight ? '#451A1A' : '#1E1B2E');
-      const winGlow = ctx.createRadialGradient(cx, baseY - 42 * scale, 2, cx, baseY - 42 * scale, 26 * scale);
-      winGlow.addColorStop(0, 'rgba(253, 230, 138, 0.95)');
-      winGlow.addColorStop(0.65, 'rgba(245, 158, 11, 0.35)');
-      winGlow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = winGlow;
-      ctx.beginPath();
-      ctx.arc(cx, baseY - 42 * scale, 26 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Lower curved Vietnamese roof tier
-      drawRect(cx - w * 0.6, baseY - 70 * scale, w * 1.2, 8 * scale, '#7F1D1D');
-      drawRect(cx - w * 0.67, baseY - 74 * scale, 18 * scale, 5 * scale, '#D97706');
-      drawRect(cx + w * 0.56, baseY - 74 * scale, 18 * scale, 5 * scale, '#D97706');
-
-      // Upper tier & finial
-      drawRect(cx - w * 0.36, baseY - 90 * scale, w * 0.72, 16 * scale, daylight ? '#475569' : '#1F2937');
-      drawRect(cx - w * 0.44, baseY - 96 * scale, w * 0.88, 7 * scale, '#991B1B');
-      drawRect(cx - w * 0.52, baseY - 100 * scale, 16 * scale, 5 * scale, '#F59E0B');
-      drawRect(cx + w * 0.42, baseY - 100 * scale, 16 * scale, 5 * scale, '#F59E0B');
-      drawRect(cx - 3 * scale, baseY - 110 * scale, 6 * scale, 12 * scale, '#F59E0B');
-      ctx.restore();
-    };
-
-    // Detailed Pixel-Clustered Hoa Phuong Do Branches (No crude 4 circles)
-    const drawFlamboyantCanopy = (isLeft: boolean, w: number, scale: number, t: number, build: number) => {
-      if (build <= 0.01) return;
-      ctx.save();
-      ctx.globalAlpha = build;
-      const sway = Math.sin(t * 1.1 + (isLeft ? 0 : 1.5)) * 3 * scale;
-      const slideIn = (1 - build) * 32 * scale * (isLeft ? -1 : 1);
-      const baseX = (isLeft ? 0 : w) + slideIn;
-      const dir = isLeft ? 1 : -1;
-
-      // Dark organic branch segments
-      drawRect(baseX + dir * (isLeft ? 0 : 165 * scale), 18 * scale, 165 * scale, 7 * scale, '#3B1E14');
-      drawRect(baseX + dir * (isLeft ? 45 * scale : 120 * scale), 25 * scale, 75 * scale, 5 * scale, '#3B1E14');
-
-      // Layered pixel blossom dithered clusters
-      const palette = ['#991B1B', '#DC2626', '#EA580C', '#F59E0B'];
-      for (let i = 0; i < 24; i++) {
-        const bx = baseX + dir * ((14 + (i * 19) % 155) * scale) + sway;
-        const by = (10 + ((i * 23) % 62)) * scale;
-        const bw = (10 + (i % 4) * 4) * scale;
-        const bh = (8 + (i % 3) * 3) * scale;
-        drawRect(bx - bw * 0.5, by, bw, bh, palette[i % palette.length]);
-      }
-      // Subtle green leaves mixed in
-      for (let i = 0; i < 10; i++) {
-        const lx = baseX + dir * ((20 + (i * 29) % 140) * scale) + sway;
-        const ly = (14 + ((i * 17) % 52)) * scale;
-        drawRect(lx, ly, 7 * scale, 4 * scale, '#15803D');
-      }
-      ctx.restore();
-    };
-
-    const render = (now: number) => {
-      const elapsed = (now - startTime) / 1000;
-      const daylight = isDaylightRef.current;
-
-      smoothMouseRef.current.x += (mouseRef.current.x - smoothMouseRef.current.x) * 0.06;
-      smoothMouseRef.current.y += (mouseRef.current.y - smoothMouseRef.current.y) * 0.06;
-
-      const hz = highlightedZoneRef.current;
-      propFocus.vault += ((hz === 'vault' ? 1 : 0) - propFocus.vault) * 0.09;
-      propFocus.arcade += ((hz === 'arcade' ? 1 : 0) - propFocus.arcade) * 0.09;
-      propFocus.ai += (((hz === 'projects' || hz === 'shipyard') ? 1 : 0) - propFocus.ai) * 0.09;
-      propFocus.career += (((hz === 'academy' || hz === 'lounge') ? 1 : 0) - propFocus.career) * 0.09;
-
-      const skyBuild = easeOutCubic(elapsed / 0.45);
-      const karstBuild = easeOutCubic((elapsed - 0.1) / 0.55);
-      const pavilionBuild = easeOutCubic((elapsed - 0.25) / 0.65);
-      const propsBuild = easeOutCubic((elapsed - 0.4) / 0.7);
-      const foliageBuild = easeOutCubic((elapsed - 0.5) / 0.65);
-
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (w === 0 || h === 0) {
-        animId = requestAnimationFrame(render);
-        return;
-      }
-
-      const px = (smoothMouseRef.current.x - 0.5) * 20;
-      const py = (smoothMouseRef.current.y - 0.5) * 8;
-      const horizonY = h * 0.53;
-      const scale = Math.max(0.72, Math.min(1.25, w / 1280));
-
-      // 1. Sky Gradient
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      if (daylight) {
-        skyGrad.addColorStop(0, '#0284C7');
-        skyGrad.addColorStop(0.45, '#5EEAD4');
-        skyGrad.addColorStop(0.75, '#BAE6FD');
-        skyGrad.addColorStop(1, '#FEF3C7');
-      } else {
-        skyGrad.addColorStop(0, '#141026');
-        skyGrad.addColorStop(0.45, '#4A2449');
-        skyGrad.addColorStop(0.78, '#9D4452');
-        skyGrad.addColorStop(1, '#EA8C55');
-      }
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, horizonY);
-
-      // 2. Sun / Sunset Orb
-      const sunX = w * (daylight ? 0.76 : 0.72) - px * 0.28;
-      const sunY = h * (daylight ? 0.2 : 0.34) - py * 0.28 + (1 - skyBuild) * 20;
-      const sunGlow = ctx.createRadialGradient(sunX, sunY, 10 * scale, sunX, sunY, 120 * scale);
-      if (daylight) {
-        sunGlow.addColorStop(0, 'rgba(255, 251, 235, 0.98)');
-        sunGlow.addColorStop(0.35, 'rgba(253, 224, 71, 0.42)');
-        sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
-      } else {
-        sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-        sunGlow.addColorStop(0.4, 'rgba(245, 158, 11, 0.4)');
-        sunGlow.addColorStop(1, 'rgba(224, 72, 62, 0)');
-      }
-      ctx.fillStyle = sunGlow;
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, 120 * scale, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = daylight ? '#FFFBEB' : '#FEF08A';
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, 26 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Layered Limestone Karst Mountains
-      ctx.save();
-      ctx.globalAlpha = karstBuild;
-      ctx.fillStyle = daylight ? '#476A73' : '#261C33';
-      ctx.beginPath();
-      ctx.moveTo(0, horizonY);
-      const karstOffset = (1 - karstBuild) * 22 * scale;
-      for (let x = 0; x <= w + 40; x += 36) {
-        const ridge = Math.sin(x * 0.0055 + 0.8) * 38 + Math.cos(x * 0.013) * 18;
-        ctx.lineTo(x, horizonY - 34 * scale - ridge * scale + karstOffset);
-      }
-      ctx.lineTo(w, horizonY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // 4. Reflective Summer Water
-      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, h);
-      if (daylight) {
-        waterGrad.addColorStop(0, '#14B8A6');
-        waterGrad.addColorStop(0.45, '#0D9488');
-        waterGrad.addColorStop(1, '#0F766E');
-      } else {
-        waterGrad.addColorStop(0, '#133B46');
-        waterGrad.addColorStop(0.45, '#0D2936');
-        waterGrad.addColorStop(1, '#091420');
-      }
-      ctx.fillStyle = waterGrad;
-      ctx.fillRect(0, horizonY, w, h - horizonY);
-
-      for (let y = horizonY + 8; y < h; y += 13) {
-        const waveW = 36 + ((y * 7) % 45);
-        const waveX = (w * 0.5 + Math.sin(elapsed * 0.9 + y * 0.12) * 32 + y * 13) % (w - waveW);
-        ctx.fillStyle = daylight ? 'rgba(255, 255, 255, 0.25)' : 'rgba(253, 230, 138, 0.12)';
-        ctx.fillRect(waveX, y, waveW, 2);
-      }
-
-      // 5. Stone Courtyard Causeway
-      ctx.fillStyle = daylight ? '#94A3B8' : '#2A3342';
-      ctx.beginPath();
-      ctx.moveTo(w * 0.5 - 64 * scale - px * 0.45, horizonY);
-      ctx.lineTo(w * 0.5 + 64 * scale - px * 0.45, horizonY);
-      ctx.lineTo(w * 0.5 + 220 * scale - px * 0.75, h);
-      ctx.lineTo(w * 0.5 - 220 * scale - px * 0.75, h);
-      ctx.closePath();
-      ctx.fill();
-
-      // 6. Central Pavilion & Stone Balustrade
-      drawVietnamesePavilion(w * 0.5 - px * 0.45, horizonY + 4 * scale, scale, daylight, pavilionBuild);
-
-      // 7. Smooth Reactive 2D Hero Props on Stone Pedestals
-      const drawReactiveProp = (
-        x: number,
-        baseY: number,
-        focus: number,
-        glowColor: string,
-        drawFn: (s: number) => void,
-      ) => {
-        if (propsBuild <= 0.01) return;
-        ctx.save();
-        ctx.globalAlpha = propsBuild;
-        const s = scale * (1 + focus * 0.12) * (0.75 + 0.25 * propsBuild);
-        const liftY = baseY - focus * 5 * scale + (1 - propsBuild) * 16 * scale;
-
-        if (focus > 0.04) {
-          const g = ctx.createRadialGradient(x, liftY - 22 * s, 4, x, liftY - 22 * s, 70 * s);
-          g.addColorStop(0, `${glowColor}${Math.round(focus * 85).toString(16).padStart(2, '0')}`);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(x, liftY - 22 * s, 70 * s, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Stone pedestal base
-        drawRect(x - 22 * s, liftY - 14 * s, 44 * s, 14 * s, daylight ? '#CBD5E1' : '#334155');
-        drawRect(x - 25 * s, liftY - 17 * s, 50 * s, 4 * s, daylight ? '#94A3B8' : '#475569');
-
-        ctx.translate(x, liftY - 17 * s);
-        drawFn(s);
-        ctx.restore();
-      };
-
-      const propY = horizonY + 12 * scale;
-
-      // 7A. Video Editing CRT & Film Reels ('vault')
-      drawReactiveProp(w * 0.18 - px * 0.7, propY, propFocus.vault, '#F43F5E', (s) => {
-        drawRect(-22 * s, -34 * s, 44 * s, 32 * s, '#1E293B');
-        drawRect(-18 * s, -30 * s, 36 * s, 22 * s, '#0F172A');
-        for (let b = 0; b < 5; b++) {
-          const bh = (6 + Math.abs(Math.sin(elapsed * 4 + b * 0.9)) * 12) * s;
-          drawRect(-14 * s + b * 6 * s, -10 * s - bh, 3.5 * s, bh, b % 2 === 0 ? '#F43F5E' : '#F59E0B');
-        }
-        drawRect(-14 * s, -44 * s, 10 * s, 10 * s, '#64748B');
-        drawRect(4 * s, -44 * s, 10 * s, 10 * s, '#64748B');
-      });
-
-      // 7B. Pixel Arcade Cabinet ('arcade')
-      drawReactiveProp(w * 0.33 - px * 0.6, propY, propFocus.arcade, '#E0483E', (s) => {
-        drawRect(-18 * s, -52 * s, 36 * s, 52 * s, '#7F1D1D');
-        drawRect(-15 * s, -48 * s, 30 * s, 7 * s, '#F59E0B');
-        drawRect(-14 * s, -37 * s, 28 * s, 20 * s, '#090D16');
-        const flameH = (9 + Math.sin(elapsed * 6) * 3) * s;
-        drawRect(-4 * s, -19 * s - flameH, 8 * s, flameH, '#F59E0B');
-        drawRect(-2 * s, -19 * s - flameH * 0.6, 4 * s, flameH * 0.6, '#FEF3C7');
-        drawRect(-20 * s, -17 * s, 40 * s, 5 * s, '#1E293B');
-      });
-
-      // 7C. Holographic AI Core ('projects' / 'shipyard')
-      drawReactiveProp(w * 0.67 - px * 0.6, propY, propFocus.ai, '#22D3EE', (s) => {
-        const floatY = Math.sin(elapsed * 2.2) * 4 * s;
-        drawRect(-10 * s, -34 * s + floatY, 20 * s, 20 * s, '#0891B2');
-        drawRect(-5 * s, -29 * s + floatY, 10 * s, 10 * s, '#67E8F9');
-        for (let n = 0; n < 3; n++) {
-          const ang = elapsed * 1.8 + (n * Math.PI * 2) / 3;
-          const nx = Math.cos(ang) * 20 * s;
-          const ny = -24 * s + floatY + Math.sin(ang) * 7 * s;
-          drawRect(nx - 2 * s, ny - 2 * s, 4 * s, 4 * s, n === 0 ? '#A855F7' : '#22D3EE');
-        }
-      });
-
-      // 7D. Career Trophy & Dynamic Skill Crystals ('academy')
-      drawReactiveProp(w * 0.82 - px * 0.7, propY, propFocus.career, '#10B981', (s) => {
-        drawRect(-8 * s, -24 * s, 16 * s, 18 * s, '#F59E0B');
-        drawRect(-5 * s, -21 * s, 10 * s, 12 * s, '#FEF3C7');
-        drawRect(-3 * s, -6 * s, 6 * s, 6 * s, '#B45309');
-        const unlockedTier = xpRef.current >= 200 ? 3 : xpRef.current >= 50 ? 2 : 1;
-        for (let c = 0; c < 3; c++) {
-          const sx = -12 * s + c * 12 * s;
-          drawRect(sx - 2.5 * s, -36 * s, 5 * s, 7 * s, c < unlockedTier ? '#10B981' : '#475569');
-        }
-      });
-
-      // 8. Detailed Pixel Hoa Phuong Do Branches & Lanterns
-      drawFlamboyantCanopy(true, w, scale, elapsed, foliageBuild);
-      drawFlamboyantCanopy(false, w, scale, elapsed, foliageBuild);
-
-      if (!daylight) {
-        drawHoiAnLantern(w * 0.11 - px * 0.9, h * 0.25, scale * 1.1, '#E0483E', 'rgba(224,72,62,0.35)', elapsed, 0.2, foliageBuild);
-        drawHoiAnLantern(w * 0.89 - px * 0.9, h * 0.27, scale * 1.1, '#F59E0B', 'rgba(245,158,11,0.35)', elapsed, 1.9, foliageBuild);
-        drawHoiAnLantern(w * 0.13 - px, h * 0.74, scale * 0.95, '#F59E0B', 'rgba(245,158,11,0.28)', elapsed, 3.1, foliageBuild);
-        drawHoiAnLantern(w * 0.87 - px, h * 0.74, scale * 0.95, '#22D3EE', 'rgba(34,211,238,0.28)', elapsed, 4.4, foliageBuild);
-      }
-
-      // 9. Stylized Vietnamese Lotus Pads (Hoa Sen)
-      ctx.save();
-      ctx.globalAlpha = foliageBuild;
-      [
-        [w * 0.19 - px, h * 0.72],
-        [w * 0.81 - px, h * 0.73],
-      ].forEach(([lx, ly], idx) => {
-        const bob = Math.sin(elapsed * 1.4 + idx) * 2.5;
-        drawRect(lx - 20 * scale, ly + bob, 40 * scale, 7 * scale, '#065F46');
-        drawRect(lx - 9 * scale, ly - 7 * scale + bob, 18 * scale, 8 * scale, '#F472B6');
-        drawRect(lx - 4 * scale, ly - 12 * scale + bob, 8 * scale, 6 * scale, '#FBCFE8');
-      });
-      ctx.restore();
-
-      // 10. Drifting Summer Petals & Fireflies
-      particles.forEach((p) => {
-        if (p.isPetal) {
-          const pyPos = ((p.y + elapsed * p.speedY * 0.35) % 1 + 1) % 1;
-          const pxPos = ((p.x + elapsed * p.speedX * 0.35 + Math.sin(elapsed + p.phase) * 0.02) % 1 + 1) % 1;
-          ctx.fillStyle = '#FB7185';
-          ctx.globalAlpha = 0.78 * foliageBuild;
-          ctx.fillRect(pxPos * w, pyPos * h, p.size + 1, p.size - 1);
-        } else if (!daylight) {
-          const pyPos = ((p.y - elapsed * p.speedY * 0.45) % 1 + 1) % 1;
-          const pxPos = (p.x + Math.sin(elapsed * 0.9 + p.phase) * 0.02 + 1) % 1;
-          ctx.fillStyle = '#FDE68A';
-          ctx.globalAlpha = (0.5 + 0.4 * Math.sin(elapsed * 3 + p.phase)) * foliageBuild;
-          ctx.fillRect(pxPos * w, pyPos * h, p.size, p.size);
-        }
-      });
-      ctx.globalAlpha = 1;
-
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', resize);
-    };
-  }, []);
+  const unlockedTier = ecosystemXp >= 200 ? 3 : ecosystemXp >= 50 ? 2 : 1;
 
   return (
     <div
-      className="relative h-full w-full select-none overflow-hidden"
+      className="relative h-full w-full select-none overflow-hidden transition-colors duration-700"
+      style={{
+        background: isDaylight
+          ? 'linear-gradient(180deg, #0284C7 0%, #38BDF8 28%, #BAE6FD 48%, #FEF3C7 56%, #0D9488 58%, #0F766E 100%)'
+          : 'linear-gradient(180deg, #130F26 0%, #3E2045 28%, #9B4150 48%, #EA8C55 56%, #133B46 58%, #091420 100%)',
+      }}
       onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        mouseRef.current = {
-          x: (e.clientX - rect.left) / Math.max(1, rect.width),
-          y: (e.clientY - rect.top) / Math.max(1, rect.height),
-        };
+        setParallax({
+          x: ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 24,
+          y: ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 10,
+        });
       }}
     >
-      {/* Pure 2D Smooth-Animating Courtyard Canvas — Zero Corner HUD Clutter */}
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      {/* HYPERFRAMES x REMOTION LAYER 1: Sun / Sunset Glow */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.7, y: 24 }}
+        animate={{ opacity: 1, scale: 1, y: parallax.y * -0.4 }}
+        transition={{ ...REMOTION_SPRING, delay: 0.05 }}
+        className="pointer-events-none absolute right-[16%] top-[14%] h-44 w-44 sm:h-60 sm:w-60 rounded-full"
+        style={{
+          transform: `translate(${parallax.x * -0.35}px, 0)`,
+          background: isDaylight
+            ? 'radial-gradient(circle, #FFFBEB 0%, rgba(254,240,138,0.85) 28%, rgba(253,224,71,0.22) 60%, rgba(253,224,71,0) 75%)'
+            : 'radial-gradient(circle, #FEF08A 0%, rgba(245,158,11,0.65) 32%, rgba(224,72,62,0.22) 62%, rgba(224,72,62,0) 78%)',
+        }}
+      />
 
-      {/* Tier 1: Display Hero Title Block */}
-      <div className="pointer-events-none relative z-10 flex flex-col items-center pt-6 sm:pt-9 text-center px-4">
-        <h1
-          className="font-serif text-4xl sm:text-5xl font-black tracking-[0.08em] uppercase"
+      {/* HYPERFRAMES x REMOTION LAYER 2: Ha Long Limestone Karst Mountains SVG */}
+      <motion.svg
+        viewBox="0 0 1440 240"
+        preserveAspectRatio="none"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0, x: parallax.x * -0.25 }}
+        transition={{ ...REMOTION_SPRING, delay: 0.1 }}
+        className="pointer-events-none absolute inset-x-0 top-[35%] h-[23%] w-[106%] -left-[3%]"
+      >
+        <path
+          d="M0,240 L0,145 Q65,65 130,135 Q195,40 265,125 Q335,85 400,150 Q480,75 560,155 L880,155 Q955,60 1030,140 Q1115,35 1200,120 Q1290,55 1370,130 L1440,115 L1440,240 Z"
+          fill={isDaylight ? '#4B7B80' : '#2C1E3A'}
+          opacity="0.72"
+        />
+        <path
+          d="M0,240 L0,175 Q90,110 185,170 Q275,95 365,175 Q440,130 525,180 L920,180 Q1010,105 1105,170 Q1210,90 1315,165 L1440,145 L1440,240 Z"
+          fill={isDaylight ? '#2D5A61' : '#1E152B'}
+        />
+      </motion.svg>
+
+      {/* HYPERFRAMES x REMOTION LAYER 3: Shimmering Water Ripples & Courtyard Bridge */}
+      <div className="pointer-events-none absolute inset-x-0 top-[56%] bottom-0 overflow-hidden">
+        {/* Sun-path reflection on water */}
+        <motion.div
+          animate={{ opacity: [0.35, 0.65, 0.35] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute right-[18%] top-2 h-36 w-28 blur-xl"
           style={{
-            textShadow: isDaylight
-              ? '0 2px 0 #29170B, 0 4px 16px rgba(41,23,11,0.35)'
-              : '0 3px 0 #16112B, 0 6px 24px rgba(0,0,0,0.85)',
+            background: isDaylight
+              ? 'linear-gradient(180deg, rgba(254,240,138,0.7) 0%, rgba(254,240,138,0) 100%)'
+              : 'linear-gradient(180deg, rgba(245,158,11,0.55) 0%, rgba(224,72,62,0) 100%)',
+          }}
+        />
+        {/* Perspective Stone Courtyard Terrace & Causeway */}
+        <svg viewBox="0 0 1440 420" preserveAspectRatio="none" className="h-full w-full">
+          <rect
+            x="160"
+            y="0"
+            width="1120"
+            height="22"
+            fill={isDaylight ? '#E2D7C3' : '#2B3445'}
+            stroke={isDaylight ? '#A8967A' : '#475569'}
+            strokeWidth="2"
+          />
+          <polygon
+            points="640,22 800,22 980,420 460,420"
+            fill={isDaylight ? '#D6C7B0' : '#232B3A'}
+            stroke={isDaylight ? '#A8967A' : '#334155'}
+            strokeWidth="2"
+          />
+        </svg>
+      </div>
+
+      {/* HYPERFRAMES x REMOTION LAYER 4: Central Vietnamese Pavilion + 4 Reactive Shrines */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-[35%] flex items-end justify-center gap-4 sm:gap-10 px-4"
+        style={{ transform: `translate(${parallax.x * -0.5}px, 0)` }}
+      >
+        {/* Prop 1: Video Cinema & Film Reel Shrine ('vault') */}
+        <motion.div
+          initial={{ opacity: 0, y: 24, scale: 0.9 }}
+          animate={{
+            opacity: 1,
+            y: currentHighlightedZone === 'vault' ? -8 : 0,
+            scale: currentHighlightedZone === 'vault' ? 1.12 : 1,
+          }}
+          transition={REMOTION_SPRING}
+          className="hidden sm:flex flex-col items-center"
+          style={{
+            filter:
+              currentHighlightedZone === 'vault'
+                ? 'drop-shadow(0 0 18px rgba(244,63,94,0.75))'
+                : 'drop-shadow(0 6px 10px rgba(0,0,0,0.35))',
           }}
         >
-          {language === 'vi' ? (
-            <>
-              <span className="text-[#FFFBEB]">CAO MINH </span>
-              <span className="text-[#F59E0B]">HOÀNG</span>
-            </>
-          ) : (
-            <>
-              <span className="text-[#FFFBEB]">HOANG </span>
-              <span className="text-[#FDE68A]">CAO MINH</span>
-            </>
-          )}
+          <svg width="76" height="86" viewBox="0 0 76 86">
+            <rect x="12" y="64" width="52" height="22" rx="3" fill={isDaylight ? '#D6C7B0' : '#334155'} stroke="#78350F" strokeWidth="1.5" />
+            <circle cx="26" cy="20" r="11" fill="#334155" stroke="#F59E0B" strokeWidth="2" />
+            <circle cx="50" cy="20" r="11" fill="#334155" stroke="#F59E0B" strokeWidth="2" />
+            <rect x="14" y="28" width="48" height="36" rx="4" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
+            <rect x="19" y="33" width="38" height="24" rx="2" fill="#0F172A" />
+            <rect x="23" y="42" width="5" height="12" fill="#F43F5E" />
+            <rect x="31" y="37" width="5" height="17" fill="#F59E0B" />
+            <rect x="39" y="40" width="5" height="14" fill="#F43F5E" />
+            <rect x="47" y="44" width="5" height="10" fill="#22D3EE" />
+          </svg>
+        </motion.div>
+
+        {/* Prop 2: Pixel Arcade Cabinet ('arcade') */}
+        <motion.div
+          initial={{ opacity: 0, y: 24, scale: 0.9 }}
+          animate={{
+            opacity: 1,
+            y: currentHighlightedZone === 'arcade' ? -8 : 0,
+            scale: currentHighlightedZone === 'arcade' ? 1.12 : 1,
+          }}
+          transition={{ ...REMOTION_SPRING, delay: 0.05 }}
+          className="flex flex-col items-center"
+          style={{
+            filter:
+              currentHighlightedZone === 'arcade'
+                ? 'drop-shadow(0 0 18px rgba(224,72,62,0.8))'
+                : 'drop-shadow(0 6px 10px rgba(0,0,0,0.35))',
+          }}
+        >
+          <svg width="64" height="92" viewBox="0 0 64 92">
+            <path d="M12,12 L52,12 L56,30 L56,90 L8,90 L8,30 Z" fill="#7F1D1D" stroke="#29170B" strokeWidth="2" />
+            <rect x="13" y="14" width="38" height="10" rx="2" fill="#F59E0B" />
+            <rect x="14" y="28" width="36" height="26" rx="2" fill="#090D16" stroke="#F59E0B" strokeWidth="1.5" />
+            <polygon points="32,33 25,49 39,49" fill="#F59E0B" />
+            <polygon points="32,39 28,49 36,49" fill="#FEF3C7" />
+            <rect x="8" y="56" width="48" height="8" rx="2" fill="#1E293B" />
+          </svg>
+        </motion.div>
+
+        {/* Center Landmark: Vietnamese Khue Van Cac Pavilion Gate */}
+        <motion.div
+          initial={{ opacity: 0, y: 28, scale: 0.92 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ ...REMOTION_SPRING, delay: 0.12 }}
+          className="flex flex-col items-center"
+          style={{ filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.35))' }}
+        >
+          <svg width="210" height="136" viewBox="0 0 210 136">
+            {/* Base Steps */}
+            <rect x="20" y="122" width="170" height="12" rx="2" fill={isDaylight ? '#CBD5E1' : '#334155'} />
+            <rect x="30" y="114" width="150" height="8" rx="2" fill={isDaylight ? '#E2E8F0' : '#475569'} />
+            {/* Vermilion Pillars */}
+            <rect x="44" y="64" width="10" height="50" fill="#B91C1C" />
+            <rect x="74" y="64" width="10" height="50" fill="#B91C1C" />
+            <rect x="126" y="64" width="10" height="50" fill="#B91C1C" />
+            <rect x="156" y="64" width="10" height="50" fill="#B91C1C" />
+            {/* Inner Circular Sun Window */}
+            <circle cx="105" cy="84" r="16" fill="#29170B" stroke="#F59E0B" strokeWidth="2.5" />
+            <circle cx="105" cy="84" r="10" fill="#FDE68A" opacity="0.88" />
+            {/* Lower Curved Roof */}
+            <path d="M16,64 Q105,46 194,64 L182,72 L28,72 Z" fill="#991B1B" stroke="#F59E0B" strokeWidth="2" />
+            {/* Upper Pavilion Tier */}
+            <rect x="64" y="34" width="82" height="22" fill="#7F1D1D" stroke="#F59E0B" strokeWidth="1.5" />
+            <path d="M44,36 Q105,12 166,36 L154,44 L56,44 Z" fill="#B91C1C" stroke="#F59E0B" strokeWidth="2" />
+            <polygon points="105,6 111,18 99,18" fill="#F59E0B" />
+          </svg>
+        </motion.div>
+
+        {/* Prop 3: Holographic AI Core ('projects' / 'shipyard') */}
+        <motion.div
+          initial={{ opacity: 0, y: 24, scale: 0.9 }}
+          animate={{
+            opacity: 1,
+            y: currentHighlightedZone === 'projects' || currentHighlightedZone === 'shipyard' ? -8 : 0,
+            scale: currentHighlightedZone === 'projects' || currentHighlightedZone === 'shipyard' ? 1.12 : 1,
+          }}
+          transition={{ ...REMOTION_SPRING, delay: 0.08 }}
+          className="flex flex-col items-center"
+          style={{
+            filter:
+              currentHighlightedZone === 'projects' || currentHighlightedZone === 'shipyard'
+                ? 'drop-shadow(0 0 18px rgba(34,211,238,0.85))'
+                : 'drop-shadow(0 6px 10px rgba(0,0,0,0.35))',
+          }}
+        >
+          <svg width="72" height="90" viewBox="0 0 72 90">
+            <rect x="14" y="68" width="44" height="22" rx="3" fill={isDaylight ? '#D6C7B0' : '#334155'} stroke="#78350F" strokeWidth="1.5" />
+            <motion.g
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <polygon points="36,12 54,34 36,56 18,34" fill="#0891B2" stroke="#67E8F9" strokeWidth="2" />
+              <text x="36" y="38" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="bold" fontFamily="monospace">
+                AI
+              </text>
+            </motion.g>
+          </svg>
+        </motion.div>
+
+        {/* Prop 4: Career Trophy & Skill Crystals ('academy') */}
+        <motion.div
+          initial={{ opacity: 0, y: 24, scale: 0.9 }}
+          animate={{
+            opacity: 1,
+            y: currentHighlightedZone === 'academy' || currentHighlightedZone === 'lounge' ? -8 : 0,
+            scale: currentHighlightedZone === 'academy' || currentHighlightedZone === 'lounge' ? 1.12 : 1,
+          }}
+          transition={{ ...REMOTION_SPRING, delay: 0.14 }}
+          className="hidden sm:flex flex-col items-center"
+          style={{
+            filter:
+              currentHighlightedZone === 'academy' || currentHighlightedZone === 'lounge'
+                ? 'drop-shadow(0 0 18px rgba(16,185,129,0.8))'
+                : 'drop-shadow(0 6px 10px rgba(0,0,0,0.35))',
+          }}
+        >
+          <svg width="76" height="88" viewBox="0 0 76 88">
+            <rect x="12" y="66" width="52" height="22" rx="3" fill={isDaylight ? '#D6C7B0' : '#334155'} stroke="#78350F" strokeWidth="1.5" />
+            <path d="M24,30 L52,30 L47,52 L29,52 Z" fill="#F59E0B" stroke="#78350F" strokeWidth="1.5" />
+            <rect x="34" y="52" width="8" height="10" fill="#B45309" />
+            <rect x="27" y="60" width="22" height="6" rx="1" fill="#92400E" />
+            {[0, 1, 2].map((c) => (
+              <polygon
+                key={c}
+                points={`${22 + c * 16},12 ${26 + c * 16},20 ${22 + c * 16},26 ${18 + c * 16},20`}
+                fill={c < unlockedTier ? '#10B981' : '#64748B'}
+              />
+            ))}
+          </svg>
+        </motion.div>
+      </div>
+
+      {/* HYPERFRAMES x REMOTION LAYER 5: Hoa Phuong Do Corner Branches & Hoa Sen Lotuses */}
+      <motion.svg
+        viewBox="0 0 220 140"
+        animate={{ rotate: [-1.5, 1.5, -1.5] }}
+        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute left-0 top-0 w-40 sm:w-64 origin-top-left"
+      >
+        <path d="M-10,12 Q70,28 165,16" stroke="#3B1E14" strokeWidth="7" fill="none" />
+        <path d="M40,22 Q85,55 125,68" stroke="#3B1E14" strokeWidth="4" fill="none" />
+        {[
+          [38, 22, 16, '#DC2626'],
+          [75, 28, 18, '#EA580C'],
+          [116, 18, 15, '#DC2626'],
+          [155, 20, 13, '#F59E0B'],
+          [92, 56, 14, '#B91C1C'],
+          [124, 66, 11, '#EA580C'],
+        ].map(([cx, cy, r, fill], idx) => (
+          <circle key={idx} cx={cx as number} cy={cy as number} r={r as number} fill={fill as string} opacity="0.92" />
+        ))}
+      </motion.svg>
+
+      <motion.svg
+        viewBox="0 0 220 140"
+        animate={{ rotate: [1.5, -1.5, 1.5] }}
+        transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute right-0 top-0 w-40 sm:w-64 origin-top-right -scale-x-100"
+      >
+        <path d="M-10,12 Q70,28 165,16" stroke="#3B1E14" strokeWidth="7" fill="none" />
+        <path d="M40,22 Q85,55 125,68" stroke="#3B1E14" strokeWidth="4" fill="none" />
+        {[
+          [38, 22, 16, '#DC2626'],
+          [75, 28, 18, '#EA580C'],
+          [116, 18, 15, '#DC2626'],
+          [155, 20, 13, '#F59E0B'],
+          [92, 56, 14, '#B91C1C'],
+          [124, 66, 11, '#EA580C'],
+        ].map(([cx, cy, r, fill], idx) => (
+          <circle key={idx} cx={cx as number} cy={cy as number} r={r as number} fill={fill as string} opacity="0.92" />
+        ))}
+      </motion.svg>
+
+      {/* Foreground Hoa Sen Lotus Pads */}
+      {[
+        { pos: 'left-[8%] bottom-[12%]', delay: 0 },
+        { pos: 'right-[8%] bottom-[14%]', delay: 0.8 },
+      ].map((lotus, i) => (
+        <motion.svg
+          key={i}
+          width="88"
+          height="54"
+          viewBox="0 0 88 54"
+          animate={{ y: [0, -4, 0] }}
+          transition={{ duration: 3.2, delay: lotus.delay, repeat: Infinity, ease: 'easeInOut' }}
+          className={`pointer-events-none absolute ${lotus.pos} hidden sm:block`}
+        >
+          <ellipse cx="44" cy="42" rx="34" ry="8" fill="#065F46" />
+          <path d="M44,10 Q56,24 52,38 L36,38 Q32,24 44,10 Z" fill="#F472B6" />
+          <path d="M32,18 Q40,28 40,38 L24,38 Q22,26 32,18 Z" fill="#F9A8D4" />
+          <path d="M56,18 Q66,26 64,38 L48,38 Q48,28 56,18 Z" fill="#F9A8D4" />
+        </motion.svg>
+      ))}
+
+      {/* Tier 1: Display Hero Title Block — Single Unified Color */}
+      <motion.div
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...REMOTION_SPRING, delay: 0.15 }}
+        className="pointer-events-none relative z-10 flex flex-col items-center pt-6 sm:pt-9 text-center px-4"
+      >
+        <h1
+          className="font-serif text-4xl sm:text-5xl font-black tracking-[0.08em] uppercase text-[#FFFBEB]"
+          style={{
+            textShadow: isDaylight
+              ? '0 3px 0 #29170B, 0 5px 18px rgba(41,23,11,0.45)'
+              : '0 3px 0 #16112B, 0 6px 24px rgba(0,0,0,0.9)',
+          }}
+        >
+          {language === 'vi' ? 'CAO MINH HOÀNG' : 'HOANG CAO MINH'}
         </h1>
         <p
           className={`mt-1.5 text-xs sm:text-sm font-bold tracking-wide ${
@@ -730,12 +593,17 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
         >
           @2026 Developed by MrLuke1618.
         </p>
-      </div>
+      </motion.div>
 
-      {/* Bottom-Center Foxfire '95 Game-Maker Command Menu Box */}
-      <div className="absolute inset-x-0 bottom-8 sm:bottom-10 z-20 flex justify-center px-4">
+      {/* Bottom-Center Foxfire '95 x HyperFrames Command Menu Box */}
+      <motion.div
+        initial={{ opacity: 0, y: 28, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ ...REMOTION_SPRING, delay: 0.28 }}
+        className="absolute inset-x-0 bottom-7 sm:bottom-9 z-20 flex justify-center px-4"
+      >
         <div
-          className={`w-full max-w-[540px] rounded-xl border-2 p-3 backdrop-blur-md transition-colors duration-300 ${
+          className={`w-full max-w-[560px] rounded-xl border-2 p-3 backdrop-blur-md transition-colors duration-300 ${
             isDaylight
               ? 'border-[#92400E] bg-[#FDF8EE]/95 shadow-[0_18px_40px_rgba(41,23,11,0.28),4px_4px_0_#78350F]'
               : 'border-[#F59E0B]/80 bg-[#0B101B]/92 shadow-[0_18px_48px_rgba(0,0,0,0.85),4px_4px_0_rgba(2,6,23,0.95)]'
@@ -801,7 +669,7 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
             })}
           </div>
 
-          {/* Secondary 4-Button Sub-Row (Career | AI Workflows | Settings | Ask AI) */}
+          {/* Secondary 4-Button Sub-Row */}
           <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             {SECONDARY_ITEMS.map((item, idx) => {
               const isSelected = focusRow === 'secondary' && secondaryIdx === idx;
@@ -844,26 +712,60 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
             })}
           </div>
 
-          {/* Tier 3: Monospace Keycap Strip */}
+          {/* Tier 3: Monospace Keycap Strip + Direct EN / VI Theme Toggle */}
           <div
-            className={`mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-md px-2 py-1.5 font-mono text-[10px] font-bold ${
+            className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md px-2.5 py-1.5 font-mono text-[10px] font-bold ${
               isDaylight
                 ? 'bg-[#24160E] text-[#FDE68A]'
-                : 'border-t border-[#1E293B] pt-2 text-[#94A3B8]'
+                : 'border-t border-[#1E293B] bg-[#090D16] text-[#94A3B8]'
             }`}
           >
-            <span>{language === 'en' ? '[W/S] Move' : '[W/S] Di chuyển'}</span>
-            <span>•</span>
-            <span>{language === 'en' ? '[A/D] Switch' : '[A/D] Chuyển mục'}</span>
-            <span>•</span>
-            <span>{language === 'en' ? '[ENTER] Select' : '[ENTER] Chọn'}</span>
-            <span>•</span>
-            <span>{language === 'en' ? 'Mouse Click' : 'Nhấp chuột'}</span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>{language === 'en' ? '[W/S] Move' : '[W/S] Di chuyển'}</span>
+              <span>•</span>
+              <span>{language === 'en' ? '[A/D] Switch' : '[A/D] Chuyển mục'}</span>
+              <span>•</span>
+              <span>{language === 'en' ? '[ENTER] Select' : '[ENTER] Chọn'}</span>
+            </div>
+
+            {/* Direct EN (Daylight) / VI (Dark) Toggle inside Menu Selection */}
+            <div className="flex items-center rounded border border-[#F59E0B]/40 bg-black/30 p-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  onSetLanguage('en');
+                  sound.playBip(720, 0.04);
+                }}
+                className={`rounded px-2 py-0.5 text-[10px] font-extrabold transition ${
+                  language === 'en'
+                    ? 'bg-[#C2410C] text-white'
+                    : 'text-[#CBD5E1] hover:text-white'
+                }`}
+                title="English (Bright Daylight Mode)"
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSetLanguage('vi');
+                  sound.playBip(720, 0.04);
+                }}
+                className={`rounded px-2 py-0.5 text-[10px] font-extrabold transition ${
+                  language === 'vi'
+                    ? 'bg-[#F59E0B] text-[#090D16]'
+                    : 'text-[#CBD5E1] hover:text-white'
+                }`}
+                title="Tiếng Việt (Sunset Dark Mode)"
+              >
+                VI
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Settings & Audio Modal (Holds Language/Theme, Music, Voice, Mute & XP) */}
+      {/* Settings & Audio Modal */}
       {isSettingsOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
@@ -896,44 +798,6 @@ export const PortfolioMainMenu: React.FC<PortfolioMainMenuProps> = ({
             </div>
 
             <div className="mt-4 space-y-4">
-              {/* Language & Theme Toggle */}
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-extrabold uppercase tracking-wider">
-                    {language === 'en' ? 'Language & Theme' : 'Ngôn ngữ & Giao diện'}
-                  </div>
-                  <div className="text-[11px] opacity-75">
-                    {language === 'en' ? 'EN = Bright Daylight · VI = Sunset Dark' : 'EN = Ban ngày · VI = Hoàng hôn Tối'}
-                  </div>
-                </div>
-                <div className="flex rounded-lg border border-current/25 p-0.5 font-mono text-xs font-bold">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSetLanguage('en');
-                      sound.playBip(720, 0.04);
-                    }}
-                    className={`rounded-md px-3 py-1 transition ${
-                      language === 'en' ? 'bg-[#C2410C] text-white' : 'opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    EN
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSetLanguage('vi');
-                      sound.playBip(720, 0.04);
-                    }}
-                    className={`rounded-md px-3 py-1 transition ${
-                      language === 'vi' ? 'bg-[#F59E0B] text-[#090D16]' : 'opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    VI
-                  </button>
-                </div>
-              </div>
-
               {/* Background Music Controls */}
               <div className="rounded-lg border border-current/15 p-3">
                 <div className="flex items-center justify-between">
