@@ -6,6 +6,8 @@ import {
   ArrowUpRight,
   Award,
   Briefcase,
+  ChevronLeft,
+  ChevronRight,
   Clapperboard,
   Code2,
   Cpu,
@@ -141,214 +143,199 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
         </div>
       )}
 
-      {/* Merged Tab 1: Intro About Me (First!) + Career Quests + Education */}
+      {/* Merged Tab 1: Left = Work Experience Carousel (1 at a time, no ranks) | Right = Static Education & About (Zero Scrollbars) */}
       {tab === 'profile' && activeQuest && (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
-          {/* 1. Hero Intro About Me Banner */}
-          <div className="relative shrink-0 overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-[#0B1324] via-[#111C33] to-[#0D192B] p-4 shadow-lg">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/40 bg-[#090D16] shadow-[0_0_20px_rgba(52,211,153,0.2)]">
-                  <Sparkles className="h-6 w-6 animate-pulse text-[#34D399]" />
-                  <span className="absolute -right-1 -top-1 flex h-3 w-3">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
-                  </span>
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 overflow-hidden lg:grid-cols-12">
+          {/* LEFT (7 cols): Work Experience Carousel (Prioritising Latest Role 01/10, Zero A/S Ranks) */}
+          <div className="flex min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 sm:p-5 lg:col-span-7">
+            {/* Carousel Switcher Bar */}
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] pb-3">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-purple-500/35 bg-purple-500/15 px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#C4B5FD]">
+                  <Briefcase className="h-3.5 w-3.5" />
+                  <span>{language === 'en' ? 'WORK EXPERIENCE' : 'KINH NGHIỆM LÀM VIỆC'}</span>
+                </span>
+                <span className="font-mono text-xs font-bold text-[#A78BFA]">
+                  {String(QUEST_LOG_DATA.findIndex((q) => q.id === activeQuest.id) + 1).padStart(2, '0')} / {String(QUEST_LOG_DATA.length).padStart(2, '0')}
+                </span>
+              </div>
+
+              <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = QUEST_LOG_DATA.findIndex((q) => q.id === activeQuest.id);
+                    const prev = (idx - 1 + QUEST_LOG_DATA.length) % QUEST_LOG_DATA.length;
+                    setSelectedQuestId(QUEST_LOG_DATA[prev].id);
+                    sound.playBip(620, 0.04);
+                  }}
+                  aria-label="Previous work experience"
+                  className="shrink-0 rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#8B5CF6] hover:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <select
+                  aria-label={language === 'en' ? 'Select work experience' : 'Chọn kinh nghiệm'}
+                  value={activeQuest.id}
+                  onChange={(e) => {
+                    setSelectedQuestId(e.target.value);
+                    sound.playTerminalClick();
+                  }}
+                  className="h-8 min-w-0 max-w-[260px] flex-1 cursor-pointer rounded-lg border border-[#334155] bg-[#090D16] px-2.5 text-xs font-semibold text-[#F8FAFC] focus:border-[#8B5CF6] focus:outline-none"
+                >
+                  {QUEST_LOG_DATA.map((q, idx) => (
+                    <option key={q.id} value={q.id} className="bg-[#090D16] text-[#F8FAFC]">
+                      {String(idx + 1).padStart(2, '0')}. {q.company.split('(')[0].trim()} ({language === 'en' ? q.period : (q.periodVi || q.period)})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = QUEST_LOG_DATA.findIndex((q) => q.id === activeQuest.id);
+                    const next = (idx + 1) % QUEST_LOG_DATA.length;
+                    setSelectedQuestId(QUEST_LOG_DATA[next].id);
+                    sound.playBip(680, 0.04);
+                  }}
+                  aria-label="Next work experience"
+                  className="shrink-0 rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#8B5CF6] hover:text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Active Role Content (No Scrollbars, No A/S Rank) */}
+            <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 py-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#8B5CF6]/40 bg-[#090D16]">
+                  {getQuestIcon(activeQuest.id)}
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#34D399]">
-                      {language === 'en' ? 'ABOUT ME · CREATOR PROFILE' : 'GIỚI THIỆU · HỒ SƠ NHÀ SÁNG TẠO'}
-                    </span>
-                    <span className="rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 font-mono text-[10px] text-[#CBD5E1]">
-                      Cao Minh Hoang · MrLuke1618
-                    </span>
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold text-[#A78BFA]">
+                    <span>{language === 'en' ? activeQuest.period : (activeQuest.periodVi || activeQuest.period)}</span>
+                    <span>·</span>
+                    <span className="text-[#CBD5E1]">{activeQuest.company}</span>
                   </div>
-                  <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#E2E8F0]">{summaryText}</p>
+                  <h3 className="mt-0.5 text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                    {language === 'en' ? activeQuest.role : (activeQuest.roleVi || activeQuest.role)}
+                  </h3>
                 </div>
               </div>
 
-              {/* Animated Quick-Stat Crest Pills */}
-              <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4 lg:w-[420px] lg:grid-cols-2">
-                {[
-                  { icon: <Briefcase className="h-3.5 w-3.5 text-[#F59E0B]" />, val: '6+ Yrs', sub: language === 'en' ? 'Production' : 'Kinh nghiệm' },
-                  { icon: <GraduationCap className="h-3.5 w-3.5 text-[#34D399]" />, val: 'DCU MSc', sub: language === 'en' ? 'Grade 1 Honours' : 'Thạc sĩ Loại Giỏi' },
-                  { icon: <Gamepad2 className="h-3.5 w-3.5 text-[#22D3EE]" />, val: '4 Games', sub: language === 'en' ? 'Live in Arena' : 'Game Chơi Ngay' },
-                  { icon: <Globe2 className="h-3.5 w-3.5 text-[#A855F7]" />, val: 'IELTS 7.5', sub: 'TOEIC 960' },
-                ].map((stat, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-2 rounded-xl border border-[#1E293B] bg-[#090D16]/85 px-2.5 py-1.5 transition hover:-translate-y-0.5 hover:border-emerald-400/50"
-                  >
-                    {stat.icon}
-                    <div className="min-w-0">
-                      <div className="truncate font-mono text-xs font-extrabold text-white">{stat.val}</div>
-                      <div className="truncate text-[10px] text-[#94A3B8]">{stat.sub}</div>
-                    </div>
+              <div className="rounded-xl border border-[#1E293B] bg-[#0B101B]/90 p-3.5">
+                <p className="text-xs sm:text-sm leading-relaxed text-[#E2E8F0]">
+                  {language === 'en' ? activeQuest.summaryEn : activeQuest.summaryVi}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                {activeQuest.achievements.slice(0, 3).map((ach, idx) => (
+                  <div key={idx} className="flex items-start gap-2 text-xs leading-relaxed text-[#CBD5E1]">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B5CF6]" />
+                    <span>{language === 'en' ? ach : (activeQuest.achievementsVi?.[idx] || ach)}</span>
                   </div>
                 ))}
               </div>
             </div>
+
+            {/* Footer Links */}
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#1E293B] pt-3">
+              <div className="flex flex-wrap gap-2">
+                {activeQuest.lootLinks?.map((link, idx) => (
+                  <a
+                    key={idx}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#090D16] px-3 py-1.5 text-xs font-semibold text-[#F8FAFC] transition hover:border-[#8B5CF6]"
+                  >
+                    <span>{link.name}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#8B5CF6]" />
+                  </a>
+                ))}
+              </div>
+              <span className="font-mono text-[10px] text-[#94A3B8]">
+                {language === 'en' ? 'Sorted Latest → Earliest' : 'Mới nhất → Cũ nhất'}
+              </span>
+            </div>
           </div>
 
-          {/* 2. Career Quests (Left) + Quest Details & Degrees (Right) */}
-          <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
-            {/* Career Timeline List */}
-            <div className="flex flex-col gap-2 lg:col-span-5">
-              <div className="flex items-center gap-1.5 px-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#A78BFA]">
-                <Award className="h-3.5 w-3.5" />
-                <span>{language === 'en' ? 'CAREER QUESTS' : 'HÀNH TRÌNH SỰ NGHIỆP'}</span>
+          {/* RIGHT (5 cols): Static Education, About Me & Credentials */}
+          <div className="flex min-h-0 flex-col justify-between gap-2.5 overflow-hidden lg:col-span-5">
+            {/* Compact About Me Card */}
+            <div className="rounded-2xl border border-emerald-500/30 bg-[#0B1324] p-3.5">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[#34D399]" />
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#34D399]">
+                  {language === 'en' ? 'ABOUT ME · CAO MINH HOÀNG' : 'GIỚI THIỆU · CAO MINH HOÀNG'}
+                </span>
               </div>
-              {QUEST_LOG_DATA.map((quest) => {
-                const selected = quest.id === activeQuest.id;
-                return (
-                  <button
-                    key={quest.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedQuestId(quest.id);
-                      sound.playTerminalClick();
-                    }}
-                    className={`group flex items-center gap-3 rounded-xl border p-2.5 text-left transition-all ${
-                      selected
-                        ? 'border-[#8B5CF6] bg-[#131B2E] shadow-[0_0_18px_rgba(139,92,246,0.18)]'
-                        : 'border-[#1E293B] bg-[#0F172A]/70 hover:border-[#8B5CF6]/50 hover:bg-[#131B2E]/60'
-                    }`}
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#1E293B] bg-[#090D16] transition group-hover:scale-105">
-                      {getQuestIcon(quest.id)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between text-[10px] text-[#94A3B8]">
-                        <span>{language === 'en' ? quest.period : (quest.periodVi || quest.period)}</span>
-                        <span className="font-mono font-bold text-[#A78BFA]">{quest.questRank}</span>
-                      </div>
-                      <div className="mt-0.5 line-clamp-1 text-xs font-bold text-[#F8FAFC]">
-                        {language === 'en' ? quest.role : (quest.roleVi || quest.role)}
-                      </div>
-                      <div className="line-clamp-1 text-[11px] text-[#94A3B8]">{quest.company}</div>
-                    </div>
-                  </button>
-                );
-              })}
+              <p className="mt-1.5 text-xs leading-relaxed text-[#E2E8F0]">{summaryText}</p>
             </div>
 
-            {/* Right: Active Quest Details + Merged Education Cards */}
-            <div className="flex flex-col gap-3 lg:col-span-7">
-              <div className="flex flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4">
-                <div className="space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#8B5CF6]/40 bg-[#090D16]">
-                        {getQuestIcon(activeQuest.id)}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 text-xs text-[#A78BFA]">
-                          <span>{language === 'en' ? activeQuest.period : (activeQuest.periodVi || activeQuest.period)}</span>
-                          <span>·</span>
-                          <span>{activeQuest.company}</span>
-                        </div>
-                        <h3 className="text-base font-extrabold text-white">
-                          {language === 'en' ? activeQuest.role : (activeQuest.roleVi || activeQuest.role)}
-                        </h3>
-                      </div>
-                    </div>
-                    <span className="rounded-md border border-purple-500/35 bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#C4B5FD]">
-                      {activeQuest.questRank}
-                    </span>
-                  </div>
-
-                  <p className="text-xs leading-relaxed text-[#CBD5E1]">
-                    {language === 'en' ? activeQuest.summaryEn : activeQuest.summaryVi}
-                  </p>
-
-                  <div className="space-y-1 border-t border-[#1E293B] pt-2">
-                    {activeQuest.achievements.slice(0, 4).map((ach, idx) => (
-                      <div key={idx} className="flex items-start gap-2 text-xs text-[#94A3B8]">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B5CF6]" />
-                        <span>{language === 'en' ? ach : (activeQuest.achievementsVi?.[idx] || ach)}</span>
-                      </div>
-                    ))}
-                  </div>
+            {/* Education 1: DCU MSc */}
+            <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 transition hover:border-[#F59E0B]/60">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F59E0B]">
+                    <GraduationCap className="h-3.5 w-3.5" />
+                    {language === 'en' ? 'FIRST CLASS HONOURS (2:1)' : 'LOẠI GIỎI (2:1)'}
+                  </span>
+                  <span className="text-[10px] text-[#94A3B8]">Dublin, IE · 2024–2025</span>
                 </div>
-
-                {activeQuest.lootLinks && (
-                  <div className="mt-2.5 flex flex-wrap gap-2 border-t border-[#1E293B] pt-2.5">
-                    {activeQuest.lootLinks.map((link, idx) => (
-                      <a
-                        key={idx}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1 text-[11px] font-semibold text-[#F8FAFC] transition hover:border-[#8B5CF6]"
-                      >
-                        <span>{link.name}</span>
-                        <ArrowUpRight className="h-3 w-3 text-[#8B5CF6]" />
-                      </a>
-                    ))}
-                  </div>
-                )}
+                <h4 className="mt-1 text-sm font-extrabold text-white">
+                  {language === 'en'
+                    ? 'MSc Communication & Media Studies'
+                    : 'Thạc sĩ Truyền thông & Đa phương tiện'}
+                </h4>
+                <p className="text-xs text-[#94A3B8]">Dublin City University (DCU)</p>
               </div>
+              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[#1E293B] pt-2">
+                {[
+                  { name: 'Sailboat WebGL', url: 'https://mrluke1618.github.io/Major-Project-WebGL' },
+                  { name: 'Liberties Blog', url: 'https://minhhoangcaodcu.wordpress.com/2024/12/05/stories-of-the-liberties' },
+                  { name: 'Unity App', url: 'https://www.youtube.com/watch?v=M3MkM_OE3Oc' },
+                ].map((proj, idx) => (
+                  <a
+                    key={idx}
+                    href={proj.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded border border-[#1E293B] bg-[#090D16] px-2 py-0.5 text-[10px] font-semibold text-[#F8FAFC] transition hover:border-[#F59E0B]"
+                  >
+                    <span>{proj.name}</span>
+                    <ArrowUpRight className="h-2.5 w-2.5 text-[#F59E0B]" />
+                  </a>
+                ))}
+              </div>
+            </div>
 
-              {/* Merged Education Strip */}
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <div className="flex flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 transition hover:border-[#F59E0B]/60">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F59E0B]">
-                        <GraduationCap className="h-3.5 w-3.5" />
-                        {language === 'en' ? 'FIRST CLASS HONOURS (2:1)' : 'LOẠI GIỎI (2:1)'}
-                      </span>
-                      <span className="text-[10px] text-[#94A3B8]">Dublin, IE</span>
-                    </div>
-                    <h4 className="mt-1 text-xs font-extrabold text-white">
-                      {language === 'en'
-                        ? 'MSc Communication & Media Studies'
-                        : 'Thạc sĩ Truyền thông & Đa phương tiện'}
-                    </h4>
-                    <p className="text-[11px] text-[#94A3B8]">Dublin City University (2024–2025)</p>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1 border-t border-[#1E293B] pt-2">
-                    {[
-                      { name: 'Sailboat WebGL', url: 'https://mrluke1618.github.io/Major-Project-WebGL' },
-                      { name: 'Liberties Blog', url: 'https://minhhoangcaodcu.wordpress.com/2024/12/05/stories-of-the-liberties' },
-                      { name: 'Unity App', url: 'https://www.youtube.com/watch?v=M3MkM_OE3Oc' },
-                    ].map((proj, idx) => (
-                      <a
-                        key={idx}
-                        href={proj.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded border border-[#1E293B] bg-[#090D16] px-2 py-0.5 text-[10px] text-[#F8FAFC] transition hover:border-[#F59E0B]"
-                      >
-                        <span>{proj.name}</span>
-                        <ArrowUpRight className="h-2.5 w-2.5 text-[#F59E0B]" />
-                      </a>
-                    ))}
-                  </div>
+            {/* Education 2: PTIT B.Tech + IELTS/TOEIC */}
+            <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 transition hover:border-[#22D3EE]/60">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#22D3EE]">
+                    <Code2 className="h-3.5 w-3.5" />
+                    {language === 'en' ? 'GRADE: 8.29 / 10' : 'ĐIỂM: 8.29 / 10'}
+                  </span>
+                  <span className="text-[10px] text-[#94A3B8]">Hanoi, VN · 2013–2018</span>
                 </div>
-
-                <div className="flex flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 transition hover:border-[#22D3EE]/60">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#22D3EE]">
-                        <Code2 className="h-3.5 w-3.5" />
-                        {language === 'en' ? 'GRADE: 8.29 / 10' : 'ĐIỂM: 8.29 / 10'}
-                      </span>
-                      <span className="text-[10px] text-[#94A3B8]">Hanoi, VN</span>
-                    </div>
-                    <h4 className="mt-1 text-xs font-extrabold text-white">
-                      {language === 'en'
-                        ? 'B.Tech Information Technology'
-                        : 'Cử nhân Công nghệ Thông tin'}
-                    </h4>
-                    <p className="text-[11px] text-[#94A3B8]">PTIT Hanoi (2013–2018)</p>
-                  </div>
-                  <p className="mt-2 border-t border-[#1E293B] pt-2 text-[11px] leading-snug text-[#CBD5E1]">
-                    {language === 'en'
-                      ? 'Built interactive English grammar testing platforms with question banks & gamified feedback loops.'
-                      : 'Xây dựng nền tảng luyện ngữ pháp tiếng Anh tương tác với cơ chế phản hồi gamify.'}
-                  </p>
+                <h4 className="mt-1 text-sm font-extrabold text-white">
+                  {language === 'en'
+                    ? 'B.Tech Information Technology'
+                    : 'Cử nhân Công nghệ Thông tin'}
+                </h4>
+                <p className="text-xs text-[#94A3B8]">Posts & Telecommunications Institute of Technology (PTIT)</p>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#1E293B] pt-2">
+                <div className="flex items-center gap-2 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5">
+                  <Globe2 className="h-3.5 w-3.5 text-[#A855F7]" />
+                  <span className="font-mono text-[11px] font-bold text-white">IELTS 7.5</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5">
+                  <Gamepad2 className="h-3.5 w-3.5 text-[#34D399]" />
+                  <span className="font-mono text-[11px] font-bold text-white">TOEIC 960</span>
                 </div>
               </div>
             </div>
