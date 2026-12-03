@@ -21,6 +21,7 @@ import { ZoneOverlayModal } from './components/hud/ZoneOverlayModal';
 import { InteractiveCardModal } from './components/hud/InteractiveCardModal';
 import { EasterEggModal } from './components/hud/EasterEggModal';
 import { BottomAudioDock } from './components/hud/BottomAudioDock';
+import { lofiAudioEngine } from './utils/lofiAudioEngine';
 
 // AI Assistant Drawer
 import { AICompanionModal } from './components/companion/AICompanionModal';
@@ -93,6 +94,27 @@ export const App: React.FC = () => {
       setIsVoiceSpeaking(voiceNarrator.isSpeaking());
     });
   }, []);
+
+  // Auto-arm ambient Lo-Fi soundtrack on first user gesture
+  useEffect(() => {
+    let armed = true;
+    const startAmbientMusic = () => {
+      if (!armed) return;
+      armed = false;
+      if (!isMuted && !lofiAudioEngine.getIsPlaying()) {
+        lofiAudioEngine.play().catch(() => {});
+      }
+      window.removeEventListener('pointerdown', startAmbientMusic);
+      window.removeEventListener('keydown', startAmbientMusic);
+    };
+    window.addEventListener('pointerdown', startAmbientMusic, { once: true });
+    window.addEventListener('keydown', startAmbientMusic, { once: true });
+    return () => {
+      armed = false;
+      window.removeEventListener('pointerdown', startAmbientMusic);
+      window.removeEventListener('keydown', startAmbientMusic);
+    };
+  }, [isMuted]);
 
   // Dynamic Performance Tier Auto-Detection on Mount
   useEffect(() => {
@@ -174,30 +196,38 @@ export const App: React.FC = () => {
       {/* Living 2.5D Layered Ambient Background */}
       <LayeredAmbientBackground tier={performanceTier} activeZoneColor={activeZoneConfig.glowColor} />
 
-      {/* Top Navigation Bar */}
-      <TopNavBar
-        performanceTier={performanceTier}
-        onSetTier={setPerformanceTier}
-        language={language}
-        onSetLanguage={setLanguage}
-        isMuted={isMuted}
-        onToggleMute={handleToggleMute}
-        isVoiceEnabled={isVoiceEnabled}
-        isVoiceSpeaking={isVoiceSpeaking}
-        onToggleVoice={handleToggleVoice}
-        activeZone={activeZone}
-        onSelectZone={(z) => handleSelectZone(z, true)}
-        onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
-        ecosystemXp={ecosystemXp}
-        minimalMode={!openBuildingZone}
-      />
+      {/* Top Navigation Bar — Shown inside Zone views; Main Menu keeps controls unified below options */}
+      {openBuildingZone && (
+        <TopNavBar
+          performanceTier={performanceTier}
+          onSetTier={setPerformanceTier}
+          language={language}
+          onSetLanguage={setLanguage}
+          isMuted={isMuted}
+          onToggleMute={handleToggleMute}
+          isVoiceEnabled={isVoiceEnabled}
+          isVoiceSpeaking={isVoiceSpeaking}
+          onToggleVoice={handleToggleVoice}
+          activeZone={activeZone}
+          onSelectZone={(z) => handleSelectZone(z, true)}
+          onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
+          ecosystemXp={ecosystemXp}
+        />
+      )}
 
       {/* Simple, Responsive Main Menu (9:16 Mobile & 16:9 Desktop) */}
       <main className="relative flex-1 w-full overflow-hidden z-10">
         <SimpleMainMenu
           activeZone={activeZone}
           onSelectZone={handleSelectZone}
+          onOpenAIDrawer={() => setIsAIDrawerOpen(true)}
           language={language}
+          onSetLanguage={setLanguage}
+          isMuted={isMuted}
+          onToggleMute={handleToggleMute}
+          isVoiceEnabled={isVoiceEnabled}
+          isVoiceSpeaking={isVoiceSpeaking}
+          onToggleVoice={handleToggleVoice}
           isModalOpen={Boolean(openBuildingZone || isAIDrawerOpen || activeModalCard || activeEasterEgg)}
         />
       </main>
@@ -248,8 +278,8 @@ export const App: React.FC = () => {
         {openBuildingZone === 'lounge' && <LoFiLoungeZone language={language} />}
       </ZoneOverlayModal>
 
-      {/* Persistent Bottom Lo-Fi Audio Player Dock (hidden when 16:9 focus console is open) */}
-      {!openBuildingZone && <BottomAudioDock language={language} />}
+      {/* Persistent Bottom Lo-Fi Audio Player Dock (hidden on Main Menu since controls sit below cards) */}
+      {false && <BottomAudioDock language={language} />}
 
       {/* AI Assistant Drawer ("Ask AI about Hoang") */}
       {!openBuildingZone && (
@@ -259,6 +289,7 @@ export const App: React.FC = () => {
           isOpen={isAIDrawerOpen}
           onClose={() => setIsAIDrawerOpen(false)}
           onOpen={() => setIsAIDrawerOpen(true)}
+          hideTrigger={!openBuildingZone}
         />
       )}
 
