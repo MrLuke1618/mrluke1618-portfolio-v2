@@ -13,11 +13,10 @@ import {
 
 // Canvas & Ambient Components
 import { LayeredAmbientBackground } from './components/canvas/LayeredAmbientBackground';
-import { GameCanvas2D } from './components/canvas/GameCanvas2D';
+import { SimpleMainMenu } from './components/canvas/SimpleMainMenu';
 
 // HUD Components
 import { TopNavBar } from './components/hud/TopNavBar';
-import { FastTravelDock } from './components/hud/FastTravelDock';
 import { ZoneOverlayModal } from './components/hud/ZoneOverlayModal';
 import { InteractiveCardModal } from './components/hud/InteractiveCardModal';
 import { EasterEggModal } from './components/hud/EasterEggModal';
@@ -192,13 +191,13 @@ export const App: React.FC = () => {
         ecosystemXp={ecosystemXp}
       />
 
-      {/* Unified Full-Screen 2.5D RPG Overworld */}
+      {/* Simple, Responsive Main Menu (9:16 Mobile & 16:9 Desktop) */}
       <main className="relative flex-1 w-full overflow-hidden z-10">
-        <GameCanvas2D
+        <SimpleMainMenu
           activeZone={activeZone}
           onSelectZone={handleSelectZone}
-          onOpenEasterEgg={handleOpenEasterEgg}
           language={language}
+          isModalOpen={Boolean(openBuildingZone || isAIDrawerOpen || activeModalCard || activeEasterEgg)}
         />
       </main>
 
@@ -250,15 +249,6 @@ export const App: React.FC = () => {
 
       {/* Persistent Bottom Lo-Fi Audio Player Dock (hidden when 16:9 focus console is open) */}
       {!openBuildingZone && <BottomAudioDock language={language} />}
-
-      {/* Fast Travel Dock (hidden while inside a building modal) */}
-      {!openBuildingZone && (
-        <FastTravelDock
-          activeZone={activeZone}
-          onSelectZone={(z) => handleSelectZone(z, true)}
-          language={language}
-        />
-      )}
 
       {/* AI Assistant Drawer ("Ask AI about Hoang") */}
       {!openBuildingZone && (
