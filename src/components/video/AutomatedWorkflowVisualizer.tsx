@@ -281,15 +281,23 @@ export const AutomatedWorkflowVisualizer: React.FC<AutomatedWorkflowVisualizerPr
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-[#1E293B] bg-[#090D16]">
-          <iframe
-            key={activePlaylist.id}
-            src={activePlaylist.embedUrl}
-            title={activePlaylist.labelEn}
-            className="h-full w-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl border border-[#1E293B] bg-[#05070B] p-1.5">
+          <div
+            className={`${
+              activePlaylist.id === 'short2'
+                ? 'aspect-[9/16] h-full max-h-full w-auto'
+                : 'aspect-video w-full max-h-full'
+            } overflow-hidden rounded-lg bg-black shadow-2xl`}
+          >
+            <iframe
+              key={activePlaylist.id}
+              src={activePlaylist.embedUrl}
+              title={activePlaylist.labelEn}
+              className="h-full w-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
         </div>
       </div>
     </div>
