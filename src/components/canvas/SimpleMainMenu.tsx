@@ -667,9 +667,9 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
               boxShadow: `0 22px 54px rgba(0,0,0,0.88), 0 0 32px ${currentZone.glowColor}25`,
             }}
           >
-            {/* Carousel Header: Counter + Prev/Dots/Next */}
-            <div className="mb-3.5 flex items-center justify-between border-b border-[#D97706]/30 pb-3">
-              <div className="flex items-center gap-2">
+            {/* Carousel Header: Counter + Global Controls (Voice, EN|VI, Mute, Ask AI) + Prev/Dots/Next */}
+            <div className="mb-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-[#D97706]/30 pb-3">
+              <div className="flex shrink-0 items-center gap-2">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-extrabold"
                   style={{
@@ -683,7 +683,72 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              {/* Voice, EN|VI, Mute, Ask AI */}
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={onToggleVoice}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+                    isVoiceEnabled
+                      ? 'border-[#F59E0B] bg-[#3B2518] text-[#FFFBEB]'
+                      : 'border-[#D97706]/30 bg-[#23160E] text-[#E7E5E4] hover:border-[#F59E0B]/60'
+                  }`}
+                >
+                  <AudioLines className={`h-3.5 w-3.5 ${isVoiceSpeaking ? 'text-emerald-400 animate-pulse' : 'text-[#F59E0B]'}`} />
+                  <span>{language === 'en' ? 'Voice' : 'Giọng'}</span>
+                </button>
+
+                <div className="flex shrink-0 items-center rounded-lg border border-[#D97706]/40 bg-[#23160E] p-0.5 font-mono text-xs font-extrabold">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSetLanguage('en');
+                      sound.playBip(650, 0.04);
+                    }}
+                    className={`rounded-md px-2 py-1 transition ${
+                      language === 'en' ? 'bg-[#C2410C] text-white' : 'text-[#E7E5E4] hover:text-white'
+                    }`}
+                  >
+                    EN
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSetLanguage('vi');
+                      sound.playBip(650, 0.04);
+                    }}
+                    className={`rounded-md px-2 py-1 transition ${
+                      language === 'vi' ? 'bg-[#F59E0B] text-[#180F0A]' : 'text-[#E7E5E4] hover:text-white'
+                    }`}
+                  >
+                    VI
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onToggleMute}
+                  aria-label={isMuted ? 'Unmute SFX' : 'Mute SFX'}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D97706]/30 bg-[#23160E] px-2.5 py-1.5 text-xs font-bold text-[#E7E5E4] transition hover:border-[#F59E0B]/60 hover:text-white"
+                >
+                  {isMuted ? <VolumeX className="h-3.5 w-3.5 text-rose-400" /> : <Volume2 className="h-3.5 w-3.5 text-emerald-400" />}
+                  <span>{language === 'en' ? (isMuted ? 'Muted' : 'Mute') : (isMuted ? 'Tắt' : 'Âm')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playTerminalClick();
+                    onOpenAIDrawer();
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F59E0B]/60 bg-[#C2410C] px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#EA580C]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#FEF3C7]" />
+                  <span>{language === 'en' ? 'Ask AI' : 'Hỏi AI'}</span>
+                </button>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={handlePrev}
@@ -756,140 +821,77 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
               </div>
             </div>
 
-            {/* Unified Controls Bar Below Main Carousel Option */}
+            {/* Dedicated Full-Width Music Player Bar Below Main Carousel Option */}
             <div
-              className="mt-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2.5"
+              className="mt-4 flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5"
               style={{ backgroundColor: '#04060A' }}
             >
-              {/* Music: Play/Pause + Prev + Fixed-Width Active Track (01/20) + Next */}
-              <div className="flex min-w-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isMusicPlaying) lofiAudioEngine.pause();
-                    else lofiAudioEngine.play().catch(() => {});
-                    sound.playTerminalClick();
-                  }}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#F59E0B] px-3 py-1.5 font-mono text-xs font-extrabold text-[#180F0A] transition hover:bg-[#FBBF24]"
-                >
-                  {isMusicPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
-                  <span>{isMusicPlaying ? (language === 'en' ? 'Pause' : 'Dừng') : (language === 'en' ? 'Play' : 'Phát')}</span>
-                </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (isMusicPlaying) lofiAudioEngine.pause();
+                  else lofiAudioEngine.play().catch(() => {});
+                  sound.playTerminalClick();
+                }}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#F59E0B] px-3 py-1.5 font-mono text-xs font-extrabold text-[#180F0A] transition hover:bg-[#FBBF24]"
+              >
+                {isMusicPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+                <span>{isMusicPlaying ? (language === 'en' ? 'Pause' : 'Dừng') : (language === 'en' ? 'Play' : 'Phát')}</span>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    lofiAudioEngine.prevTrack();
-                    if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
-                    sound.playBip(640, 0.04);
-                  }}
-                  aria-label="Previous song"
-                  className="shrink-0 rounded-lg border border-white/15 bg-[#111827] p-1.5 text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
-                >
-                  <SkipBack className="h-3.5 w-3.5" />
-                </button>
+              <button
+                type="button"
+                onClick={() => {
+                  lofiAudioEngine.prevTrack();
+                  if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
+                  sound.playBip(640, 0.04);
+                }}
+                aria-label="Previous song"
+                className="shrink-0 rounded-lg border border-white/15 bg-[#111827] p-1.5 text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
+              >
+                <SkipBack className="h-3.5 w-3.5" />
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    lofiAudioEngine.nextTrack();
-                    if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
-                    sound.playBip(720, 0.04);
-                  }}
-                  title={
-                    language === 'en'
-                      ? `${MOOD_CONFIGS[musicMood].nameEn} (${MOOD_CONFIGS[musicMood].instrumentLabelEn}) — Click for next song`
-                      : `${MOOD_CONFIGS[musicMood].nameVi} (${MOOD_CONFIGS[musicMood].instrumentLabelVi}) — Nhấn để chuyển bài`
-                  }
-                  className="inline-flex w-[142px] sm:w-[180px] min-w-0 shrink-0 items-center gap-1.5 rounded-lg border border-[#F59E0B]/40 bg-[#111827] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#FDE68A] transition hover:border-[#F59E0B]"
-                >
+              <button
+                type="button"
+                onClick={() => {
+                  lofiAudioEngine.nextTrack();
+                  if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
+                  sound.playBip(720, 0.04);
+                }}
+                title={
+                  language === 'en'
+                    ? `${MOOD_CONFIGS[musicMood].nameEn} (${MOOD_CONFIGS[musicMood].instrumentLabelEn}) — Click for next song`
+                    : `${MOOD_CONFIGS[musicMood].nameVi} (${MOOD_CONFIGS[musicMood].instrumentLabelVi}) — Nhấn để chuyển bài`
+                }
+                className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-[#F59E0B]/40 bg-[#111827] px-3 py-1.5 font-mono text-xs font-bold text-[#FDE68A] transition hover:border-[#F59E0B]"
+              >
+                <span className="flex min-w-0 items-center gap-2">
                   <span className="shrink-0 text-[#F59E0B]">
                     {String(MOOD_ORDER.indexOf(musicMood) + 1).padStart(2, '0')}/{MOOD_ORDER.length}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-left">
+                  <span className="truncate text-left">
                     {language === 'en' ? MOOD_CONFIGS[musicMood].nameEn : MOOD_CONFIGS[musicMood].nameVi}
                   </span>
-                </button>
+                </span>
+                <span className="hidden md:inline shrink-0 text-[11px] font-medium text-[#94A3B8]">
+                  {language === 'en' ? MOOD_CONFIGS[musicMood].instrumentLabelEn : MOOD_CONFIGS[musicMood].instrumentLabelVi}
+                </span>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    lofiAudioEngine.nextTrack();
-                    if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
-                    sound.playBip(720, 0.04);
-                  }}
-                  aria-label="Next song"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-[#111827] px-2 py-1.5 font-mono text-[11px] font-bold text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
-                >
-                  <span className="hidden sm:inline">{language === 'en' ? 'Next' : 'Tiếp'}</span>
-                  <SkipForward className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              {/* Voice, EN|VI, Mute, Ask AI */}
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={onToggleVoice}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
-                    isVoiceEnabled
-                      ? 'border-[#F59E0B] bg-[#3B2518] text-[#FFFBEB]'
-                      : 'border-[#D97706]/30 bg-[#23160E] text-[#E7E5E4] hover:border-[#F59E0B]/60'
-                  }`}
-                >
-                  <AudioLines className={`h-3.5 w-3.5 ${isVoiceSpeaking ? 'text-emerald-400 animate-pulse' : 'text-[#F59E0B]'}`} />
-                  <span>{language === 'en' ? 'Voice' : 'Giọng'}</span>
-                </button>
-
-                <div className="flex items-center rounded-lg border border-[#D97706]/40 bg-[#23160E] p-0.5 font-mono text-xs font-extrabold">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSetLanguage('en');
-                      sound.playBip(650, 0.04);
-                    }}
-                    className={`rounded-md px-2 py-1 transition ${
-                      language === 'en' ? 'bg-[#C2410C] text-white' : 'text-[#E7E5E4] hover:text-white'
-                    }`}
-                  >
-                    EN
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSetLanguage('vi');
-                      sound.playBip(650, 0.04);
-                    }}
-                    className={`rounded-md px-2 py-1 transition ${
-                      language === 'vi' ? 'bg-[#F59E0B] text-[#180F0A]' : 'text-[#E7E5E4] hover:text-white'
-                    }`}
-                  >
-                    VI
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={onToggleMute}
-                  aria-label={isMuted ? 'Unmute SFX' : 'Mute SFX'}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#D97706]/30 bg-[#23160E] px-2.5 py-1.5 text-xs font-bold text-[#E7E5E4] transition hover:border-[#F59E0B]/60 hover:text-white"
-                >
-                  {isMuted ? <VolumeX className="h-3.5 w-3.5 text-rose-400" /> : <Volume2 className="h-3.5 w-3.5 text-emerald-400" />}
-                  <span>{language === 'en' ? (isMuted ? 'Muted' : 'Mute') : (isMuted ? 'Tắt' : 'Âm')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playTerminalClick();
-                    onOpenAIDrawer();
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#F59E0B]/60 bg-[#C2410C] px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#EA580C]"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#FEF3C7]" />
-                  <span>{language === 'en' ? 'Ask AI' : 'Hỏi AI'}</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  lofiAudioEngine.nextTrack();
+                  if (!isMusicPlaying) lofiAudioEngine.play().catch(() => {});
+                  sound.playBip(720, 0.04);
+                }}
+                aria-label="Next song"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-[#111827] px-2.5 py-1.5 font-mono text-xs font-bold text-[#E2E8F0] transition hover:border-[#F59E0B] hover:text-white"
+              >
+                <span className="hidden sm:inline">{language === 'en' ? 'Next' : 'Tiếp'}</span>
+                <SkipForward className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
 
