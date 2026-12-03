@@ -638,7 +638,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#090D16]/40 via-transparent to-[#090D16]/65" />
 
       {/* UI Layout: Centered in the Middle for 9:16 & 16:9 */}
-      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-5 sm:gap-7 overflow-y-auto px-4 py-6 sm:px-8">
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-5 sm:gap-7 overflow-hidden px-4 py-6 sm:px-8">
         {/* Centered Hero Title — Single Color */}
         <div className="text-center">
           <h1
@@ -668,7 +668,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
             }}
           >
             {/* Carousel Header: Counter + Global Controls (Voice, EN|VI, Mute, Ask AI) + Prev/Dots/Next */}
-            <div className="mb-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-[#D97706]/30 pb-3">
+            <div className="mb-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-[#1E293B] pb-3">
               <div className="flex shrink-0 items-center gap-2">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-extrabold"
@@ -690,15 +690,15 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                   onClick={onToggleVoice}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
                     isVoiceEnabled
-                      ? 'border-[#F59E0B] bg-[#3B2518] text-[#FFFBEB]'
-                      : 'border-[#D97706]/30 bg-[#23160E] text-[#E7E5E4] hover:border-[#F59E0B]/60'
+                      ? 'border-[#F59E0B] bg-[#1E293B] text-[#FFFBEB]'
+                      : 'border-[#1E293B] bg-[#111827] text-[#E7E5E4] hover:border-[#F59E0B]/60'
                   }`}
                 >
                   <AudioLines className={`h-3.5 w-3.5 ${isVoiceSpeaking ? 'text-emerald-400 animate-pulse' : 'text-[#F59E0B]'}`} />
                   <span>{language === 'en' ? 'Voice' : 'Giọng'}</span>
                 </button>
 
-                <div className="flex shrink-0 items-center rounded-lg border border-[#D97706]/40 bg-[#23160E] p-0.5 font-mono text-xs font-extrabold">
+                <div className="flex shrink-0 items-center rounded-lg border border-[#1E293B] bg-[#111827] p-0.5 font-mono text-xs font-extrabold">
                   <button
                     type="button"
                     onClick={() => {
@@ -729,7 +729,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                   type="button"
                   onClick={onToggleMute}
                   aria-label={isMuted ? 'Unmute SFX' : 'Mute SFX'}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D97706]/30 bg-[#23160E] px-2.5 py-1.5 text-xs font-bold text-[#E7E5E4] transition hover:border-[#F59E0B]/60 hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#1E293B] bg-[#111827] px-2.5 py-1.5 text-xs font-bold text-[#E7E5E4] transition hover:border-[#F59E0B]/60 hover:text-white"
                 >
                   {isMuted ? <VolumeX className="h-3.5 w-3.5 text-rose-400" /> : <Volume2 className="h-3.5 w-3.5 text-emerald-400" />}
                   <span>{language === 'en' ? (isMuted ? 'Muted' : 'Mute') : (isMuted ? 'Tắt' : 'Âm')}</span>
@@ -753,7 +753,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous section"
-                  className="rounded-lg border border-[#D97706]/40 bg-[#2A1B12] p-2 text-[#FEF3C7] transition hover:border-[#F59E0B] hover:bg-[#3B2518]"
+                  className="rounded-lg border border-[#1E293B] bg-[#111827] p-2 text-[#FEF3C7] transition hover:border-[#F59E0B] hover:bg-[#1E293B]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -780,7 +780,7 @@ export const SimpleMainMenu: React.FC<SimpleMainMenuProps> = ({
                   type="button"
                   onClick={handleNext}
                   aria-label="Next section"
-                  className="rounded-lg border border-[#D97706]/40 bg-[#2A1B12] p-2 text-[#FEF3C7] transition hover:border-[#F59E0B] hover:bg-[#3B2518]"
+                  className="rounded-lg border border-[#1E293B] bg-[#111827] p-2 text-[#FEF3C7] transition hover:border-[#F59E0B] hover:bg-[#1E293B]"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>

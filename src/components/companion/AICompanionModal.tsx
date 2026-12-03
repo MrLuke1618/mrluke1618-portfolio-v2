@@ -288,7 +288,7 @@ export const AICompanionModal: React.FC<AICompanionModalProps> = ({
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
               {/* Left Sidebar: Interactive Portfolio Navigation & Quick Questions */}
               <aside
-                className="hidden lg:flex w-80 shrink-0 flex-col justify-between border-r border-[#1E293B] p-4 overflow-y-auto chat-no-scrollbar"
+                className="hidden lg:flex w-80 shrink-0 flex-col justify-between border-r border-[#1E293B] p-4 overflow-hidden"
                 style={{ backgroundColor: '#080C15' }}
               >
                 <div>

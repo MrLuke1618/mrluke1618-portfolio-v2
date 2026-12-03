@@ -10,6 +10,8 @@ import {
   Headphones, 
   SkipBack,
   SkipForward, 
+  ChevronLeft,
+  ChevronRight,
   Mail,
   Copy
 } from 'lucide-react';
@@ -28,6 +30,12 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
   const [reverbLevel, setReverbLevel] = useState<number>(Math.round(lofiAudioEngine.getReverbLevel() * 100));
   const [volume, setVolume] = useState<number>(Math.round(lofiAudioEngine.getMasterVolume() * 100));
   const [visualizerBars, setVisualizerBars] = useState<number[]>(new Array(16).fill(12));
+  const TRACKS_PER_PAGE = 4;
+  const totalTrackPages = Math.ceil(MOOD_ORDER.length / TRACKS_PER_PAGE);
+  const [trackPage, setTrackPage] = useState<number>(() => {
+    const idx = MOOD_ORDER.indexOf(lofiAudioEngine.getMood());
+    return idx >= 0 ? Math.floor(idx / TRACKS_PER_PAGE) : 0;
+  });
 
   // Pomodoro state
   const [pomodoroMode, setPomodoroMode] = useState<'focus' | 'shortBreak' | 'longBreak'>('focus');
@@ -125,6 +133,8 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
   const handleSelectMood = (mood: LoFiMood) => {
     lofiAudioEngine.setMood(mood);
     setCurrentMood(mood);
+    const idx = MOOD_ORDER.indexOf(mood);
+    if (idx >= 0) setTrackPage(Math.floor(idx / TRACKS_PER_PAGE));
     setBpm(MOOD_CONFIGS[mood].defaultBpm);
     if (!isPlaying) {
       lofiAudioEngine.play();
@@ -302,30 +312,65 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
               ))}
             </div>
 
-            <div className="grid max-h-28 grid-cols-2 gap-1.5 overflow-y-auto pr-1">
-              {MOOD_ORDER.map((moodKey, idx) => {
-                const cfg = MOOD_CONFIGS[moodKey];
-                const isSelected = currentMood === moodKey;
-                return (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#94A3B8]">
+                <span className="uppercase tracking-wider">
+                  {language === 'en' ? `Tracks (${MOOD_ORDER.length})` : `Danh sách (${MOOD_ORDER.length} bài)`}
+                </span>
+                <div className="flex items-center gap-1.5">
                   <button
-                    key={moodKey}
                     type="button"
-                    onClick={() => handleSelectMood(moodKey)}
-                    className={`rounded-lg border px-2 py-1.5 text-left transition ${
-                      isSelected
-                        ? 'border-[#8B5CF6] bg-[#1E293B] text-[#F8FAFC]'
-                        : 'border-[#1E293B] bg-[#090D16] text-[#94A3B8] hover:text-white'
-                    }`}
+                    onClick={() => {
+                      setTrackPage((p) => (p - 1 + totalTrackPages) % totalTrackPages);
+                      sound.playBip(620, 0.03);
+                    }}
+                    aria-label="Previous track page"
+                    className="rounded border border-[#1E293B] bg-[#090D16] p-1 text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
                   >
-                    <div className="truncate text-[10px] font-bold">
-                      {String(idx + 1).padStart(2, '0')}. {language === 'en' ? cfg.nameEn : cfg.nameVi}
-                    </div>
-                    <div className="truncate font-mono text-[9px] opacity-75">
-                      {language === 'en' ? cfg.instrumentLabelEn : cfg.instrumentLabelVi}
-                    </div>
+                    <ChevronLeft className="h-3 w-3" />
                   </button>
-                );
-              })}
+                  <span className="font-bold text-[#F8FAFC]">
+                    {trackPage + 1} / {totalTrackPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTrackPage((p) => (p + 1) % totalTrackPages);
+                      sound.playBip(680, 0.03);
+                    }}
+                    aria-label="Next track page"
+                    className="rounded border border-[#1E293B] bg-[#090D16] p-1 text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
+                  >
+                    <ChevronRight className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {MOOD_ORDER.slice(trackPage * TRACKS_PER_PAGE, (trackPage + 1) * TRACKS_PER_PAGE).map((moodKey, localIdx) => {
+                  const cfg = MOOD_CONFIGS[moodKey];
+                  const isSelected = currentMood === moodKey;
+                  const globalIdx = trackPage * TRACKS_PER_PAGE + localIdx;
+                  return (
+                    <button
+                      key={moodKey}
+                      type="button"
+                      onClick={() => handleSelectMood(moodKey)}
+                      className={`rounded-lg border px-2.5 py-2 text-left transition ${
+                        isSelected
+                          ? 'border-[#8B5CF6] bg-[#1E293B] text-[#F8FAFC]'
+                          : 'border-[#1E293B] bg-[#090D16] text-[#94A3B8] hover:text-white'
+                      }`}
+                    >
+                      <div className="truncate text-[11px] font-bold">
+                        {String(globalIdx + 1).padStart(2, '0')}. {language === 'en' ? cfg.nameEn : cfg.nameVi}
+                      </div>
+                      <div className="truncate font-mono text-[11px] opacity-75">
+                        {language === 'en' ? cfg.instrumentLabelEn : cfg.instrumentLabelVi}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-[11px]">

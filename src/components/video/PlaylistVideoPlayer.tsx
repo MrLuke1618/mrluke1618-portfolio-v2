@@ -489,7 +489,7 @@ export const PlaylistVideoPlayer: React.FC<PlaylistVideoPlayerProps> = ({ langua
       </div>
 
       {/* Playlist Filter Filter Tabs */}
-      <div className="px-4 sm:px-6 py-2.5 bg-[#090D16] border-b border-[#1E293B] flex items-center justify-between gap-2 overflow-x-auto text-xs font-mono">
+      <div className="px-4 sm:px-6 py-2.5 bg-[#090D16] border-b border-[#1E293B] flex flex-wrap items-center justify-between gap-2 overflow-hidden text-xs font-mono">
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="text-[#94A3B8] text-[11px] mr-1">
             {language === 'en' ? 'FILTER:' : 'LỌC:'}
@@ -847,7 +847,7 @@ export const PlaylistVideoPlayer: React.FC<PlaylistVideoPlayerProps> = ({ langua
             </div>
 
             {/* List or Grid of Distinct Items */}
-            <div className={theaterLayout === 'inline-expanded' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3' : 'space-y-2.5 max-h-[460px] overflow-y-auto pr-1'}>
+            <div className={theaterLayout === 'inline-expanded' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3' : 'space-y-2.5 overflow-hidden'}>
               {filteredItems.map((item, index) => {
                 const isSelected = item.id === selectedItemId;
 
@@ -931,7 +931,7 @@ export const PlaylistVideoPlayer: React.FC<PlaylistVideoPlayerProps> = ({ langua
       {/* FULLSCREEN MINI THEATER MODAL (Cinema Lightbox) */}
       {isCinemaModalOpen && (
         <div 
-          className="fixed inset-0 z-50 bg-[#060910]/95 backdrop-blur-2xl flex flex-col justify-between p-3 sm:p-6 overflow-y-auto animate-fadeIn"
+          className="fixed inset-0 z-50 bg-[#060910]/95 backdrop-blur-2xl flex flex-col justify-between p-3 sm:p-6 overflow-hidden animate-fadeIn"
           onClick={(e) => {
             // Close if clicking the backdrop outside of main content cards
             if (e.target === e.currentTarget) {
@@ -1007,7 +1007,7 @@ export const PlaylistVideoPlayer: React.FC<PlaylistVideoPlayerProps> = ({ langua
             </div>
 
             {/* Sub-row: Direct CV Station Jump Toggles */}
-            <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-1 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-2 overflow-hidden pt-1 pb-1 text-xs font-mono">
               <span className="text-[#94A3B8] text-[11px] whitespace-nowrap flex items-center gap-1">
                 <Compass className="w-3.5 h-3.5 text-[#8B5CF6]" />
                 {language === 'en' ? 'INSPECT CV SECTIONS:' : 'XEM CÁC MỤC CV:'}
@@ -1119,7 +1119,7 @@ export const PlaylistVideoPlayer: React.FC<PlaylistVideoPlayerProps> = ({ langua
               </span>
             </div>
 
-            <div className="flex items-center gap-3 overflow-x-auto pb-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 overflow-hidden pb-1">
               {PLAYLIST_ITEMS.map((item, index) => {
                 const isSelected = item.id === selectedItemId;
 

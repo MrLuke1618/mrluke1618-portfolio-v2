@@ -256,7 +256,7 @@ export const VideoVaultZone: React.FC<VideoVaultZoneProps> = ({
             </div>
 
             {/* Full Details (Zero Truncation) */}
-            <div className="flex min-h-0 flex-1 flex-col justify-start gap-3 overflow-y-auto py-3 pr-1">
+            <div className="flex min-h-0 flex-1 flex-col justify-start gap-3 overflow-hidden py-3">
               <div>
                 <div className="mb-1.5 flex items-center gap-2">
                   <span className="rounded-md border border-violet-500/35 bg-violet-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#C4B5FD]">

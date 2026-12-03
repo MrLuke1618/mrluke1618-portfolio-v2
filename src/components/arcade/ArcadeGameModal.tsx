@@ -71,7 +71,7 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="relative w-full max-w-2xl max-h-[96vh] sm:max-h-[92vh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#131B2E] border-2 border-[#1E293B] shadow-2xl flex flex-col font-mono"
+        className="relative w-full max-w-2xl max-h-[96vh] sm:max-h-[92vh] overflow-hidden rounded-2xl sm:rounded-3xl bg-[#131B2E] border-2 border-[#1E293B] shadow-2xl flex flex-col font-mono"
       >
         {/* Retro Cabinet Header */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[#1E293B] bg-[#090D16]/70">

@@ -228,7 +228,7 @@ export const ArcadeProjectZone: React.FC<ArcadeProjectZoneProps> = ({ language }
       </div>
 
       {/* Gamified Web App Cards — Full-Height 2x2 Grid */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 overflow-y-auto pr-1 md:grid-cols-2 md:grid-rows-2">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 overflow-hidden md:grid-cols-2 md:grid-rows-2">
         {visibleApps.map((app, idx) => {
           const meta = WING_META[app.wing] || WING_META['creator-lab'];
           const levelNum = String(safePage * PAGE_SIZE + idx + 1).padStart(2, '0');

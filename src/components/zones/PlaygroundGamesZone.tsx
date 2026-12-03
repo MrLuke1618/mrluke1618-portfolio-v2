@@ -340,7 +340,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
             </div>
 
             {/* Game Details — Clean Top-Aligned Hierarchy */}
-            <div className="flex min-h-0 flex-1 flex-col justify-start gap-3 overflow-y-auto py-3 pr-1">
+            <div className="flex min-h-0 flex-1 flex-col justify-start gap-3 overflow-hidden py-3">
               <div>
                 <div className="mb-1.5 flex items-center gap-2">
                   <span className="rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">
@@ -482,7 +482,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               <span className="text-[11px] font-semibold text-[#94A3B8]">16:9 HD</span>
             </div>
 
-            <div className="my-2 flex-1 space-y-2 overflow-y-auto pr-1">
+            <div className="my-2 flex-1 space-y-2 overflow-hidden">
               {PLAYGROUND_PLAYLIST_VIDEOS.map((vid, idx) => {
                 const isSelected = idx === activeVideoIdx;
                 return (

@@ -168,8 +168,8 @@ export const AILabZone: React.FC<AILabZoneProps> = ({
         </div>
 
         {/* Terminal Screen */}
-        <div className="p-4 bg-[#090D16] min-h-[140px] max-h-[220px] overflow-y-auto space-y-1.5 text-[#F8FAFC]">
-          {terminalOutput.map((line, idx) => (
+        <div className="p-4 bg-[#090D16] min-h-[140px] max-h-[220px] overflow-hidden space-y-1.5 text-[#F8FAFC]">
+          {terminalOutput.slice(-7).map((line, idx) => (
             <div key={idx} className={line.startsWith('$') ? 'text-[#8B5CF6] font-bold' : 'text-[#94A3B8]'}>
               {line}
             </div>

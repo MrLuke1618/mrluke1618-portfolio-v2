@@ -8,25 +8,42 @@
 
 export const AI_HUD_TOKENS = {
   surface: {
-    canvas: '#050811',
-    panel: '#0B101B',
+    canvas: '#090D16',
+    well: '#04060A',
+    panel: '#131B2E',
     card: '#111827',
     border: '#1E293B',
     borderHover: '#334155',
+    inkDisplay: '#FFFBEB',
     inkPrimary: '#F8FAFC',
+    inkSecondary: '#E7E5E4',
     inkMuted: '#94A3B8',
   },
+  action: {
+    primary: '#F59E0B',   // Main CTAs, playback, active focus
+    ai: '#C2410C',        // Ask AI & active language toggle
+    live: '#10B981',      // Playing, active voice, unmuted, LIVE
+    off: '#F43F5E',       // Muted, stopped, destructive
+  },
+  zoneAccent: {
+    vault: '#F43F5E',     // Crimson Rose — YouTube Cinema & Video Vault
+    arcade: '#F59E0B',    // Arcade Gold — AI Games Arena
+    academy: '#10B981',   // Emerald Jade — Career & Certificates
+    lounge: '#8B5CF6',    // Synth Violet — Lo-Fi Lounge & Contact Hub
+    shipyard: '#3B82F6',  // Blueprint Blue — AI Workflows & Stack
+    projects: '#14B8A6',  // Lab Teal — AI Projects Lab
+  },
   semantic: {
-    cyan: '#22D3EE',     // Primary CTA, active focus, hardware keycaps
+    cyan: '#22D3EE',     // Hardware keycaps & HUD telemetry
     violet: '#8B5CF6',   // AI Intelligence, Web Apps, Skill Tree
-    emerald: '#34D399',  // Live/Verified status, Random Boot, XP
+    emerald: '#34D399',  // Live/Verified status
     amber: '#F59E0B',    // AI Games Arena, Flagship badges
     rose: '#F43F5E',     // Video Theater & YouTube Cinema
   },
 } as const;
 
 export const HUD_KEYCAP_CLASS =
-  'inline-flex items-center rounded border border-[#1E293B] bg-[#050811] px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wide text-[#22D3EE]';
+  'inline-flex items-center rounded border border-[#1E293B] bg-[#050811] px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-[#22D3EE]';
 
 export type HudAccent = 'cyan' | 'amber' | 'violet' | 'emerald' | 'rose';
 

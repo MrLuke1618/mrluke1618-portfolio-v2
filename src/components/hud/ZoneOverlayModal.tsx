@@ -88,7 +88,7 @@ export const ZoneOverlayModal: React.FC<ZoneOverlayModalProps> = ({
             <span className={HUD_KEYCAP_CLASS}>ESC</span>
           </button>
 
-          <div className="flex min-w-0 flex-nowrap items-center justify-end gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="flex min-w-0 flex-nowrap items-center justify-end gap-1.5 overflow-hidden">
             {GAME_ZONES.map((z) => {
               const active = z.id === current.id;
               return (
