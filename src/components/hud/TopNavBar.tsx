@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { PerformanceTier, GameZoneId } from '../../types/game';
 import { GAME_ZONES } from '../../constants/gameData';
 import { sound } from '../../constants/soundEffects';
-import { Volume2, VolumeX, Sparkles, Menu, X, AudioLines, Zap } from 'lucide-react';
+import { Volume2, VolumeX, Sparkles, Menu, X, AudioLines } from 'lucide-react';
 
 interface TopNavBarProps {
   performanceTier: PerformanceTier;
@@ -17,7 +17,6 @@ interface TopNavBarProps {
   activeZone: GameZoneId;
   onSelectZone?: (zone: GameZoneId, shouldOpen?: boolean) => void;
   onOpenAIDrawer?: () => void;
-  ecosystemXp?: number;
   minimalMode?: boolean;
 }
 
@@ -32,7 +31,6 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
   activeZone,
   onSelectZone,
   onOpenAIDrawer,
-  ecosystemXp = 0,
   minimalMode = false,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -160,22 +158,6 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
 
         {/* Zone 3: Primary Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-
-          {/* Ecosystem XP Pill */}
-          {!minimalMode && (
-            <button
-              type="button"
-              onClick={() => {
-                sound.playBip(760, 0.04);
-                onSelectZone?.('projects', true);
-              }}
-              className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-amber-400/35 bg-amber-500/10 text-[11px] font-mono font-bold text-[#F59E0B] hover:border-amber-300/70 hover:bg-amber-500/20 transition-colors whitespace-nowrap"
-              title={language === 'en' ? 'Ecosystem XP earned across live AI apps' : 'Điểm XP tích lũy từ hệ sinh thái AI'}
-            >
-              <Zap className="w-3 h-3" />
-              <span>ECO XP {ecosystemXp.toLocaleString()}</span>
-            </button>
-          )}
 
           {/* Edge TTS Voice Guide Button */}
           {onToggleVoice && (
