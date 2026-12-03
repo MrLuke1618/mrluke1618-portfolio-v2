@@ -55,7 +55,7 @@ const getZoneIcon = (iconName: string) => {
   }
 };
 
-// Lightweight 2D Sprite Preview Canvas inside the active Carousel Card
+// Lightweight 2.5D Stickfigure Animation Preview Canvas inside the active Carousel Card
 const SectionSpritePreview: React.FC<{ zoneId: GameZoneId; glowColor: string }> = ({
   zoneId,
   glowColor,
@@ -71,6 +71,100 @@ const SectionSpritePreview: React.FC<{ zoneId: GameZoneId; glowColor: string }> 
     let animId = 0;
     const start = performance.now();
 
+    const drawStickFigure25D = (
+      x: number,
+      y: number,
+      t: number,
+      accent: string,
+      pose: 'run' | 'direct' | 'celebrate' | 'vibe' | 'code' | 'research',
+    ) => {
+      // 2.5D isometric ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 2, 14, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bounce =
+        pose === 'run'
+          ? Math.abs(Math.sin(t * 7)) * 5
+          : pose === 'vibe'
+            ? Math.sin(t * 4) * 2.5
+            : Math.sin(t * 3) * 1.5;
+      const hipY = y - 22 - bounce;
+      const shoulderY = hipY - 22;
+      const headY = shoulderY - 11;
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Legs (articulated 2.5D stride)
+      const stride = pose === 'run' ? Math.sin(t * 7) * 10 : Math.sin(t * 2) * 2;
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(x - 2, hipY);
+      ctx.lineTo(x - 5 + stride, y - 2);
+      ctx.moveTo(x + 2, hipY);
+      ctx.lineTo(x + 5 - stride, y - 2);
+      ctx.stroke();
+
+      // Torso
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(x, shoulderY);
+      ctx.lineTo(x, hipY);
+      ctx.stroke();
+
+      // Arms per action pose
+      ctx.strokeStyle = '#F8FAFC';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      if (pose === 'celebrate') {
+        const wave = Math.sin(t * 5) * 4;
+        ctx.moveTo(x, shoulderY + 3);
+        ctx.lineTo(x - 13, shoulderY - 10 + wave);
+        ctx.moveTo(x, shoulderY + 3);
+        ctx.lineTo(x + 13, shoulderY - 12 - wave);
+      } else if (pose === 'direct' || pose === 'research') {
+        const point = Math.sin(t * 3.5) * 3;
+        ctx.moveTo(x, shoulderY + 3);
+        ctx.lineTo(x - 10, shoulderY + 12);
+        ctx.moveTo(x, shoulderY + 3);
+        ctx.lineTo(x + 16, shoulderY - 4 + point);
+      } else if (pose === 'vibe') {
+        const nod = Math.sin(t * 4) * 3;
+        ctx.moveTo(x, shoulderY + 3);
+        ctx.lineTo(x - 11, shoulderY + 9 + nod);
+        ctx.moveTo(x, shoulderY + 3);
+        ctx.lineTo(x + 12, shoulderY + 6 - nod);
+      } else {
+        const swing = pose === 'run' ? Math.cos(t * 7) * 9 : Math.sin(t * 4) * 4;
+        ctx.moveTo(x, shoulderY + 3);
+        ctx.lineTo(x - 10 - swing, shoulderY + 12);
+        ctx.moveTo(x, shoulderY + 3);
+        ctx.lineTo(x + 10 + swing, shoulderY + 12);
+      }
+      ctx.stroke();
+
+      // Head + glowing accent visor/headband
+      ctx.fillStyle = '#0B101B';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(x, headY, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Accent visor/headband matching section color
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, headY - 2);
+      ctx.lineTo(x + 7, headY - 2);
+      ctx.stroke();
+    };
+
     const drawLoop = (now: number) => {
       const t = (now - start) / 1000;
       const w = canvas.width;
@@ -78,143 +172,119 @@ const SectionSpritePreview: React.FC<{ zoneId: GameZoneId; glowColor: string }> 
 
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle dark stage gradient
+      // Deep stage background
       const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, '#0B1221');
-      bg.addColorStop(1, '#121B2E');
+      bg.addColorStop(0, '#070B14');
+      bg.addColorStop(1, '#111827');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Ambient floor grid line
-      ctx.strokeStyle = `${glowColor}33`;
+      // 2.5D Isometric Floor Grid
+      ctx.strokeStyle = `${glowColor}2B`;
       ctx.lineWidth = 1;
+      const floorY = h - 38;
+      for (let i = -4; i <= 6; i++) {
+        const sx = i * 36 + ((t * 16) % 36);
+        ctx.beginPath();
+        ctx.moveTo(sx, floorY);
+        ctx.lineTo(sx - 44, h);
+        ctx.stroke();
+      }
       ctx.beginPath();
-      ctx.moveTo(0, h - 18);
-      ctx.lineTo(w, h - 18);
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(w, floorY);
       ctx.stroke();
 
-      if (zoneId === 'arcade') {
-        // 2D Pixel Runner / Foxfire Sprite + Floating Coins
-        const heroX = 36 + ((t * 42) % (w - 56));
-        const bob = Math.abs(Math.sin(t * 7)) * 6;
-        const hy = h - 22 - bob;
-
-        // Pixel hero sprite (cap + tunic + boots)
-        ctx.fillStyle = '#F59E0B';
-        ctx.fillRect(heroX - 6, hy - 22, 12, 8); // Head
-        ctx.fillStyle = '#E0483E';
-        ctx.fillRect(heroX - 7, hy - 24, 14, 4); // Headband
-        ctx.fillStyle = '#38BDF8';
-        ctx.fillRect(heroX - 6, hy - 14, 12, 9); // Tunic
-        ctx.fillStyle = '#FEF3C7';
-        ctx.fillRect(heroX - 5 + Math.sin(t * 14) * 2, hy - 5, 4, 5); // Left leg
-        ctx.fillRect(heroX + 1 - Math.sin(t * 14) * 2, hy - 5, 4, 5); // Right leg
-
-        // Floating pixel coins
-        for (let c = 0; c < 3; c++) {
-          const cx = 48 + c * 54;
-          const cy = 28 + Math.sin(t * 4 + c) * 4;
-          ctx.fillStyle = '#FBBF24';
-          ctx.fillRect(cx - 4, cy - 5, 8, 10);
-          ctx.fillStyle = '#FEF3C7';
-          ctx.fillRect(cx - 2, cy - 3, 2, 6);
-        }
-      } else if (zoneId === 'vault') {
-        // 2D Cinema Film Strip + Animated Audio/Video EQ Sprites
+      if (zoneId === 'vault') {
+        // Stickfigure Director + Animated Cinema Timeline Screen
         ctx.fillStyle = '#1E293B';
-        ctx.fillRect(14, 14, w - 28, h - 36);
-        // Moving film sprocket holes
-        const offset = (t * 28) % 16;
+        ctx.fillRect(w - 134, 22, 112, 68);
         ctx.fillStyle = '#090D16';
-        for (let x = 18 - offset; x < w - 20; x += 16) {
-          if (x > 14 && x < w - 22) {
-            ctx.fillRect(x, 16, 6, 4);
-            ctx.fillRect(x, h - 28, 6, 4);
-          }
-        }
-        // Animated EQ bars
-        for (let b = 0; b < 9; b++) {
-          const bh = 8 + Math.abs(Math.sin(t * 5 + b * 0.7)) * 28;
+        ctx.fillRect(w - 128, 28, 100, 56);
+        for (let b = 0; b < 7; b++) {
+          const bh = 10 + Math.abs(Math.sin(t * 4.5 + b * 0.7)) * 32;
           ctx.fillStyle = b % 2 === 0 ? '#F43F5E' : '#F59E0B';
-          ctx.fillRect(30 + b * 16, h - 32 - bh, 10, bh);
+          ctx.fillRect(w - 122 + b * 13, 80 - bh, 8, bh);
         }
-      } else if (zoneId === 'projects') {
-        // 2D Holographic AI Core + Orbiting App Satellites
-        const cx = w / 2;
-        const cy = h / 2 - 4;
-        const pulse = 1 + Math.sin(t * 3) * 0.1;
-        ctx.fillStyle = '#0891B2';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 16 * pulse, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#67E8F9';
-        ctx.fillRect(cx - 6, cy - 6, 12, 12);
-
-        for (let s = 0; s < 4; s++) {
-          const ang = t * 1.6 + (s * Math.PI) / 2;
-          const sx = cx + Math.cos(ang) * 44;
-          const sy = cy + Math.sin(ang) * 20;
-          ctx.fillStyle = s % 2 === 0 ? '#22D3EE' : '#A855F7';
-          ctx.fillRect(sx - 4, sy - 4, 8, 8);
+        drawStickFigure25D(68, h - 18, t, glowColor, 'direct');
+      } else if (zoneId === 'arcade') {
+        // Stickfigure Runner + Floating Coins & Pixel Arcade
+        const runnerX = 48 + ((t * 46) % (w - 96));
+        for (let c = 0; c < 3; c++) {
+          const cx = 64 + c * 62;
+          const cy = 34 + Math.sin(t * 4 + c) * 5;
+          ctx.fillStyle = '#FBBF24';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+          ctx.fill();
         }
+        drawStickFigure25D(runnerX, h - 18, t, glowColor, 'run');
       } else if (zoneId === 'academy') {
-        // 2D Career Trophy + Rising Achievement Stars
-        const cx = w / 2;
+        // Stickfigure Graduate + Floating Trophy & Rising Stars
+        const cx = w - 74;
         const bob = Math.sin(t * 2.5) * 3;
         ctx.fillStyle = '#F59E0B';
-        ctx.fillRect(cx - 12, 30 + bob, 24, 18);
-        ctx.fillRect(cx - 4, 48 + bob, 8, 12);
-        ctx.fillRect(cx - 14, 60 + bob, 28, 6);
+        ctx.fillRect(cx - 12, 42 + bob, 24, 18);
+        ctx.fillRect(cx - 4, 60 + bob, 8, 12);
+        ctx.fillRect(cx - 14, 72 + bob, 28, 6);
         for (let i = 0; i < 5; i++) {
-          const sy = ((h - 24 - ((t * 24 + i * 20) % 64)) + 64) % 64 + 10;
-          const sx = 28 + i * 34;
+          const sy = ((h - 24 - ((t * 24 + i * 20) % 72)) + 72) % 72 + 12;
           ctx.fillStyle = '#10B981';
-          ctx.fillRect(sx, sy, 5, 5);
+          ctx.fillRect(36 + i * 44, sy, 5, 5);
         }
-      } else if (zoneId === 'shipyard') {
-        // 2D Automated Pipeline Nodes + Moving Data Packets
-        const nodes = [32, w / 2, w - 32];
-        ctx.strokeStyle = '#38BDF8';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(nodes[0], h / 2 - 4);
-        ctx.lineTo(nodes[2], h / 2 - 4);
-        ctx.stroke();
-
-        nodes.forEach((nx, i) => {
-          ctx.fillStyle = i === 1 ? '#0284C7' : '#1E293B';
-          ctx.fillRect(nx - 10, h / 2 - 14, 20, 20);
-          ctx.strokeStyle = '#38BDF8';
-          ctx.strokeRect(nx - 10, h / 2 - 14, 20, 20);
-        });
-        const pktX = nodes[0] + ((t * 70) % (nodes[2] - nodes[0]));
-        ctx.fillStyle = '#FDE68A';
-        ctx.fillRect(pktX - 4, h / 2 - 8, 8, 8);
-      } else {
-        // 'lounge': 2D Spinning Vinyl Record + Floating Music Notes
-        const cx = 56;
-        const cy = h / 2 - 4;
+        drawStickFigure25D(76, h - 18, t, glowColor, 'celebrate');
+      } else if (zoneId === 'lounge') {
+        // Stickfigure Vibing beside Spinning Vinyl + Notes
+        const vx = w - 72;
+        const vy = 62;
         ctx.fillStyle = '#1E1B4B';
         ctx.beginPath();
-        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.arc(vx, vy, 24, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#A855F7';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(cx, cy, 14, t * 3, t * 3 + Math.PI);
+        ctx.arc(vx, vy, 15, t * 3, t * 3 + Math.PI);
         ctx.stroke();
         ctx.fillStyle = '#F59E0B';
         ctx.beginPath();
-        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+        ctx.arc(vx, vy, 5, 0, Math.PI * 2);
         ctx.fill();
-
-        for (let n = 0; n < 4; n++) {
-          const ny = 60 - ((t * 22 + n * 16) % 48);
-          const nx = 104 + n * 20 + Math.sin(t * 3 + n) * 4;
-          ctx.fillStyle = n % 2 === 0 ? '#C084FC' : '#FDE68A';
-          ctx.fillRect(nx, ny, 4, 8);
-          ctx.fillRect(nx, ny, 7, 3);
+        drawStickFigure25D(74, h - 18, t, glowColor, 'vibe');
+      } else if (zoneId === 'shipyard') {
+        // Stickfigure Engineer + Pipeline Nodes & Data Packet
+        const yMid = 48;
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(118, yMid);
+        ctx.lineTo(w - 28, yMid);
+        ctx.stroke();
+        [118, 176, w - 28].forEach((nx) => {
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(nx - 9, yMid - 9, 18, 18);
+          ctx.strokeRect(nx - 9, yMid - 9, 18, 18);
+        });
+        const pktX = 118 + ((t * 58) % (w - 146));
+        ctx.fillStyle = '#FDE68A';
+        ctx.fillRect(pktX - 4, yMid - 4, 8, 8);
+        drawStickFigure25D(62, h - 18, t, glowColor, 'code');
+      } else {
+        // 'projects': Stickfigure Researcher + Holographic AI Core
+        const cx = w - 76;
+        const cy = 54 + Math.sin(t * 2.5) * 4;
+        ctx.fillStyle = '#0891B2';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#67E8F9';
+        ctx.fillRect(cx - 6, cy - 6, 12, 12);
+        for (let s = 0; s < 3; s++) {
+          const ang = t * 1.8 + (s * Math.PI * 2) / 3;
+          ctx.fillStyle = s === 0 ? '#A855F7' : '#22D3EE';
+          ctx.fillRect(cx + Math.cos(ang) * 30 - 3, cy + Math.sin(ang) * 14 - 3, 6, 6);
         }
+        drawStickFigure25D(72, h - 18, t, glowColor, 'research');
       }
 
       animId = requestAnimationFrame(drawLoop);
