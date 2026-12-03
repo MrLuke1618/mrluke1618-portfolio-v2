@@ -389,22 +389,25 @@
     {
       "id": "youtube-launchpad",
       "wing": "growth-ops",
+      "pipeline": "A",
       "title": "YouTube Launchpad",
-      "tagline": "Video launch & growth planner built for Avada Marketing",
-      "status": "upgrading",
+      "tagline": "2027 Gamified Video Launch & Retention Strategy Studio",
+      "status": "live",
       "featured": false,
       "tech": [
         "React 19",
         "TypeScript",
         "Gemini",
-        "Video Growth"
+        "Recharts",
+        "Dual Handoff"
       ],
       "highlights": [
-        "Hook-to-CTA launch checklist and retention planner",
-        "Instant interactive demo + BYOK Gemini mode"
+        "12-module YouTube strategy cockpit: Video Brief, Retention Audit, Thumbnail A/B & Funnel Mapper",
+        "Dual AI Mode (BYOK Gemini + Zero-Key Demo) with #handoff= & .mission.json pipeline sync"
       ],
       "githubUrl": "https://github.com/MrLuke1618/youtube-launchpad",
-      "liveUrl": "",
+      "liveUrl": "https://youtube-launchpad.pages.dev/",
+      "cloudflareUrl": "https://youtube-launchpad.pages.dev/",
       "pos": {
         "x": -650,
         "y": 340
