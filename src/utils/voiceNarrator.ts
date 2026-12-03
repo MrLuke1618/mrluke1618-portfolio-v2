@@ -20,12 +20,12 @@ export const CLIP_SCRIPTS: Record<VoiceClipId, { en: string; vi: string }> = {
     vi: 'Phòng Lab Dự Án AI với 17 ứng dụng AI chuẩn 2026 kèm bản chạy thử trực tiếp.',
   },
   academy: {
-    en: "Career and Certificates Tower: 10 career roles (2018–Present), DCU Master's Honours, IELTS 7.5, and TOEIC 960.",
-    vi: 'Tháp Sự Nghiệp và Chứng Chỉ: 10 cột mốc công việc (2018–Hiện tại), Thạc sĩ DCU, IELTS 7.5 và TOEIC 960.',
+    en: "Career and Certificates Tower: 10 career roles from 2018 to Present, DCU Master's Honours, IELTS 7.5, and TOEIC 960.",
+    vi: 'Tháp Sự Nghiệp và Chứng Chỉ: 10 cột mốc công việc từ 2018 đến hiện tại, Thạc sĩ DCU, IELTS 7.5 và TOEIC 960.',
   },
   shipyard: {
-    en: 'AI Workflows and Stack: autonomous agentic pipelines, Python/FFmpeg automation, and CLI emulators.',
-    vi: 'Quy Trình AI và Công Nghệ với pipeline Python/FFmpeg tự động hóa và trình giả lập CLI.',
+    en: 'AI Workflows and Stack: autonomous agentic pipelines, Python and FFmpeg automation, and CLI emulators.',
+    vi: 'Quy Trình AI và Công Nghệ với pipeline Python và FFmpeg tự động hóa cùng trình giả lập CLI.',
   },
   lounge: {
     en: 'Lo-Fi Lounge and Contact Hub: 20-song multi-instrument Web Audio synth, Pomodoro, and direct links.',
