@@ -75,19 +75,37 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
       enteredFullscreenRef.current = false;
       return;
     }
+    const exitPlayingGame = () => {
+      setPlayingGame(null);
+      if (document.pointerLockElement) {
+        try { document.exitPointerLock?.(); } catch {}
+      }
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
     const handleF10 = (e: KeyboardEvent) => {
       if (e.key === 'F10') {
         e.preventDefault();
         e.stopPropagation();
-        setPlayingGame(null);
-        if (document.fullscreenElement) {
-          document.exitFullscreen?.().catch(() => {});
-        }
+        exitPlayingGame();
       }
     };
+    const handleExitMessage = (e: MessageEvent) => {
+      if (e.data?.type !== 'PORTFOLIO_EXIT_GAME') return;
+      try {
+        const expectedOrigin = new URL(playingGame.liveUrl).origin;
+        if (e.origin !== expectedOrigin) return;
+      } catch {
+        return;
+      }
+      exitPlayingGame();
+    };
     window.addEventListener('keydown', handleF10, { capture: true });
+    window.addEventListener('message', handleExitMessage);
     return () => {
       window.removeEventListener('keydown', handleF10, { capture: true });
+      window.removeEventListener('message', handleExitMessage);
     };
   }, [playingGame]);
 
