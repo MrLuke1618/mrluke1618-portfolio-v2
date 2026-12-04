@@ -29,22 +29,22 @@ export const GAME_ZONES: GameZone[] = [
     id: 'arcade',
     titleEn: 'AI Games Arena',
     titleVi: 'Đấu Trường Game AI',
-    subtitleEn: 'Google Playground AI Games (Midnight Express) & 10 Playable Retro Games',
-    subtitleVi: 'Game AI Google Playground (Midnight Express) & 10 Game Retro Chơi Ngay',
+    subtitleEn: 'Playable Google Playground AI Browser Games & Devlog Showcase',
+    subtitleVi: 'Kho Game AI Trình Duyệt Google Playground & Video Devlog',
     iconName: 'Gamepad2',
     color: 'from-amber-500 to-orange-700',
     glowColor: '#F59E0B',
     mapX: 28,
     mapY: 22,
-    dialogueIntroEn: 'Welcome to Distant Planet Beta: The Retro Arcade Hub. Play all 10 browser games with live kinetic video motion graphics, inspect source mechanics, or launch live production web apps.',
-    dialogueIntroVi: 'Chào mừng tới Hành tinh Beta: Trung tâm Retro Arcade. Trải nghiệm 10 tựa game với chuyển động kinetic video, hướng dẫn tương tác và các ứng dụng web thực tế.',
+    dialogueIntroEn: 'Welcome to the AI Games Arena. Launch any of our 7 playable Google Playground AI browser games directly in the portfolio, inspect source mechanics, or watch devlog gameplay.',
+    dialogueIntroVi: 'Chào mừng tới Đấu Trường Game AI. Trải nghiệm trực tiếp 7 tựa game trình duyệt Google Playground AI ngay trong danh mục, xem cơ chế nguồn hoặc theo dõi video gameplay.',
     recommendedQueriesEn: [
-      'Tell me about the 10-Game Retro Arcade Planet',
+      'Tell me about your Google Playground AI Games',
       'Tell me about the Shopify Growth Video Idea Generator',
       'What is Content Compass and how does it analyze trends?'
     ],
     recommendedQueriesVi: [
-      'Giới thiệu về Hành Tinh 10 Game Retro Arcade',
+      'Giới thiệu về các tựa game AI Google Playground',
       'Giới thiệu công cụ Shopify Growth Video Idea Generator',
       'Ứng dụng Content Compass phân tích xu hướng thế nào?'
     ]
@@ -216,7 +216,7 @@ export const SKILL_TREE_DATA: SkillTreeNode[] = [
     masteryPercent: 86,
     descriptionEn: 'Creating playable video games with AI—narrative state machines, procedural Canvas/WebGL visuals, and VO-synced cutscenes.',
     descriptionVi: 'Sáng tạo game AI hoàn chỉnh—máy trạng thái cốt truyện, đồ họa Canvas/WebGL lập trình thuần và cắt cảnh đồng bộ giọng đọc.',
-    highlightProjects: ['Midnight Express: Trans-Siberian', 'Football: Fantastic FCs', '10-Game Retro Arcade'],
+    highlightProjects: ['Midnight Express: Trans-Siberian', 'Football: Fantastic FCs', 'Ready, Soldier'],
     iconName: 'Gamepad2'
   },
   {

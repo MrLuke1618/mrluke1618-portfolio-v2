@@ -31,7 +31,7 @@ Hoang Cao Minh's Profile:
   10. Lotus Media (Oct 2018 – Jan 2022): Senior Video Editor (Full Time). Grew main YouTube channel from 1,000 to 72,000+ subscribers (+7,100%).
 - 6 Portfolio Sections:
   1. YouTube Cinema & Video Vault: 72,000+ subscriber growth, 550+ automated studio videos, Python + Hyperframes + Concat pipelines.
-  2. AI Games Arena: 6 Google Playground AI Browser Games — Midnight Express: Trans-Siberian (20-episode Art Deco noir RPG), Football: Fantastic FCs (398 clubs procedural sports RPG), Last Shift Protocol (50-worker survival RPG), Necrogenesis: Zero Hour (isometric bio-horror shooter), Foxfire '95 (2.5D raycaster shrine FPS), Isekai Defenders (10-chapter anime tower defense RPG) — plus 10 playable retro web apps.
+  2. AI Games Arena: 7 Google Playground AI Browser Games — Midnight Express: Trans-Siberian (20-episode Art Deco noir RPG), Football: Fantastic FCs (398 clubs procedural sports RPG), Last Shift Protocol (50-worker survival RPG), Necrogenesis: Zero Hour (isometric bio-horror shooter), Foxfire '95 (2.5D raycaster shrine FPS), Isekai Defenders (10-chapter anime tower defense RPG), and Ready, Soldier (3D tactical military FPS).
   3. Career & Certificates Tower: Complete 10-role CV timeline, DCU M.Sc., PTIT B.Tech, IELTS 7.5, TOEIC 960.
   4. Lo-Fi Lounge & Contact Hub: Real-time Web Audio procedural lo-fi synth (5 moods) and direct contact links.
   5. AI Workflows & Stack: Headless Python/FFmpeg/Whisper/SQLite WAL pipelines, Flow AI Pro CDP bridge, Antigravity IDE, Claude Code, Codex.
@@ -110,16 +110,16 @@ const FALLBACK_KNOWLEDGE: Record<string, { en: string; vi: string }> = {
     vi: "Trình phát Lo-Fi sử dụng trực tiếp Web Audio API của trình duyệt với 5 thể loại âm thanh (Late Night, Retro Elevator, Cyberpunk Rain, Binaural Beats, Chillhop) kèm thanh gạt chỉnh tiếng đĩa than, BPM và reverb."
   },
   arcade: {
-    en: "Distant Planet Beta hosts our 10-Game Retro Arcade Planet with playable browser games: Neural-Snake, Memory Core, Cyber-Pong, Neon-Tetris, Pixel-Jump, Cipher-Break, Grid-Racer, Reactor-Core, Void-Breaker, and Tic-Tac-Quantum—each with live Kinetic Motion Video Thumbnails.",
-    vi: "Hành tinh Beta quy tụ 10 tựa game Retro Arcade: Neural-Snake, Memory Core, Cyber-Pong, Neon-Tetris, Pixel-Jump, Cipher-Break, Grid-Racer, Reactor-Core, Void-Breaker và Tic-Tac-Quantum—mỗi game đều có thumbnail video kinetic chuyển động trực tiếp."
+    en: "AI Games Arena hosts 7 playable Google Playground AI browser games: Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, and Ready, Soldier.",
+    vi: "Đấu Trường Game AI quy tụ 7 tựa game trình duyệt Google Playground: Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders và Ready, Soldier."
   },
   shipyard: {
     en: "The AntiGravity & Code Shipyard showcases autonomous agentic workflows (AntiGravity IDE, Claude Code, Codex), antigravity.yaml manifests, interactive CLI emulators, and headless video rendering.",
     vi: "Trạm AntiGravity & Code Shipyard trình diễn quy trình agentic tự động (AntiGravity IDE, Claude Code, Codex), file antigravity.yaml, trình giả lập CLI và dựng video không giao diện."
   },
   playground: {
-    en: "In AI Games Arena, Hoang built 6 playable Google Playground AI browser games—Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, and Isekai Defenders—all live on GitHub Pages & Cloudflare Pages, plus 10 retro apps.",
-    vi: "Tại Đấu Trường Game AI, Hoàng đã phát triển 6 game trình duyệt Google Playground: Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95 và Isekai Defenders (chạy trực tiếp trên GitHub Pages & Cloudflare), cùng 10 ứng dụng retro."
+    en: "In AI Games Arena, Hoang built 7 playable Google Playground AI browser games—Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, and Ready, Soldier—all live on GitHub Pages & Cloudflare Pages.",
+    vi: "Tại Đấu Trường Game AI, Hoàng đã phát triển 7 game trình duyệt Google Playground: Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders và Ready, Soldier (chạy trực tiếp trên GitHub Pages & Cloudflare)."
   },
   career: {
     en: "Hoang's 10-role career spans 2018–Present: @luke1618gamer Automated YouTube Studio (550+ videos, SQLite WAL), Chuyên Education Center, Deviation Lab, Duong Linh Group, Avada Commerce, TB Group (400+ articles), Cryptoday Vietnam (1,000+ articles), ECI Holdings (52 videos), Pinetree Securities, and Lotus Media (72k+ subscribers).",

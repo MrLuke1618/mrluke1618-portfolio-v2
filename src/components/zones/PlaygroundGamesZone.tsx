@@ -5,7 +5,6 @@ import catalogRaw from '../../data/projects.json';
 import { TradingCardItem } from '../../types/game';
 import { sound } from '../../constants/soundEffects';
 import { LiveDioramaCard } from '../common/LiveDioramaCard';
-import { ArcadeProjectZone } from './ArcadeProjectZone';
 import { getAiMenuButtonClass } from '../../utils/hudTokens';
 
 interface PlaygroundGamesZoneProps {
@@ -60,8 +59,8 @@ const PLAYGROUND_PLAYLIST_VIDEOS: PlaylistVideoItem[] = [
   },
 ];
 
-export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpenCard, language }) => {
-  const [tab, setTab] = useState<'playground' | 'videos' | 'retro'>('playground');
+export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ language }) => {
+  const [tab, setTab] = useState<'playground' | 'videos'>('playground');
   const [activeGameIdx, setActiveGameIdx] = useState<number>(0);
   const [activeVideoIdx, setActiveVideoIdx] = useState<number>(0);
   const [playingGame, setPlayingGame] = useState<CatalogProject | null>(null);
@@ -128,8 +127,8 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
           </div>
           <h2 className="text-lg font-extrabold text-white">
             {language === 'en'
-              ? 'Google Playground AI Games & Retro Arcade'
-              : 'Game AI Playground & Kho Game Retro'}
+              ? 'Google Playground AI Games'
+              : 'Game AI Google Playground'}
           </h2>
         </div>
 
@@ -155,16 +154,6 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
           >
             <Youtube className="h-3.5 w-3.5" />
             <span>{language === 'en' ? 'Gameplay Videos' : 'Video Gameplay'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('retro');
-              setPlayingGame(null);
-            }}
-            className={getAiMenuButtonClass(tab === 'retro', 'violet')}
-          >
-            <span>{language === 'en' ? 'Web Apps' : 'Ứng dụng Web'}</span>
           </button>
         </div>
       </div>
@@ -420,7 +409,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
             </div>
           </div>
         </div>
-      ) : tab === 'videos' ? (
+      ) : (
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden lg:grid-cols-12">
           {/* Left (8 cols): Strict 16:9 Widescreen Player Container so thumbnails/video never crop */}
           <div className="flex min-h-0 flex-col justify-center overflow-hidden rounded-2xl border border-[#1E293B] bg-[#05070B] p-2 lg:col-span-8">
@@ -517,10 +506,6 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
-        </div>
-      ) : (
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <ArcadeProjectZone onOpenCard={onOpenCard} language={language} />
         </div>
       )}
     </div>
