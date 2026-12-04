@@ -76,24 +76,19 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
       enteredFullscreenRef.current = false;
       return;
     }
-    const handleFsChange = () => {
-      if (document.fullscreenElement) {
-        enteredFullscreenRef.current = true;
-      } else if (enteredFullscreenRef.current) {
-        enteredFullscreenRef.current = false;
+    const handleF11 = (e: KeyboardEvent) => {
+      if (e.key === 'F11') {
+        e.preventDefault();
+        e.stopPropagation();
         setPlayingGame(null);
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
       }
     };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.fullscreenElement) {
-        setPlayingGame(null);
-      }
-    };
-    document.addEventListener('fullscreenchange', handleFsChange);
-    window.addEventListener('keydown', handleEsc);
+    window.addEventListener('keydown', handleF11, { capture: true });
     return () => {
-      document.removeEventListener('fullscreenchange', handleFsChange);
-      window.removeEventListener('keydown', handleEsc);
+      window.removeEventListener('keydown', handleF11, { capture: true });
     };
   }, [playingGame]);
 
@@ -101,9 +96,6 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
     if (!game.liveUrl) return;
     sound.playBip(820, 0.06);
     setPlayingGame(game);
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    }
   };
 
   const handlePrevGame = () => {
@@ -180,8 +172,22 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
       {tab === 'playground' && playingGame && typeof document !== 'undefined' && createPortal(
         <div
           ref={stageContainerRef}
+          data-playing-game="true"
           className="fixed inset-0 z-[120] bg-black"
         >
+          <button
+            type="button"
+            onClick={() => {
+              sound.playBip(540, 0.05);
+              setPlayingGame(null);
+              if (document.fullscreenElement) {
+                document.exitFullscreen?.().catch(() => {});
+              }
+            }}
+            className="fixed right-3 top-3 z-[130] rounded-lg border border-amber-500/50 bg-[#090D16]/85 px-3 py-1.5 font-mono text-[11px] font-bold text-[#FDE68A] backdrop-blur-sm transition hover:border-[#F59E0B] hover:bg-[#F59E0B] hover:text-[#090D16]"
+          >
+            {language === 'en' ? '[F11] Exit Game' : '[F11] Thoát Game'}
+          </button>
           <iframe
             src={playingGame.liveUrl}
             title={playingGame.title}
@@ -361,6 +367,11 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                     {t}
                   </span>
                 ))}
+              </div>
+              <div className="rounded-lg border border-sky-500/30 bg-sky-950/35 px-3 py-1.5 font-mono text-[11px] text-sky-200">
+                {language === 'en'
+                  ? 'Controls: Press [F11] to quit game & return ([Esc] pauses inside games).'
+                  : 'Điều khiển: Nhấn [F11] để thoát game về Sảnh ([Esc] để tạm dừng trong game).'}
               </div>
             </div>
 

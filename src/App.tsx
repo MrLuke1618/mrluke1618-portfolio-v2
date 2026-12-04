@@ -91,6 +91,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (document.querySelector('[data-playing-game="true"]')) return;
         if (activeModalCard) setActiveModalCard(null);
         else if (activeEasterEgg) setActiveEasterEgg(null);
         else if (isAIDrawerOpen) setIsAIDrawerOpen(false);
