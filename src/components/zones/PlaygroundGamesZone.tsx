@@ -76,8 +76,8 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
       enteredFullscreenRef.current = false;
       return;
     }
-    const handleF11 = (e: KeyboardEvent) => {
-      if (e.key === 'F11') {
+    const handleF10 = (e: KeyboardEvent) => {
+      if (e.key === 'F10') {
         e.preventDefault();
         e.stopPropagation();
         setPlayingGame(null);
@@ -86,9 +86,9 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
         }
       }
     };
-    window.addEventListener('keydown', handleF11, { capture: true });
+    window.addEventListener('keydown', handleF10, { capture: true });
     return () => {
-      window.removeEventListener('keydown', handleF11, { capture: true });
+      window.removeEventListener('keydown', handleF10, { capture: true });
     };
   }, [playingGame]);
 
@@ -175,19 +175,6 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
           data-playing-game="true"
           className="fixed inset-0 z-[120] bg-black"
         >
-          <button
-            type="button"
-            onClick={() => {
-              sound.playBip(540, 0.05);
-              setPlayingGame(null);
-              if (document.fullscreenElement) {
-                document.exitFullscreen?.().catch(() => {});
-              }
-            }}
-            className="fixed right-3 top-3 z-[130] rounded-lg border border-amber-500/50 bg-[#090D16]/85 px-3 py-1.5 font-mono text-[11px] font-bold text-[#FDE68A] backdrop-blur-sm transition hover:border-[#F59E0B] hover:bg-[#F59E0B] hover:text-[#090D16]"
-          >
-            {language === 'en' ? '[F11] Exit Game' : '[F11] Thoát Game'}
-          </button>
           <iframe
             src={playingGame.liveUrl}
             title={playingGame.title}
@@ -235,9 +222,14 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
                   </span>
                   <div className="flex items-center gap-1.5">
                     {activeGame.liveUrl && (
-                      <span className="rounded-md bg-[#F59E0B] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#090D16] shadow">
-                        LIVE
-                      </span>
+                      <>
+                        <span className="rounded-md border border-sky-400/40 bg-[#090D16]/85 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-200 backdrop-blur-sm">
+                          {language === 'en' ? '[F10] EXIT GAME' : '[F10] THOÁT GAME'}
+                        </span>
+                        <span className="rounded-md bg-[#F59E0B] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#090D16] shadow">
+                          LIVE
+                        </span>
+                      </>
                     )}
                     <span className="rounded-md border border-white/20 bg-[#090D16]/85 px-2 py-0.5 font-mono text-[10px] font-bold text-[#F8FAFC] backdrop-blur-sm">
                       CODE
@@ -370,8 +362,8 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ onOpen
               </div>
               <div className="rounded-lg border border-sky-500/30 bg-sky-950/35 px-3 py-1.5 font-mono text-[11px] text-sky-200">
                 {language === 'en'
-                  ? 'Controls: Press [F11] to quit game & return ([Esc] pauses inside games).'
-                  : 'Điều khiển: Nhấn [F11] để thoát game về Sảnh ([Esc] để tạm dừng trong game).'}
+                  ? 'Controls: Press [F10] to exit game & return ([Esc] pauses inside games).'
+                  : 'Điều khiển: Nhấn [F10] để thoát game về Sảnh ([Esc] để tạm dừng trong game).'}
               </div>
             </div>
 
