@@ -329,6 +329,36 @@
       }
     },
     {
+      "id": "ready-soldier",
+      "wing": "ai-games",
+      "title": "Ready, Soldier",
+      "tagline": "3D Tactical Military FPS with Dual-Render PiP Scopes & Parkour",
+      "synopsis": "Deploy as Vanguard-01 across Campaign, Endless Horde, or the voice-guided Bootcamp Tutorial. Breach four walled, multi-stage military installations with 5 customizable firearms, real 3D Picture-in-Picture optical scopes, destructible cover, articulated 3D ragdolls, and 4 pursuing HVT Commanders.",
+      "status": "playable",
+      "featured": true,
+      "tech": [
+        "React 18",
+        "TypeScript",
+        "Three.js",
+        "Web Audio PCM",
+        "Web Speech API"
+      ],
+      "highlights": [
+        "5 customizable firearms with real dual-render PiP 3D scopes (ACOG & 6x/10x Sniper)",
+        "4 multi-section military installations + Endless Horde + voice-guided Bootcamp",
+        "Kinetic parkour, destructible cover/glass, 3D HRTF audio & Blue-Force Tracker radar",
+        "Live static build deployed on Cloudflare Pages & GitHub"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/ready-soldier",
+      "liveUrl": "https://ready-soldier.pages.dev/",
+      "cloudflareUrl": "https://ready-soldier.pages.dev/",
+      "previewImage": "/previews/ready-soldier.jpg",
+      "pos": {
+        "x": -450,
+        "y": -170
+      }
+    },
+    {
       "id": "Major-Project-WebGL",
       "wing": "creator-lab",
       "title": "Major Project WebGL",

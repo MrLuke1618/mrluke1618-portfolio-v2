@@ -754,6 +754,19 @@ export const TRADING_CARDS: TradingCardItem[] = [
     featured: true
   },
   {
+    id: 'card-ready-soldier',
+    title: 'Ready, Soldier (Playable)',
+    categoryEn: '3D Tactical Military FPS',
+    categoryVi: 'Game FPS Quân Sự 3D',
+    type: 'demo',
+    url: 'https://ready-soldier.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', 'Three.js 3D', 'PiP Scopes', 'Tactical FPS'],
+    descriptionEn: 'Three.js 3D tactical military FPS featuring 5 customizable weapons with dual-render PiP 3D scopes, parkour, destructible cover, 4 installations, Endless Horde, and a voice-guided Bootcamp.',
+    descriptionVi: 'Game bắn súng chiến thuật 3D Three.js với 5 vũ khí tùy chỉnh ống ngắm PiP 3D, parkour, vật cản phá hủy, 4 chiến dịch, chế độ Sinh Tồn và Trại Huấn Luyện lồng tiếng.',
+    featured: true
+  },
+  {
     id: 'card-playground-games-playlist',
     title: 'Google Playground AI Games Showcase',
     categoryEn: 'AI Games Video Playlist',
