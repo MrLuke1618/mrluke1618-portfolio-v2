@@ -748,9 +748,9 @@ export const TRADING_CARDS: TradingCardItem[] = [
     type: 'demo',
     url: 'https://isekai-defenders.pages.dev/',
     readTimeEstimate: 'Play in browser',
-    tags: ['Cloudflare Pages', '10 Chapters', '8 Champions', 'Tower Defense'],
-    descriptionEn: '10-chapter tactical anime tower defense RPG featuring 10 tower archetypes, 8 playable champions, and elemental relic synergies.',
-    descriptionVi: 'Game thủ thành anime 10 chương với 10 loại tháp, 8 tướng và hệ thống kết hợp thánh tích nguyên tố.',
+    tags: ['Cloudflare Pages', '10 Chapters', '10 Champions', '13 FMVs'],
+    descriptionEn: '10-chapter tactical anime tower defense RPG featuring 10 tower archetypes, 10 champions with 20 bespoke skills/VFX, 13 live FMV cutscenes, and 50 stages.',
+    descriptionVi: 'Game thủ thành anime 10 chương với 10 loại tháp, 10 tướng (20 kỹ năng/VFX riêng), 13 phim cắt cảnh FMV và 50 màn chơi.',
     featured: true
   },
   {

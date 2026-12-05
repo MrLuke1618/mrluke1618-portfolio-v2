@@ -303,8 +303,8 @@
       "id": "isekai-defenders",
       "wing": "ai-games",
       "title": "Isekai Defenders",
-      "tagline": "10-Chapter Tactical Anime Tower Defense RPG",
-      "synopsis": "When the Ashen Gate fractures, shadow legions pour across ten besieged realms. Deploy arcane towers, command eight distinct fantasy champions across the battlefield, chain elemental relics, and hold the citadel line against escalating boss waves.",
+      "tagline": "10-Chapter Tactical Anime Tower Defense RPG with 10 Champions & 13 FMVs",
+      "synopsis": "When the Ashen Gate fractures, shadow legions pour across ten besieged realms. Deploy 10 muzzle-anchored arcane towers, command 10 fantasy champions with 20 bespoke cel-shaded Active & Ultimate skills, experience 13 live 60 FPS FMV cutscenes with multi-voice narration, and hold the citadel line.",
       "status": "playable",
       "featured": true,
       "tech": [
@@ -315,8 +315,8 @@
         "Web Audio"
       ],
       "highlights": [
-        "10-chapter campaign with 10 tower archetypes & 8 playable champions",
-        "Relic synergies, boss waves, and full tactical world map",
+        "50-stage campaign across 10 chapters, 10 towers & 10 champions (20 skills/VFX)",
+        "13 live 60 FPS FMV cutscenes, multi-voice narration, Training Drill & Endless Rift",
         "Live static build deployed on Cloudflare Pages & GitHub Pages"
       ],
       "githubUrl": "https://github.com/MrLuke1618/isekai-defenders",
