@@ -124,22 +124,22 @@ function draw25DStage(
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, h);
 
-  const horizonY = h - 30;
+  const horizonY = Math.round(h * 0.72);
   const vpX = w / 2;
 
   // Volumetric overhead spotlight cone
-  const coneGrad = ctx.createRadialGradient(vpX, horizonY * 0.55, 6, vpX, horizonY * 0.55, w * 0.55);
-  coneGrad.addColorStop(0, `${accent}1E`);
+  const coneGrad = ctx.createRadialGradient(vpX, horizonY * 0.55, 6, vpX, horizonY * 0.55, w * 0.62);
+  coneGrad.addColorStop(0, `${accent}2C`);
   coneGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = coneGrad;
   ctx.fillRect(0, 0, w, horizonY);
 
   // Subtle depth parallax motes
-  ctx.fillStyle = `${accent}44`;
-  for (let i = 0; i < 10; i++) {
+  ctx.fillStyle = `${accent}55`;
+  for (let i = 0; i < 14; i++) {
     const mx = ((i * 53 + t * (8 + (i % 3) * 4)) % w);
     const my = ((i * 29 + Math.sin(t + i) * 6) % (horizonY - 8));
-    ctx.fillRect(mx, Math.max(4, my), 1.6, 1.6);
+    ctx.fillRect(mx, Math.max(4, my), 1.8, 1.8);
   }
 
   // 2.5D perspective floor plane
@@ -173,7 +173,7 @@ function draw25DStage(
   ctx.fillStyle = accent;
   ctx.fillRect(0, horizonY, w, 1.8);
 
-  return h - 12; // foreground character standing plane
+  return Math.round(h * 0.86); // foreground character standing plane
 }
 
 function drawScene(
@@ -562,66 +562,145 @@ function drawScene(
 
     // === VIDEO VAULT ===
     case 'vault-reel': {
-      for (const rx of [cx - 12, cx + 18]) {
+      // Glowing 16:9 Cinema Screen + Twin Spinning 35mm Reels + Director
+      ctx.fillStyle = '#080D1A';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cx - 26, floorY - 78, 96, 54, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Animated Cinema Frame Bars & Playhead
+      for (let b = 0; b < 5; b++) {
+        const bh = 8 + Math.abs(Math.sin(t * 3.2 + b * 0.9)) * 22;
+        ctx.fillStyle = b % 2 === 0 ? '#A78BFA' : '#FCD34D';
+        ctx.fillRect(cx - 14 + b * 16, floorY - 34 - bh, 10, bh);
+      }
+      // Twin 35mm Reels above projector
+      for (const rx of [cx - 42, cx - 18]) {
         ctx.save();
-        ctx.translate(rx, floorY - 44);
-        ctx.rotate(t * 2.5);
-        ctx.strokeStyle = accent;
+        ctx.translate(rx, floorY - 56);
+        ctx.rotate(t * 2.8);
+        ctx.strokeStyle = '#FCD34D';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, 12, 0, Math.PI * 2);
-        ctx.moveTo(-12, 0);
-        ctx.lineTo(12, 0);
-        ctx.moveTo(0, -12);
-        ctx.lineTo(0, 12);
+        ctx.arc(0, 0, 11, 0, Math.PI * 2);
+        ctx.moveTo(-11, 0);
+        ctx.lineTo(11, 0);
+        ctx.moveTo(0, -11);
+        ctx.lineTo(0, 11);
         ctx.stroke();
         ctx.restore();
       }
-      drawMiniStickman(ctx, cx - 54, floorY, { jersey: '#7C3AED', headphones: true, phase: t * 3 });
+      drawMiniStickman(ctx, cx - 64, floorY, { jersey: '#7C3AED', headphones: true, phase: t * 3, scale: 1.2 });
       break;
     }
 
     case 'vault-playlist': {
+      // Cascading YouTube Storyboard Cards + Hovering Camera Drone
       for (let i = 0; i < 3; i++) {
-        const offset = ((t * 22 + i * 44) % 132) - 44;
+        const offset = Math.sin(t * 1.8 + i * 1.4) * 10;
         ctx.fillStyle = '#0B101B';
-        ctx.strokeStyle = accent;
+        ctx.strokeStyle = i === 1 ? '#FCD34D' : accent;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.roundRect(cx - 18 + offset * 0.5, floorY - 56 + i * 5, 42, 26, 4);
+        ctx.roundRect(cx - 22 + i * 16 + offset * 0.4, floorY - 74 + i * 9, 54, 34, 4);
         ctx.fill();
         ctx.stroke();
+        // Play triangle
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        ctx.moveTo(cx - 2 + i * 16 + offset * 0.4, floorY - 62 + i * 9);
+        ctx.lineTo(cx + 10 + i * 16 + offset * 0.4, floorY - 57 + i * 9);
+        ctx.lineTo(cx - 2 + i * 16 + offset * 0.4, floorY - 52 + i * 9);
+        ctx.closePath();
+        ctx.fill();
       }
-      drawMiniStickman(ctx, cx - 56, floorY, { jersey: '#6D28D9', cheer: true, phase: t * 3 });
+      drawMiniStickman(ctx, cx - 62, floorY, { jersey: '#6D28D9', cheer: true, phase: t * 3, scale: 1.2 });
+      break;
+    }
+
+    case 'vault-veo3': {
+      // Orbiting AI Camera Drone + Style-Lock Reticle Frame
+      const droneX = cx + 18 + Math.cos(t * 2) * 26;
+      const droneY = floorY - 66 + Math.sin(t * 3) * 8;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(cx - 12, floorY - 62, 68, 44);
+      ctx.fillStyle = '#22D3EE33';
+      ctx.fillRect(cx - 12, floorY - 62, 68, 44);
+      // Drone body & scan cone
+      ctx.fillStyle = '#FCD34D';
+      ctx.beginPath();
+      ctx.arc(droneX, droneY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FCD34D66';
+      ctx.beginPath();
+      ctx.moveTo(droneX, droneY);
+      ctx.lineTo(cx + 4, floorY - 40);
+      ctx.lineTo(cx + 40, floorY - 40);
+      ctx.closePath();
+      ctx.stroke();
+      drawMiniStickman(ctx, cx - 56, floorY, { jersey: '#0284C7', glasses: true, phase: t * 3, scale: 1.2 });
+      break;
+    }
+
+    case 'vault-editing': {
+      // Multi-Track Premiere / Color Grading Timeline + Playhead
+      ctx.fillStyle = '#090F1D';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(cx - 20, floorY - 72, 92, 52, 4);
+      ctx.fill();
+      ctx.stroke();
+      const colors = ['#A78BFA', '#34D399', '#F59E0B'];
+      for (let tr = 0; tr < 3; tr++) {
+        ctx.fillStyle = colors[tr];
+        ctx.fillRect(cx - 12, floorY - 62 + tr * 13, 34 + ((tr * 19) % 36), 8);
+        ctx.fillRect(cx + 34, floorY - 62 + tr * 13, 28, 8);
+      }
+      const playX = cx - 14 + ((t * 36) % 78);
+      ctx.strokeStyle = '#F8FAFC';
+      ctx.beginPath();
+      ctx.moveTo(playX, floorY - 70);
+      ctx.lineTo(playX, floorY - 22);
+      ctx.stroke();
+      drawMiniStickman(ctx, cx - 58, floorY, { jersey: '#7C3AED', headphones: true, phase: t * 3, scale: 1.2 });
       break;
     }
 
     case 'vault-drive': {
       ctx.fillStyle = `${accent}33`;
       ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(cx - 22, floorY - 48, 44, 30, 5);
+      ctx.roundRect(cx - 22, floorY - 66, 68, 44, 6);
       ctx.fill();
       ctx.stroke();
-      for (let f = 0; f < 3; f++) {
-        const fy = floorY - 36 - ((t * 24 + f * 14) % 28);
+      for (let f = 0; f < 4; f++) {
+        const fy = floorY - 38 - ((t * 24 + f * 12) % 30);
         ctx.fillStyle = '#FCD34D';
-        ctx.fillRect(cx - 12 + f * 12, fy, 6, 8);
+        ctx.fillRect(cx - 10 + f * 14, fy, 8, 10);
       }
-      drawMiniStickman(ctx, cx - 56, floorY, { jersey: '#7C3AED', phase: t * 3 });
+      drawMiniStickman(ctx, cx - 58, floorY, { jersey: '#7C3AED', phase: t * 3, scale: 1.2 });
       break;
     }
 
     case 'vault-script': {
+      // Animated Typewriter Screenplay Page + Director Clapperboard
       ctx.fillStyle = '#0B101B';
       ctx.strokeStyle = accent;
-      ctx.fillRect(cx - 10, floorY - 62, 56, 46);
-      ctx.strokeRect(cx - 10, floorY - 62, 56, 46);
-      const lines = Math.floor((t * 3) % 4) + 1;
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(cx - 12, floorY - 76, 72, 56);
+      ctx.strokeRect(cx - 12, floorY - 76, 72, 56);
+      const lines = Math.floor((t * 3) % 5) + 1;
       ctx.fillStyle = '#E2E8F0';
       for (let l = 0; l < lines; l++) {
-        ctx.fillRect(cx - 2, floorY - 52 + l * 9, 36 - (l % 2) * 10, 3);
+        ctx.fillRect(cx - 2, floorY - 64 + l * 10, 50 - (l % 2) * 14, 3.5);
       }
-      drawMiniStickman(ctx, cx - 44, floorY, { jersey: '#5B21B6', glasses: true, phase: t * 3 });
+      drawMiniStickman(ctx, cx - 52, floorY, { jersey: '#5B21B6', glasses: true, phase: t * 3, scale: 1.2 });
       break;
     }
 
@@ -895,9 +974,15 @@ export const LiveDioramaCard: React.FC<LiveDioramaCardProps> = ({
         canvas.width = targetW;
         canvas.height = targetH;
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const stageScale = Math.max(
+        1,
+        Math.min(rect.width / 245, rect.height / 132),
+      );
+      const vw = rect.width / stageScale;
+      const vh = rect.height / stageScale;
+      ctx.setTransform(dpr * stageScale, 0, 0, dpr * stageScale, 0, 0);
       const speed = hoveredRef.current ? 1.55 : 1;
-      drawScene(ctx, rect.width, rect.height, sceneId, accent, (now / 1000) * speed);
+      drawScene(ctx, vw, vh, sceneId, accent, (now / 1000) * speed);
       rafId = requestAnimationFrame(render);
     };
     rafId = requestAnimationFrame(render);

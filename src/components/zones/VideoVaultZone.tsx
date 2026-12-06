@@ -111,7 +111,14 @@ export const VideoVaultZone: React.FC<VideoVaultZoneProps> = ({
     },
     ...videoCards.map((c, i) => ({
       id: c.id,
-      sceneId: i === 0 ? 'vault-reel' : i === 1 ? 'vault-playlist' : 'vault-script',
+      sceneId:
+        c.id.includes('veo') || c.tags.includes('VEO3')
+          ? 'vault-veo3'
+          : i % 3 === 0
+            ? 'vault-editing'
+            : i % 3 === 1
+              ? 'vault-playlist'
+              : 'vault-script',
       title: c.title,
       badge: c.type.toUpperCase(),
       categoryEn: c.categoryEn,
