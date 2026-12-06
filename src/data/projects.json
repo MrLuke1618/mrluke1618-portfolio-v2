@@ -344,9 +344,9 @@
         "Web Speech API"
       ],
       "highlights": [
-        "5 customizable firearms with real dual-render PiP 3D scopes (ACOG & 6x/10x Sniper)",
+        "5 customizable firearms with calibrated 3.5x ACOG 3D PiP & 8x/12x Sniper scopes",
+        "Cel-shaded jump-pack thruster beams, 3D rigid-body physics props & ragdolls",
         "4 multi-section military installations + Endless Horde + voice-guided Bootcamp",
-        "Kinetic parkour, destructible cover/glass, 3D HRTF audio & Blue-Force Tracker radar",
         "Live static build deployed on Cloudflare Pages & GitHub"
       ],
       "githubUrl": "https://github.com/MrLuke1618/ready-soldier",
