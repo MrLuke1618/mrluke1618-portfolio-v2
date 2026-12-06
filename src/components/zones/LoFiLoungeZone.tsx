@@ -266,7 +266,7 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
                 <div className="font-mono text-[10px] font-bold text-[#818CF8]">
                   {String(MOOD_ORDER.indexOf(currentMood) + 1).padStart(2, '0')}/{MOOD_ORDER.length} · {language === 'en' ? activeMoodConfig.instrumentLabelEn : activeMoodConfig.instrumentLabelVi} · {bpm} BPM
                 </div>
-                <div className="truncate text-sm font-bold text-[#F8FAFC]">
+                <div className="text-sm font-bold leading-snug break-words text-[#F8FAFC]">
                   {language === 'en' ? activeMoodConfig.nameEn : activeMoodConfig.nameVi}
                 </div>
               </div>
@@ -361,10 +361,10 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
                           : 'border-[#1E293B] bg-[#090D16] text-[#94A3B8] hover:text-white'
                       }`}
                     >
-                      <div className="truncate text-[11px] font-bold">
+                      <div className="text-[11px] font-bold leading-snug break-words">
                         {String(globalIdx + 1).padStart(2, '0')}. {language === 'en' ? cfg.nameEn : cfg.nameVi}
                       </div>
-                      <div className="truncate font-mono text-[11px] opacity-75">
+                      <div className="font-mono text-[11px] leading-snug break-words opacity-75">
                         {language === 'en' ? cfg.instrumentLabelEn : cfg.instrumentLabelVi}
                       </div>
                     </button>

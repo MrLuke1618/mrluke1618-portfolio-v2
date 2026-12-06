@@ -223,10 +223,10 @@ export const AntiGravityShipyardZone: React.FC<AntiGravityShipyardZoneProps> = (
                     </span>
                     {isSelected && <CheckCircle2 className="h-3 w-3 text-[#38BDF8]" />}
                   </div>
-                  <div className="mt-0.5 truncate text-xs font-bold text-[#F8FAFC]">
+                  <div className="mt-0.5 text-xs font-bold leading-snug break-words text-[#F8FAFC]">
                     {language === 'en' ? wf.titleEn : wf.titleVi}
                   </div>
-                  <div className="mt-0.5 truncate text-[10px] text-[#38BDF8]/90">
+                  <div className="mt-0.5 text-[11px] leading-snug break-words text-[#38BDF8]/90">
                     {language === 'en' ? wf.outcomeEn : wf.outcomeVi}
                   </div>
                 </button>

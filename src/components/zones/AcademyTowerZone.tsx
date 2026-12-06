@@ -160,7 +160,7 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
                 </span>
               </div>
 
-              <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -170,25 +170,11 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
                     sound.playBip(620, 0.04);
                   }}
                   aria-label="Previous work experience"
-                  className="shrink-0 rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#8B5CF6] hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5 text-xs font-bold text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>{language === 'en' ? 'Prev' : 'Trước'}</span>
                 </button>
-                <select
-                  aria-label={language === 'en' ? 'Select work experience' : 'Chọn kinh nghiệm'}
-                  value={activeQuest.id}
-                  onChange={(e) => {
-                    setSelectedQuestId(e.target.value);
-                    sound.playTerminalClick();
-                  }}
-                  className="h-8 min-w-0 max-w-[260px] flex-1 cursor-pointer rounded-lg border border-[#334155] bg-[#090D16] px-2.5 text-xs font-semibold text-[#F8FAFC] focus:border-[#8B5CF6] focus:outline-none"
-                >
-                  {QUEST_LOG_DATA.map((q, idx) => (
-                    <option key={q.id} value={q.id} className="bg-[#090D16] text-[#F8FAFC]">
-                      {String(idx + 1).padStart(2, '0')}. {q.company.split('(')[0].trim()} ({language === 'en' ? q.period : (q.periodVi || q.period)})
-                    </option>
-                  ))}
-                </select>
                 <button
                   type="button"
                   onClick={() => {
@@ -198,9 +184,10 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
                     sound.playBip(680, 0.04);
                   }}
                   aria-label="Next work experience"
-                  className="shrink-0 rounded-lg border border-[#1E293B] bg-[#090D16] p-1.5 text-[#94A3B8] transition hover:border-[#8B5CF6] hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5 text-xs font-bold text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <span>{language === 'en' ? 'Next' : 'Sau'}</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
