@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Cpu } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Cpu, ExternalLink, Github, Globe, Monitor } from 'lucide-react';
 import catalogRaw from '../../data/projects.json';
 import { LiveDioramaCard } from '../common/LiveDioramaCard';
 import { isTrustedEcosystemOrigin } from '../../utils/ecosystemXp';
@@ -14,6 +14,7 @@ interface CatalogProject {
   pipeline?: 'A' | 'B' | 'C';
   title: string;
   tagline: string;
+  synopsis?: string;
   status: string;
   featured: boolean;
   tech: string[];
@@ -32,22 +33,30 @@ const APP_WINGS = [
 
 const LAB_PROJECTS = (catalogRaw.projects as CatalogProject[]).filter((p) => p.wing !== 'ai-games');
 
-const PAGE_SIZE = 6;
-
 export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }) => {
   const [filter, setFilter] = useState<'all' | 'creator-lab' | 'growth-ops' | 'language-dojo'>('all');
-  const [page, setPage] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [viewMode, setViewMode] = useState<'live' | 'diorama'>('live');
+
   const shown = filter === 'all' ? LAB_PROJECTS : LAB_PROJECTS.filter((p) => p.wing === filter);
-  const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages - 1);
-  const visibleProjects = shown.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
+  const safeIdx = Math.min(activeIdx, Math.max(0, shown.length - 1));
+  const activeProj = shown[safeIdx] || shown[0];
+
+  const accent =
+    activeProj?.wing === 'creator-lab'
+      ? '#2DD4BF'
+      : activeProj?.wing === 'growth-ops'
+        ? '#34D399'
+        : '#818CF8';
+  const embedUrl = activeProj?.liveUrl || activeProj?.cloudflareUrl || '';
+  const showLiveIframe = viewMode === 'live' && Boolean(embedUrl);
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] pb-2.5">
         <div className="flex items-center gap-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-[#2DD4BF]">
-            <Cpu className="h-3 w-3" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-[#2DD4BF]">
+            <Cpu className="h-3.5 w-3.5" />
             {language === 'en' ? 'AI PROJECTS LAB' : 'PHÒNG LAB AI'}
           </div>
           <h2 className="text-lg font-extrabold text-white">
@@ -65,7 +74,7 @@ export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }
                 type="button"
                 onClick={() => {
                   setFilter(w.id);
-                  setPage(0);
+                  setActiveIdx(0);
                 }}
                 className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition"
                 style={{
@@ -78,65 +87,179 @@ export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }
               </button>
             ))}
           </div>
-
-          <div className="flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5">
-            <button
-              type="button"
-              disabled={safePage === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-              aria-label="Previous projects page"
-              className="rounded p-1 text-[#94A3B8] transition hover:bg-white/5 hover:text-white disabled:opacity-30"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </button>
-            <span className="px-1.5 font-mono text-[11px] font-bold text-[#E2E8F0]">
-              {safePage + 1} / {totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={safePage >= totalPages - 1}
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              aria-label="Next projects page"
-              className="rounded p-1 text-[#94A3B8] transition hover:bg-white/5 hover:text-white disabled:opacity-30"
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleProjects.map((proj, idx) => {
-          const accent =
-            proj.wing === 'creator-lab' ? '#2DD4BF' : proj.wing === 'growth-ops' ? '#34D399' : '#818CF8';
-          const globalIndex = safePage * PAGE_SIZE + idx + 1;
-          return (
-            <LiveDioramaCard
-              key={proj.id}
-              indexLabel={String(globalIndex).padStart(2, '0')}
-              title={proj.title}
-              subtitle={proj.tagline}
-              sceneId={proj.id}
-              accent={accent}
-              badge={proj.wing}
-              pipeline={proj.pipeline}
-              liveUrl={proj.liveUrl}
-              cloudflareUrl={proj.cloudflareUrl}
-              githubUrl={proj.githubUrl}
-              heightClass="h-28"
-              onClick={() => {
-                const targetUrl = proj.liveUrl || proj.cloudflareUrl || proj.githubUrl;
-                if (!targetUrl) return;
-                if (isTrustedEcosystemOrigin(targetUrl)) {
-                  window.open(targetUrl, '_blank');
-                } else {
-                  window.open(targetUrl, '_blank', 'noopener,noreferrer');
-                }
-              }}
-            />
-          );
-        })}
-      </div>
+      {activeProj && (
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
+          {/* Left (8 cols): Live GitHub Page Preview Iframe OR 2.5D Diorama */}
+          <div className="flex min-h-0 flex-col justify-center overflow-hidden lg:col-span-8">
+            <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-[#1E293B] bg-[#05070B] shadow-2xl">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] bg-[#090D16] px-3 py-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase"
+                    style={{ backgroundColor: `${accent}22`, color: accent }}
+                  >
+                    {activeProj.wing}
+                  </span>
+                  <span className="truncate font-mono text-xs text-[#94A3B8]">
+                    {embedUrl || activeProj.githubUrl}
+                  </span>
+                </div>
+
+                {embedUrl && (
+                  <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#1E293B] bg-[#05070B] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('live')}
+                      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[11px] font-bold transition ${
+                        viewMode === 'live'
+                          ? 'bg-[#2DD4BF] text-[#05070B]'
+                          : 'text-[#94A3B8] hover:text-white'
+                      }`}
+                    >
+                      <Monitor className="h-3 w-3" />
+                      <span>LIVE PREVIEW</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('diorama')}
+                      className={`rounded px-2 py-0.5 font-mono text-[11px] font-bold transition ${
+                        viewMode === 'diorama'
+                          ? 'bg-[#2DD4BF] text-[#05070B]'
+                          : 'text-[#94A3B8] hover:text-white'
+                      }`}
+                    >
+                      2.5D STAGE
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="relative min-h-0 flex-1 bg-[#05070B]">
+                {showLiveIframe ? (
+                  <iframe
+                    key={activeProj.id}
+                    src={embedUrl}
+                    title={activeProj.title}
+                    className="h-full w-full border-0 bg-[#05070B]"
+                    loading="lazy"
+                    allow="clipboard-read; clipboard-write; microphone"
+                  />
+                ) : (
+                  <div className="h-full w-full p-2">
+                    <LiveDioramaCard
+                      key={activeProj.id}
+                      indexLabel={String(safeIdx + 1).padStart(2, '0')}
+                      title={activeProj.title}
+                      subtitle={activeProj.tagline}
+                      sceneId={activeProj.id}
+                      accent={accent}
+                      badge={activeProj.wing}
+                      pipeline={activeProj.pipeline}
+                      liveUrl={activeProj.liveUrl}
+                      cloudflareUrl={activeProj.cloudflareUrl}
+                      githubUrl={activeProj.githubUrl}
+                      heightClass="h-full"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right (4 cols): 1-App-at-a-Time Carousel Details */}
+          <div className="flex min-h-0 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 lg:col-span-4">
+            <div className="space-y-3">
+              {/* Carousel Controls */}
+              <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2.5">
+                <span className="font-mono text-xs font-bold" style={{ color: accent }}>
+                  {String(safeIdx + 1).padStart(2, '0')} / {String(shown.length).padStart(2, '0')}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveIdx((i) => (i - 1 + shown.length) % shown.length)}
+                    aria-label="Previous AI app"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1 text-xs font-bold text-[#CBD5E1] transition hover:border-[#2DD4BF] hover:text-white"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <span>{language === 'en' ? 'Prev' : 'Trước'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveIdx((i) => (i + 1) % shown.length)}
+                    aria-label="Next AI app"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1 text-xs font-bold text-[#CBD5E1] transition hover:border-[#2DD4BF] hover:text-white"
+                  >
+                    <span>{language === 'en' ? 'Next' : 'Sau'}</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-extrabold text-white leading-tight">
+                  {activeProj.title}
+                </h3>
+                <p className="mt-1 text-xs font-medium text-[#94A3B8] leading-snug">
+                  {activeProj.tagline}
+                </p>
+              </div>
+
+              {activeProj.highlights && activeProj.highlights.length > 0 && (
+                <ul className="space-y-1.5 rounded-xl border border-[#1E293B] bg-[#090D16] p-3">
+                  {activeProj.highlights.slice(0, 3).map((hl, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-[#CBD5E1]">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
+                      <span>{hl}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="flex flex-wrap gap-1.5">
+                {activeProj.tech.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-md border border-[#1E293B] bg-[#090D16] px-2 py-0.5 font-mono text-[11px] text-[#CBD5E1]"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-3 border-t border-[#1E293B]">
+              {embedUrl && (
+                <a
+                  href={embedUrl}
+                  target="_blank"
+                  rel={isTrustedEcosystemOrigin(embedUrl) ? undefined : 'noopener noreferrer'}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[#05070B] transition hover:brightness-110"
+                  style={{ backgroundColor: accent }}
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>{language === 'en' ? 'Open Full Page' : 'Mở Toàn Trang'}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+              {activeProj.githubUrl && (
+                <a
+                  href={activeProj.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#090D16] px-3 py-2 text-xs font-bold text-[#F8FAFC] transition hover:border-[#2DD4BF]"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  <span>Code</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

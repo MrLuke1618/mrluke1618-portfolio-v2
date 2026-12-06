@@ -37,6 +37,17 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
     return idx >= 0 ? Math.floor(idx / TRACKS_PER_PAGE) : 0;
   });
 
+  const [hubIdx, setHubIdx] = useState<number>(0);
+  const hubLinks = [
+    { id: 'comms-doc', title: 'Work Portfolio (Docs)', sub: 'Official Dossier & Credits', url: 'https://docs.google.com/document/d/1ZO9BMG0B3p7g_aXBwxDnV92xEyVCbmjk_HJZeSpGKYk/edit?usp=sharing', badge: 'GOOGLE DOCS' },
+    { id: 'comms-drive', title: 'Video Showcase (Drive)', sub: 'Master Showreel Archive', url: 'https://drive.google.com/file/d/1MKrJ9lNwt3Y0gzC2UYbodEIYDmIc0iVa/view?usp=drive_link', badge: 'GOOGLE DRIVE' },
+    { id: 'comms-linkedin', title: 'LinkedIn Profile', sub: 'linkedin.com/in/hoangminhcao', url: 'https://www.linkedin.com/in/hoangminhcao', badge: 'LINKEDIN' },
+    { id: 'comms-youtube', title: 'YouTube @luke1618gamer', sub: 'AI Video & Game Devlogs', url: 'https://www.youtube.com/@luke1618gamer', badge: 'YOUTUBE' },
+    { id: 'comms-tiktok', title: 'TikTok @hoangcao2704', sub: 'Short-Form AI Visuals', url: 'https://www.tiktok.com/@hoangcao2704', badge: 'TIKTOK' },
+    { id: 'comms-email', title: 'Direct Email (Hanoi)', sub: 'hoangcaominh27@gmail.com', url: 'mailto:hoangcaominh27@gmail.com?subject=Transmission', badge: 'EMAIL' },
+  ];
+  const activeHub = hubLinks[hubIdx] || hubLinks[0];
+
   // Pomodoro state
   const [pomodoroMode, setPomodoroMode] = useState<'focus' | 'shortBreak' | 'longBreak'>('focus');
   const [timeLeft, setTimeLeft] = useState<number>(25 * 60);
@@ -232,35 +243,60 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
 
       {/* 16:9 2-Column Bento Split */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
-        {/* Left: 3x2 Comms, Docs & Social Dioramas */}
-        <div className="grid grid-cols-1 content-start gap-2.5 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-3">
-          {[
-            { id: 'comms-doc', title: 'Work Portfolio (Docs)', sub: 'Official Dossier & Credits', url: 'https://docs.google.com/document/d/1ZO9BMG0B3p7g_aXBwxDnV92xEyVCbmjk_HJZeSpGKYk/edit?usp=sharing', badge: 'GOOGLE DOCS' },
-            { id: 'comms-drive', title: 'Video Showcase (Drive)', sub: 'Master Showreel Archive', url: 'https://drive.google.com/file/d/1MKrJ9lNwt3Y0gzC2UYbodEIYDmIc0iVa/view?usp=drive_link', badge: 'GOOGLE DRIVE' },
-            { id: 'comms-linkedin', title: 'LinkedIn Profile', sub: 'linkedin.com/in/hoangminhcao', url: 'https://www.linkedin.com/in/hoangminhcao', badge: 'LINKEDIN' },
-            { id: 'comms-youtube', title: 'YouTube @luke1618gamer', sub: 'AI Video & Game Devlogs', url: 'https://www.youtube.com/@luke1618gamer', badge: 'YOUTUBE' },
-            { id: 'comms-tiktok', title: 'TikTok @hoangcao2704', sub: 'Short-Form AI Visuals', url: 'https://www.tiktok.com/@hoangcao2704', badge: 'TIKTOK' },
-            { id: 'comms-email', title: 'Direct Email (Hanoi)', sub: 'hoangcaominh27@gmail.com', url: 'mailto:hoangcaominh27@gmail.com?subject=Transmission', badge: 'EMAIL' },
-          ].map((item, idx) => (
+        {/* Left: 1-at-a-Time Comms, Docs & Social Carousel */}
+        <div className="flex min-h-0 flex-col justify-between gap-2.5 lg:col-span-7">
+          <div className="flex shrink-0 items-center justify-between gap-2 rounded-xl border border-[#1E293B] bg-[#131B2E] px-3 py-2">
+            <span className="font-mono text-xs font-bold text-[#818CF8]">
+              {String(hubIdx + 1).padStart(2, '0')} / {String(hubLinks.length).padStart(2, '0')} · {activeHub.badge}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setHubIdx((i) => (i - 1 + hubLinks.length) % hubLinks.length);
+                  sound.playBip(620, 0.04);
+                }}
+                aria-label="Previous contact hub item"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1 text-xs font-bold text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                <span>{language === 'en' ? 'Prev' : 'Trước'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setHubIdx((i) => (i + 1) % hubLinks.length);
+                  sound.playBip(680, 0.04);
+                }}
+                aria-label="Next contact hub item"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1 text-xs font-bold text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
+              >
+                <span>{language === 'en' ? 'Next' : 'Sau'}</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex min-h-0 flex-1 flex-col justify-center">
             <LiveDioramaCard
-              key={item.title}
-              indexLabel={String(idx + 1).padStart(2, '0')}
-              title={item.title}
-              subtitle={item.sub}
-              sceneId={item.id}
+              key={activeHub.id}
+              indexLabel={String(hubIdx + 1).padStart(2, '0')}
+              title={activeHub.title}
+              subtitle={activeHub.sub}
+              sceneId={activeHub.id}
               accent="#818CF8"
-              badge={item.badge}
-              liveUrl={item.url}
-              heightClass="h-28"
-              onClick={() => window.open(item.url, '_blank', 'noopener,noreferrer')}
+              badge={activeHub.badge}
+              liveUrl={activeHub.url}
+              heightClass="aspect-video w-full max-h-full"
+              onClick={() => window.open(activeHub.url, '_blank', 'noopener,noreferrer')}
             />
-          ))}
+          </div>
         </div>
 
         {/* Right: Compact Web Audio Synth + Pomodoro Focus Timer */}
-        <div className="flex min-h-0 flex-col justify-between gap-2.5 lg:col-span-5">
+        <div className="flex min-h-0 flex-col justify-start gap-2 lg:col-span-5">
           {/* Compact Web Audio Lo-Fi Synth */}
-          <div className="flex min-h-0 flex-1 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5">
+          <div className="flex flex-col gap-2.5 rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="font-mono text-[10px] font-bold text-[#818CF8]">
