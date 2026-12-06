@@ -36,8 +36,8 @@ export const GAME_ZONES: GameZone[] = [
     glowColor: '#F59E0B',
     mapX: 28,
     mapY: 22,
-    dialogueIntroEn: 'Welcome to the AI Games Arena. Launch any of our 7 playable Google Playground AI browser games directly in the portfolio, inspect source mechanics, or watch devlog gameplay.',
-    dialogueIntroVi: 'Chào mừng tới Đấu Trường Game AI. Trải nghiệm trực tiếp 7 tựa game trình duyệt Google Playground AI ngay trong danh mục, xem cơ chế nguồn hoặc theo dõi video gameplay.',
+    dialogueIntroEn: 'Welcome to the AI Games Arena. Launch any of our 9 playable Google Playground AI browser games directly in the portfolio, inspect source mechanics, or watch devlog gameplay.',
+    dialogueIntroVi: 'Chào mừng tới Đấu Trường Game AI. Trải nghiệm trực tiếp 9 tựa game trình duyệt Google Playground AI ngay trong danh mục, xem cơ chế nguồn hoặc theo dõi video gameplay.',
     recommendedQueriesEn: [
       'Tell me about your Google Playground AI Games',
       'Tell me about the Shopify Growth Video Idea Generator',
@@ -689,6 +689,19 @@ export const TRADING_CARDS: TradingCardItem[] = [
     featured: true
   },
   {
+    id: 'card-echoes-of-vietnam',
+    title: 'Echoes of Vietnam (Playable)',
+    categoryEn: '34-Province Atmospheric Journey',
+    categoryVi: 'Hành Trình 34 Tỉnh Thành',
+    type: 'demo',
+    url: 'https://echoes-of-vietnam.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', '34 Provinces', '34 Mini-Games', '12 Outfits'],
+    descriptionEn: 'Serene atmospheric journey across 34 Vietnamese provinces featuring 34 mini-games, 12 winged outfits, and 15 bespoke tracks.',
+    descriptionVi: 'Hành trình qua 34 tỉnh thành Việt Nam với 34 mini-game bản sắc, 12 bộ cánh thần và 15 bản nhạc độc quyền.',
+    featured: true
+  },
+  {
     id: 'card-football-fantastic-fcs',
     title: 'Football: Fantastic FCs (Playable)',
     categoryEn: 'Stickman Sports RPG',
@@ -764,6 +777,19 @@ export const TRADING_CARDS: TradingCardItem[] = [
     tags: ['Cloudflare Pages', 'Three.js 3D', 'PiP Scopes', 'Tactical FPS'],
     descriptionEn: 'Three.js 3D tactical military FPS featuring 5 customizable weapons with dual-render PiP 3D scopes, parkour, destructible cover, 4 installations, Endless Horde, and a voice-guided Bootcamp.',
     descriptionVi: 'Game bắn súng chiến thuật 3D Three.js với 5 vũ khí tùy chỉnh ống ngắm PiP 3D, parkour, vật cản phá hủy, 4 chiến dịch, chế độ Sinh Tồn và Trại Huấn Luyện lồng tiếng.',
+    featured: true
+  },
+  {
+    id: 'card-glacier-drift',
+    title: 'Glacier Drift: Zero-G Alpine (Playable)',
+    categoryEn: '3D Cel-Shaded Snowboarding Racer',
+    categoryVi: 'Game Trượt Tuyết 3D Cel-Shaded',
+    type: 'demo',
+    url: 'https://glacier-drift.pages.dev/',
+    readTimeEstimate: 'Play in browser',
+    tags: ['Cloudflare Pages', 'Three.js R3F', 'Rapier 3D', 'Plasma Bow'],
+    descriptionEn: '3D cel-shaded alpine snowboarding racer with a nose-mounted plasma crossbow, twin-thruster jetpack, 5 mountains, and avalanche escapes.',
+    descriptionVi: 'Game đua ván trượt tuyết 3D cel-shaded với nỏ plasma gắn mũi ván, phản lực, 5 ngọn núi và màn rượt đuổi tuyết lở.',
     featured: true
   },
   {

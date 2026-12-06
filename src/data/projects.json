@@ -184,6 +184,35 @@
       }
     },
     {
+      "id": "echoes-of-vietnam",
+      "wing": "ai-games",
+      "title": "Echoes of Vietnam",
+      "tagline": "34-Province Atmospheric Journey, 34 Mini-Games & Spirit Wings",
+      "synopsis": "Embark on a serene yet luminous journey across all 34 provinces of Vietnam as a lantern-bearing guardian spirit. Restore ancestral shrines, glide across mountain passes and river deltas with 12 winged outfits, master 34 culturally inspired mini-games, and listen to 15 bespoke folk-lofi tracks.",
+      "status": "playable",
+      "featured": true,
+      "tech": [
+        "React 18",
+        "TypeScript",
+        "HTML5 Canvas",
+        "34 Mini-Games",
+        "Web Audio"
+      ],
+      "highlights": [
+        "34 playable provinces & 34 distinct regional mini-games across North, Central & South",
+        "12 winged outfits & halos, 15 original tracks & HUD-free Photo Mode",
+        "Live static build deployed on Cloudflare Pages & GitHub"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/echoes-of-vietnam",
+      "liveUrl": "https://echoes-of-vietnam.pages.dev/",
+      "cloudflareUrl": "https://echoes-of-vietnam.pages.dev/",
+      "previewImage": "/previews/echoes-of-vietnam.jpg",
+      "pos": {
+        "x": -520,
+        "y": -400
+      }
+    },
+    {
       "id": "football-fantastic-fcs",
       "wing": "ai-games",
       "title": "Football: Fantastic FCs",
@@ -356,6 +385,35 @@
       "pos": {
         "x": -450,
         "y": -170
+      }
+    },
+    {
+      "id": "glacier-drift",
+      "wing": "ai-games",
+      "title": "Glacier Drift: Zero-G Alpine",
+      "tagline": "3D Cel-Shaded Snowboarding & Plasma-Bow Action Racer",
+      "synopsis": "Drop into five stratospheric alpine mountains under glowing northern lights on a superconducting edge-board armed with a nose-mounted aero-canard plasma crossbow. Carve snow slopes to charge Aurora Boost, shoot target gates, outrun towering avalanches, and race Ghost Tape rivals.",
+      "status": "playable",
+      "featured": true,
+      "tech": [
+        "React 18",
+        "Three.js",
+        "React Three Fiber",
+        "Rapier Physics",
+        "Cel-Shaded 3D"
+      ],
+      "highlights": [
+        "5 alpine mountains (20 stages), Endless Mode, Daily Run, Trick Park & Training",
+        "Nose-mounted plasma crossbow, twin-thruster jetpack & Ghost Tape rival racers",
+        "Live static build deployed on Cloudflare Pages & GitHub"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/glacier-drift",
+      "liveUrl": "https://glacier-drift.pages.dev/",
+      "cloudflareUrl": "https://glacier-drift.pages.dev/",
+      "previewImage": "/previews/glacier-drift.jpg",
+      "pos": {
+        "x": -380,
+        "y": -140
       }
     },
     {

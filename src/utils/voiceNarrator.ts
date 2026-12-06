@@ -12,8 +12,8 @@ export const CLIP_SCRIPTS: Record<VoiceClipId, { en: string; vi: string }> = {
     vi: 'Rạp YouTube và Kho Video với hơn 72.000 người đăng ký, 550+ video tự động và quy trình Hyperframes.',
   },
   arcade: {
-    en: 'AI Games Arena: seven playable Google Playground AI games including Midnight Express, Foxfire 95, Isekai Defenders, and Ready, Soldier.',
-    vi: 'Đấu Trường Game AI với 7 tựa game Google Playground chơi ngay như Midnight Express, Foxfire 95, Isekai Defenders và Ready, Soldier.',
+    en: 'AI Games Arena: nine playable Google Playground AI games including Midnight Express, Echoes of Vietnam, Foxfire 95, Ready, Soldier, and Glacier Drift.',
+    vi: 'Đấu Trường Game AI với 9 tựa game Google Playground chơi ngay như Midnight Express, Echoes of Vietnam, Foxfire 95, Ready, Soldier và Glacier Drift.',
   },
   projects: {
     en: 'AI Projects Lab: seventeen upgraded 2026 GitHub AI apps with live demos and Categorized GitHub index.',

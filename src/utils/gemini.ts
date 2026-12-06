@@ -31,7 +31,7 @@ Hoang Cao Minh's Profile:
   10. Lotus Media (Oct 2018 – Jan 2022): Senior Video Editor (Full Time). Grew main YouTube channel from 1,000 to 72,000+ subscribers (+7,100%).
 - 6 Portfolio Sections:
   1. YouTube Cinema & Video Vault: 72,000+ subscriber growth, 550+ automated studio videos, Python + Hyperframes + Concat pipelines.
-  2. AI Games Arena: 7 Google Playground AI Browser Games — Midnight Express: Trans-Siberian (20-episode Art Deco noir RPG), Football: Fantastic FCs (398 clubs procedural sports RPG), Last Shift Protocol (50-worker survival RPG), Necrogenesis: Zero Hour (isometric bio-horror shooter), Foxfire '95 (2.5D raycaster shrine FPS), Isekai Defenders (10-chapter anime tower defense RPG), and Ready, Soldier (3D tactical military FPS).
+  2. AI Games Arena: 9 Google Playground AI Browser Games — Midnight Express: Trans-Siberian, Echoes of Vietnam, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, Ready, Soldier, and Glacier Drift: Zero-G Alpine.
   3. Career & Certificates Tower: Complete 10-role CV timeline, DCU M.Sc., PTIT B.Tech, IELTS 7.5, TOEIC 960.
   4. Lo-Fi Lounge & Contact Hub: Real-time Web Audio procedural lo-fi synth (5 moods) and direct contact links.
   5. AI Workflows & Stack: Headless Python/FFmpeg/Whisper/SQLite WAL pipelines, Flow AI Pro CDP bridge, Antigravity IDE, Claude Code, Codex.
@@ -110,16 +110,16 @@ const FALLBACK_KNOWLEDGE: Record<string, { en: string; vi: string }> = {
     vi: "Trình phát Lo-Fi sử dụng trực tiếp Web Audio API của trình duyệt với 5 thể loại âm thanh (Late Night, Retro Elevator, Cyberpunk Rain, Binaural Beats, Chillhop) kèm thanh gạt chỉnh tiếng đĩa than, BPM và reverb."
   },
   arcade: {
-    en: "AI Games Arena hosts 7 playable Google Playground AI browser games: Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, and Ready, Soldier.",
-    vi: "Đấu Trường Game AI quy tụ 7 tựa game trình duyệt Google Playground: Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders và Ready, Soldier."
+    en: "AI Games Arena hosts 9 playable Google Playground AI browser games: Midnight Express: Trans-Siberian, Echoes of Vietnam, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, Ready, Soldier, and Glacier Drift.",
+    vi: "Đấu Trường Game AI quy tụ 9 tựa game trình duyệt Google Playground: Midnight Express: Trans-Siberian, Echoes of Vietnam, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, Ready, Soldier và Glacier Drift."
   },
   shipyard: {
     en: "The AntiGravity & Code Shipyard showcases autonomous agentic workflows (AntiGravity IDE, Claude Code, Codex), antigravity.yaml manifests, interactive CLI emulators, and headless video rendering.",
     vi: "Trạm AntiGravity & Code Shipyard trình diễn quy trình agentic tự động (AntiGravity IDE, Claude Code, Codex), file antigravity.yaml, trình giả lập CLI và dựng video không giao diện."
   },
   playground: {
-    en: "In AI Games Arena, Hoang built 7 playable Google Playground AI browser games—Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, and Ready, Soldier—all live on GitHub Pages & Cloudflare Pages.",
-    vi: "Tại Đấu Trường Game AI, Hoàng đã phát triển 7 game trình duyệt Google Playground: Midnight Express: Trans-Siberian, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders và Ready, Soldier (chạy trực tiếp trên GitHub Pages & Cloudflare)."
+    en: "In AI Games Arena, Hoang built 9 playable Google Playground AI browser games—Midnight Express: Trans-Siberian, Echoes of Vietnam, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, Ready, Soldier, and Glacier Drift—all live on GitHub & Cloudflare Pages.",
+    vi: "Tại Đấu Trường Game AI, Hoàng đã phát triển 9 game trình duyệt Google Playground: Midnight Express: Trans-Siberian, Echoes of Vietnam, Football: Fantastic FCs, Last Shift Protocol, Necrogenesis: Zero Hour, Foxfire '95, Isekai Defenders, Ready, Soldier và Glacier Drift (chạy trực tiếp trên GitHub & Cloudflare Pages)."
   },
   career: {
     en: "Hoang's 10-role career spans 2018–Present: @luke1618gamer Automated YouTube Studio (550+ videos, SQLite WAL), Chuyên Education Center, Deviation Lab, Duong Linh Group, Avada Commerce, TB Group (400+ articles), Cryptoday Vietnam (1,000+ articles), ECI Holdings (52 videos), Pinetree Securities, and Lotus Media (72k+ subscribers).",
