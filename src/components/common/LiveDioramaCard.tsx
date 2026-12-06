@@ -562,38 +562,65 @@ function drawScene(
 
     // === VIDEO VAULT ===
     case 'vault-reel': {
-      // Glowing 16:9 Cinema Screen + Twin Spinning 35mm Reels + Director
+      // Glowing 16:9 Cinema Screen in background
       ctx.fillStyle = '#080D1A';
       ctx.strokeStyle = accent;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(cx - 26, floorY - 78, 96, 54, 5);
+      ctx.roundRect(cx - 16, floorY - 84, 92, 50, 5);
       ctx.fill();
       ctx.stroke();
 
-      // Animated Cinema Frame Bars & Playhead
+      // Animated Cinema Frame Bars on screen
       for (let b = 0; b < 5; b++) {
-        const bh = 8 + Math.abs(Math.sin(t * 3.2 + b * 0.9)) * 22;
+        const bh = 8 + Math.abs(Math.sin(t * 3.2 + b * 0.9)) * 20;
         ctx.fillStyle = b % 2 === 0 ? '#A78BFA' : '#FCD34D';
-        ctx.fillRect(cx - 14 + b * 16, floorY - 34 - bh, 10, bh);
+        ctx.fillRect(cx - 5 + b * 15, floorY - 42 - bh, 9, bh);
       }
-      // Twin 35mm Reels above projector
-      for (const rx of [cx - 42, cx - 18]) {
+
+      // Soft Projector Light Beam toward screen
+      ctx.fillStyle = 'rgba(252, 211, 77, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(cx + 14, floorY - 14);
+      ctx.lineTo(cx - 14, floorY - 82);
+      ctx.lineTo(cx + 74, floorY - 82);
+      ctx.closePath();
+      ctx.fill();
+
+      // 35mm Projector Stand & Body on floor (moved cleanly down below screen)
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, floorY);
+      ctx.lineTo(cx + 6, floorY - 12);
+      ctx.lineTo(cx + 16, floorY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1E293B';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 8, floorY - 20, 28, 11, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Twin Spinning 35mm Reels seated atop the Projector Body
+      for (const rx of [cx - 2, cx + 14]) {
         ctx.save();
-        ctx.translate(rx, floorY - 56);
+        ctx.translate(rx, floorY - 25);
         ctx.rotate(t * 2.8);
         ctx.strokeStyle = '#FCD34D';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(0, 0, 11, 0, Math.PI * 2);
-        ctx.moveTo(-11, 0);
-        ctx.lineTo(11, 0);
-        ctx.moveTo(0, -11);
-        ctx.lineTo(0, 11);
+        ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+        ctx.moveTo(-7.5, 0);
+        ctx.lineTo(7.5, 0);
+        ctx.moveTo(0, -7.5);
+        ctx.lineTo(0, 7.5);
         ctx.stroke();
         ctx.restore();
       }
-      drawMiniStickman(ctx, cx - 64, floorY, { jersey: '#7C3AED', headphones: true, phase: t * 3, scale: 1.2 });
+      drawMiniStickman(ctx, cx - 64, floorY, { jersey: '#7C3AED', headphones: true, phase: t * 3, scale: 1.15 });
       break;
     }
 
