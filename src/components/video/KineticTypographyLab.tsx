@@ -16,7 +16,13 @@ export type MotionStyle =
   | 'minimal_docu'
   | 'cyber_drift'
   | 'cascade_wave'
-  | 'elastic_rubber';
+  | 'elastic_rubber'
+  | 'hormozi_highlight'
+  | 'apple_keynote'
+  | 'vhs_tracking'
+  | 'typewriter_terminal'
+  | 'netflix_zoom'
+  | 'whip_pan_blur';
 
 interface StyleConfig {
   id: MotionStyle;
@@ -159,6 +165,81 @@ const MOTION_PRESETS: StyleConfig[] = [
   75% { transform: scale3d(1.08, 0.95, 1); }
   100% { transform: scale3d(1, 1, 1); opacity: 1; }
 }`
+  },
+  {
+    id: 'hormozi_highlight',
+    nameEn: 'Hormozi Gold Highlight',
+    nameVi: 'Hormozi Nhấn Vàng',
+    category: 'Short-Form',
+    descriptionEn: 'Punchy bold-yellow spotlight pop engineered for vertical Reels & Shorts hooks.',
+    descriptionVi: 'Nảy chữ nổi bật ánh vàng rực tối ưu cho video ngắn Reels & Shorts.',
+    cssKeyframes: `@keyframes hormoziHighlight {
+  0% { transform: scale(0.65) translateY(10px); opacity: 0; color: #F8FAFC; }
+  55% { transform: scale(1.22) translateY(-3px); opacity: 1; color: #FACC15; text-shadow: 0 4px 18px rgba(250,204,21,0.45); }
+  100% { transform: scale(1) translateY(0); opacity: 1; color: #FACC15; }
+}`
+  },
+  {
+    id: 'apple_keynote',
+    nameEn: 'Apple Keynote Reveal',
+    nameVi: 'Keynote Trượt Mượt',
+    category: 'Editorial',
+    descriptionEn: 'Silky upward mask reveal with crisp tracking settle for product launches.',
+    descriptionVi: 'Trượt mở mượt mà chuẩn sự kiện ra mắt sản phẩm công nghệ.',
+    cssKeyframes: `@keyframes appleKeynote {
+  0% { transform: translateY(24px); opacity: 0; letter-spacing: 0.04em; }
+  100% { transform: translateY(0); opacity: 1; letter-spacing: -0.02em; }
+}`
+  },
+  {
+    id: 'vhs_tracking',
+    nameEn: 'VHS Analog Tracking',
+    nameVi: 'Băng Từ VHS Cổ Điển',
+    category: 'Retro',
+    descriptionEn: 'Nostalgic 1990s tape jitter with warm red-cyan chromatic split.',
+    descriptionVi: 'Rung nhiễu băng từ thập niên 90 với viền màu đỏ xanh cổ điển.',
+    cssKeyframes: `@keyframes vhsTracking {
+  0% { transform: translateX(-8px) skewX(8deg); opacity: 0.2; filter: drop-shadow(-3px 0 0 #F43F5E) drop-shadow(3px 0 0 #22D3EE); }
+  45% { transform: translateX(5px) skewX(-4deg); opacity: 0.9; }
+  100% { transform: translateX(0) skewX(0); opacity: 1; filter: drop-shadow(-1px 0 0 rgba(244,63,94,0.5)) drop-shadow(1px 0 0 rgba(34,211,238,0.5)); }
+}`
+  },
+  {
+    id: 'typewriter_terminal',
+    nameEn: 'Typewriter Terminal',
+    nameVi: 'Gõ Phím Terminal',
+    category: 'Devlog',
+    descriptionEn: 'Crisp stepped clip reveal for coding devlogs and UI walkthroughs.',
+    descriptionVi: 'Hiện chữ từng nhịp dứt khoát dành cho video devlog và lập trình.',
+    cssKeyframes: `@keyframes typewriterTerminal {
+  0% { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}`
+  },
+  {
+    id: 'netflix_zoom',
+    nameEn: 'Netflix Title Zoom',
+    nameVi: 'Zoom Tiêu Đề Điện Ảnh',
+    category: 'Cinematic',
+    descriptionEn: 'Dramatic slow-burn dolly push-in with subtle theatrical glow.',
+    descriptionVi: 'Đẩy máy chậm đầy kịch tính với ánh sáng viền rạp chiếu phim.',
+    cssKeyframes: `@keyframes netflixZoom {
+  0% { transform: scale(0.86); opacity: 0; letter-spacing: 0.14em; }
+  100% { transform: scale(1.04); opacity: 1; letter-spacing: 0.02em; text-shadow: 0 0 20px rgba(248,250,252,0.22); }
+}`
+  },
+  {
+    id: 'whip_pan_blur',
+    nameEn: 'Whip-Pan Blur Snap',
+    nameVi: 'Lia Máy Siêu Tốc',
+    category: 'High-Retention',
+    descriptionEn: 'Fast horizontal whip-pan entrance with motion blur and crisp overshoot.',
+    descriptionVi: 'Lia máy ngang tốc độ cao kèm nhòe chuyển động và điểm dừng sắc nét.',
+    cssKeyframes: `@keyframes whipPanBlur {
+  0% { transform: translateX(90px) scaleX(1.25); opacity: 0; filter: blur(6px); }
+  70% { transform: translateX(-8px) scaleX(0.96); opacity: 1; filter: blur(0); }
+  100% { transform: translateX(0) scaleX(1); opacity: 1; }
+}`
   }
 ];
 
@@ -211,7 +292,7 @@ export const KineticTypographyLab: React.FC<KineticTypographyLabProps> = ({ lang
           <div className="mb-1 flex items-center justify-between font-mono text-[10px] text-[#8B5CF6]">
             <span className="flex items-center gap-1.5">
               <Type className="h-3 w-3" />
-              <span>{language === 'en' ? '10 KINETIC PRESETS' : '10 KIỂU CHỮ KINETIC'}</span>
+              <span>{language === 'en' ? `${MOTION_PRESETS.length} KINETIC PRESETS` : `${MOTION_PRESETS.length} KIỂU CHỮ KINETIC`}</span>
             </span>
             <span>{getCategoryLabel(selectedPreset.category, language)}</span>
           </div>
@@ -361,6 +442,12 @@ function getAnimationName(style: MotionStyle): string {
     case 'cyber_drift': return 'cyberDrift';
     case 'cascade_wave': return 'cascadeWave';
     case 'elastic_rubber': return 'elasticRubber';
+    case 'hormozi_highlight': return 'hormoziHighlight';
+    case 'apple_keynote': return 'appleKeynote';
+    case 'vhs_tracking': return 'vhsTracking';
+    case 'typewriter_terminal': return 'typewriterTerminal';
+    case 'netflix_zoom': return 'netflixZoom';
+    case 'whip_pan_blur': return 'whipPanBlur';
     default: return 'mrbeastPop';
   }
 }
