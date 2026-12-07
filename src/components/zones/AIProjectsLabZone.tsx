@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Cpu, ExternalLink, Github, Globe, Monitor } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronLeft, ChevronRight, Cpu, ExternalLink, Github, Globe, Maximize2, Play, X } from 'lucide-react';
 import catalogRaw from '../../data/projects.json';
 import { LiveDioramaCard } from '../common/LiveDioramaCard';
 import { isTrustedEcosystemOrigin } from '../../utils/ecosystemXp';
@@ -36,7 +37,8 @@ const LAB_PROJECTS = (catalogRaw.projects as CatalogProject[]).filter((p) => p.w
 export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }) => {
   const [filter, setFilter] = useState<'all' | 'creator-lab' | 'growth-ops' | 'language-dojo'>('all');
   const [activeIdx, setActiveIdx] = useState(0);
-  const [viewMode, setViewMode] = useState<'live' | 'diorama'>('live');
+  const [launchingApp, setLaunchingApp] = useState<CatalogProject | null>(null);
+  const stageContainerRef = useRef<HTMLDivElement | null>(null);
 
   const shown = filter === 'all' ? LAB_PROJECTS : LAB_PROJECTS.filter((p) => p.wing === filter);
   const safeIdx = Math.min(activeIdx, Math.max(0, shown.length - 1));
@@ -49,7 +51,45 @@ export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }
         ? '#34D399'
         : '#818CF8';
   const embedUrl = activeProj?.liveUrl || activeProj?.cloudflareUrl || '';
-  const showLiveIframe = viewMode === 'live' && Boolean(embedUrl);
+
+  useEffect(() => {
+    if (!launchingApp) return;
+    const exitApp = () => {
+      setLaunchingApp(null);
+      if (document.pointerLockElement) {
+        try { document.exitPointerLock?.(); } catch {}
+      }
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'F10') {
+        e.preventDefault();
+        e.stopPropagation();
+        exitApp();
+      }
+    };
+    window.addEventListener('keydown', handleKey, { capture: true });
+    return () => {
+      window.removeEventListener('keydown', handleKey, { capture: true });
+    };
+  }, [launchingApp]);
+
+  const handleLaunchFullscreen = (proj: CatalogProject) => {
+    const url = proj.liveUrl || proj.cloudflareUrl;
+    if (!url) {
+      window.open(proj.githubUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    setLaunchingApp(proj);
+    window.setTimeout(() => {
+      const el = stageContainerRef.current;
+      if (el && !document.fullscreenElement) {
+        el.requestFullscreen?.().catch(() => {});
+      }
+    }, 30);
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
@@ -90,12 +130,42 @@ export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }
         </div>
       </div>
 
+      {launchingApp && (launchingApp.liveUrl || launchingApp.cloudflareUrl) && typeof document !== 'undefined' && createPortal(
+        <div
+          ref={stageContainerRef}
+          data-playing-app="true"
+          className="fixed inset-0 z-[120] bg-black"
+        >
+          <iframe
+            src={launchingApp.liveUrl || launchingApp.cloudflareUrl}
+            title={launchingApp.title}
+            className="h-full w-full border-0"
+            allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; microphone"
+            allowFullScreen
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setLaunchingApp(null);
+              if (document.fullscreenElement) {
+                document.exitFullscreen?.().catch(() => {});
+              }
+            }}
+            className="fixed right-4 top-4 z-[130] inline-flex items-center gap-1.5 rounded-xl border border-[#2DD4BF]/60 bg-[#05070B]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#2DD4BF] shadow-xl backdrop-blur-md transition hover:bg-[#2DD4BF] hover:text-[#05070B]"
+          >
+            <X className="h-3.5 w-3.5" />
+            <span>{language === 'en' ? 'Exit [F10]' : 'Thoát [F10]'}</span>
+          </button>
+        </div>,
+        document.body
+      )}
+
       {activeProj && (
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
-          {/* Left (8 cols): Live GitHub Page Preview Iframe OR 2.5D Diorama */}
+          {/* Left (8 cols): True 16:9 Live Preview Stage (Click to Launch Fullscreen) */}
           <div className="flex min-h-0 flex-col justify-center overflow-hidden lg:col-span-8">
-            <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-[#1E293B] bg-[#05070B] shadow-2xl">
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] bg-[#090D16] px-3 py-2">
+            <div className="relative flex aspect-video w-full max-h-full flex-col overflow-hidden rounded-2xl border border-[#1E293B] bg-[#05070B] shadow-2xl transition-all hover:border-[#2DD4BF]/70">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#1E293B] bg-[#090D16] px-3.5 py-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     className="rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase"
@@ -108,63 +178,54 @@ export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }
                   </span>
                 </div>
 
-                {embedUrl && (
-                  <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#1E293B] bg-[#05070B] p-0.5">
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="hidden sm:inline-block rounded-md border border-sky-400/40 bg-[#05070B] px-2 py-0.5 font-mono text-[10px] font-bold text-sky-200">
+                    {language === 'en' ? '[F10] EXIT' : '[F10] THOÁT'}
+                  </span>
+                  {embedUrl && (
                     <button
                       type="button"
-                      onClick={() => setViewMode('live')}
-                      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[11px] font-bold transition ${
-                        viewMode === 'live'
-                          ? 'bg-[#2DD4BF] text-[#05070B]'
-                          : 'text-[#94A3B8] hover:text-white'
-                      }`}
+                      onClick={() => handleLaunchFullscreen(activeProj)}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#05070B] shadow transition hover:brightness-110"
+                      style={{ backgroundColor: accent }}
                     >
-                      <Monitor className="h-3 w-3" />
-                      <span>LIVE PREVIEW</span>
+                      <Maximize2 className="h-3 w-3" />
+                      <span>{language === 'en' ? 'LIVE TEST' : 'CHẠY THỬ'}</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('diorama')}
-                      className={`rounded px-2 py-0.5 font-mono text-[11px] font-bold transition ${
-                        viewMode === 'diorama'
-                          ? 'bg-[#2DD4BF] text-[#05070B]'
-                          : 'text-[#94A3B8] hover:text-white'
-                      }`}
-                    >
-                      2.5D STAGE
-                    </button>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
-              <div className="relative min-h-0 flex-1 bg-[#05070B]">
-                {showLiveIframe ? (
-                  <iframe
-                    key={activeProj.id}
-                    src={embedUrl}
-                    title={activeProj.title}
-                    className="h-full w-full border-0 bg-[#05070B]"
-                    loading="lazy"
-                    allow="clipboard-read; clipboard-write; microphone"
-                  />
-                ) : (
-                  <div className="h-full w-full p-2">
-                    <LiveDioramaCard
-                      key={activeProj.id}
-                      indexLabel={String(safeIdx + 1).padStart(2, '0')}
-                      title={activeProj.title}
-                      subtitle={activeProj.tagline}
-                      sceneId={activeProj.id}
-                      accent={accent}
-                      badge={activeProj.wing}
-                      pipeline={activeProj.pipeline}
-                      liveUrl={activeProj.liveUrl}
-                      cloudflareUrl={activeProj.cloudflareUrl}
-                      githubUrl={activeProj.githubUrl}
-                      heightClass="h-full"
-                    />
-                  </div>
-                )}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => handleLaunchFullscreen(activeProj)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleLaunchFullscreen(activeProj);
+                  }
+                }}
+                className="group relative min-h-0 flex-1 cursor-pointer overflow-hidden bg-[#05070B]"
+              >
+                <LiveDioramaCard
+                  key={activeProj.id}
+                  indexLabel={String(safeIdx + 1).padStart(2, '0')}
+                  title={activeProj.title}
+                  subtitle={activeProj.tagline}
+                  sceneId={activeProj.id}
+                  accent={accent}
+                  badge={activeProj.wing}
+                  pipeline={activeProj.pipeline}
+                  liveUrl={activeProj.liveUrl}
+                  cloudflareUrl={activeProj.cloudflareUrl}
+                  githubUrl={activeProj.githubUrl}
+                  heightClass="h-full w-full"
+                />
+                <div className="pointer-events-none absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#2DD4BF]/60 bg-[#090D16]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#2DD4BF] shadow-lg transition group-hover:bg-[#2DD4BF] group-hover:text-[#05070B]">
+                  <Play className="h-3 w-3 fill-current" />
+                  <span>{embedUrl ? (language === 'en' ? 'LAUNCH FULLSCREEN' : 'MỞ TOÀN MÀN HÌNH') : 'GITHUB'}</span>
+                </div>
               </div>
             </div>
           </div>
