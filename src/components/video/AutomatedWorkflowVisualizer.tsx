@@ -25,63 +25,59 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
   {
     id: 'step1',
     number: '01',
-    titleEn: 'Structured Script & Beat Engine',
-    titleVi: 'Cấu Trúc Kịch Bản & Điểm Nhịp',
-    techStack: 'Python 3.11 · Pydantic · JSON',
-    descriptionEn: 'Decomposes scripts into timecoded visual markers, sound cues, and retention targets.',
-    descriptionVi: 'Phân rã kịch bản thành các mốc thời gian, điểm nhấn âm thanh và vị trí giữ chân.',
-    codeSnippet: `class StoryBeat(BaseModel):
-    timestamp_ms: int
-    visual_anchor: str
-    typography_motion: Literal["mrbeast_pop", "trailer_slam"]
-    audio_ducking_db: float = -6.0`,
-    benchmark: '0.12s parse',
+    titleEn: 'SQLite WAL & Stream Ingestion',
+    titleVi: 'Lưu Trữ SQLite WAL & Tải Luồng',
+    techStack: 'Python · SQLite WAL · yt-dlp · Tesseract OCR',
+    descriptionEn: 'Deduplicates every asset by hash in global_video_registry.db, ingests source streams with yt-dlp, and classifies frames via OCR.',
+    descriptionVi: 'Chống trùng lặp bằng hash trong global_video_registry.db, tải luồng yt-dlp và phân loại khung hình bằng OCR.',
+    codeSnippet: `# global_video_registry.db (SQLite WAL)
+conn.execute("PRAGMA journal_mode=WAL;")
+row = conn.execute(
+  "SELECT id FROM assets WHERE sha256 = ?", (file_hash,)
+).fetchone()`,
+    benchmark: 'Zero dupes',
   },
   {
     id: 'step2',
     number: '02',
-    titleEn: 'Hyperframes Keyframe Synth',
-    titleVi: 'Tổng Hợp Khung Hình Hyperframes',
-    techStack: 'TypeScript · CSS Canvas Matrix',
-    repoUrl: 'https://github.com/heygen-com/hyperframes',
-    repoName: 'heygen-com/hyperframes',
-    descriptionEn: 'Programmatic canvas-based motion keyframing compiled into exact 60fps frame buffers.',
-    descriptionVi: 'Khung hình chuyển động trên canvas biên dịch thành bộ đệm 60fps chuẩn xác.',
-    codeSnippet: `import { compose } from '@heygen/hyperframes';
-const comp = compose({
-  fps: 60,
-  dimensions: { width: 1080, height: 1920 },
-  tracks: [{ type: 'typography', motion: 'mrbeast_pop' }]
-});`,
-    benchmark: '60fps locked',
+    titleEn: 'Edge-TTS & Whisper Karaoke Sync',
+    titleVi: 'Giọng Đọc Edge-TTS & Phụ Đề Whisper',
+    techStack: 'Edge-TTS Neural · OpenAI Whisper · ASS',
+    descriptionEn: 'Generates multilingual neural voice-over at zero marginal cost and aligns millisecond-accurate karaoke .ass subtitles.',
+    descriptionVi: 'Tạo giọng đọc đa ngôn ngữ miễn phí với Edge-TTS và căn chỉnh phụ đề karaoke .ass chính xác từng mili-giây.',
+    codeSnippet: `whisper_result = model.transcribe(voice_wav, word_timestamps=True)
+ass_track = build_karaoke_ass(
+  whisper_result["segments"],
+  style="HormoziGold", resolution=(1080, 1920)
+)`,
+    benchmark: '±1ms sync',
   },
   {
     id: 'step3',
     number: '03',
-    titleEn: 'Python Asset Orchestrator',
-    titleVi: 'Điều Phối Tài Nguyên Python',
-    techStack: 'Python 3.11 · AsyncIO · Watchdog',
-    descriptionEn: 'Asynchronously fetches high-bitrate media and compiles optimized FFmpeg filtergraphs.',
-    descriptionVi: 'Tải media bitrate cao bất đồng bộ và biên dịch đồ thị FFmpeg tối ưu.',
-    codeSnippet: `async def build_render_graph(beats: List[StoryBeat]):
-    tasks = [render_segment(b) for b in beats]
-    segments = await asyncio.gather(*tasks)
-    return generate_concat_manifest(segments)`,
-    benchmark: '8.4x faster',
+    titleEn: 'Flow AI Pro & HyperFrames Render',
+    titleVi: 'Flow AI Pro & Kết Xuất HyperFrames',
+    techStack: 'Flow AI Pro CDP · Veo 3 · HyperFrames',
+    repoUrl: 'https://github.com/heygen-com/hyperframes',
+    repoName: 'heygen-com/hyperframes',
+    descriptionEn: 'Generates Style-Lock keyframes via Flow AI Pro & Veo 3, then renders HTML/GSAP motion graphics to 60 FPS video.',
+    descriptionVi: 'Tạo khung hình khóa Style-Lock qua Flow AI Pro & Veo 3, rồi kết xuất đồ họa HTML/GSAP ra video 60 FPS.',
+    codeSnippet: `npx hyperframes render --fps 60 --width 1080 --height 1920
+# + Flow AI Pro Chrome CDP bridge for 16:9 & 9:16 assets`,
+    benchmark: '60fps locked',
   },
   {
     id: 'step4',
     number: '04',
-    titleEn: 'Lossless Concat & Mastering',
-    titleVi: 'Ghép Nối Lossless Concat',
-    techStack: 'FFmpeg · Concat · -14 LUFS',
-    repoUrl: 'https://github.com/jub0t/concat',
-    repoName: 'jub0t/concat',
-    descriptionEn: 'Stitches finished segments with zero re-encoding loss and -14 LUFS loudness mastering.',
-    descriptionVi: 'Ghép nối phân cảnh không suy hao với cân bằng âm lượng -14 LUFS.',
-    codeSnippet: `concat -i render_manifest.txt -o final_master.mp4 \\
-  --crf 18 --audio-duck -12dB --normalize-lufs -14`,
-    benchmark: 'Zero drop',
+    titleEn: 'Headless FFmpeg Mastering',
+    titleVi: 'Hậu Kỳ FFmpeg Tự Động',
+    techStack: 'Python · FFmpeg · ffprobe · -14 LUFS',
+    descriptionEn: 'Mixes narration, SFX, and ducked BGM across 16:9 and 9:16 Shorts — powering 550+ shipped studio videos.',
+    descriptionVi: 'Trộn giọng đọc, SFX và nhạc nền tự động cho cả 16:9 lẫn Shorts 9:16 — đã xuất bản 550+ video.',
+    codeSnippet: `ffmpeg -i video.mp4 -i voice.wav -i bgm.mp3 \\
+  -filter_complex "loudnorm=I=-14:TP=-1.5:LRA=11" \\
+  -c:v libx264 -crf 18 master_out.mp4`,
+    benchmark: '550+ shipped',
   },
 ];
 

@@ -342,7 +342,7 @@ export const VideoPipelineSimulator: React.FC<VideoPipelineSimulatorProps> = ({
                   className="flex items-center gap-1 font-semibold text-[#8B5CF6] hover:underline"
                 >
                   <Cpu className="h-3 w-3" />
-                  <span>hyperframes.py →</span>
+                  <span>studio_orchestrator.py →</span>
                 </button>
               )}
             </div>

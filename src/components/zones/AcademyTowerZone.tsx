@@ -52,6 +52,7 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
 }) => {
   const [tab, setTab] = useState<'profile' | 'certificates' | 'skilltree'>('profile');
   const [selectedQuestId, setSelectedQuestId] = useState<string>(QUEST_LOG_DATA[0]?.id || 'quest-chuyen');
+  const [skillIdx, setSkillIdx] = useState<number>(0);
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
 
   const summaryText = language === 'en'
@@ -330,38 +331,124 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
         </div>
       )}
 
-      {/* Tab 3: Skill Tree (4x3 Zero-Scroll Bento Grid) */}
-      {tab === 'skilltree' && (
-        <div className="grid min-h-0 flex-1 grid-cols-2 content-stretch gap-2.5 overflow-hidden lg:grid-cols-4">
-          {SKILL_TREE_DATA.map((node) => (
-            <div
-              key={node.id}
-              className="flex min-h-0 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-2.5 transition hover:border-[#8B5CF6]"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="line-clamp-2 text-xs font-bold text-[#F8FAFC]">{node.name}</h4>
-                  <span className="shrink-0 font-mono text-xs font-bold text-[#34D399]">{node.masteryPercent}%</span>
-                </div>
-                <div className="mt-0.5 text-[10px] font-medium text-[#8B5CF6]">
-                  {language === 'en' ? node.level : node.levelVi}
-                </div>
-              </div>
-
-              <div className="my-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#090D16]">
-                <div
-                  className="h-1.5 rounded-full bg-[#8B5CF6]"
-                  style={{ width: `${node.masteryPercent}%` }}
-                />
-              </div>
-
-              <p className="line-clamp-2 text-[11px] leading-snug text-[#94A3B8]">
-                {language === 'en' ? node.descriptionEn : node.descriptionVi}
-              </p>
+      {/* Tab 3: Skill Tree (1-Skill-at-a-Time Live Preview Carousel) */}
+      {tab === 'skilltree' && (() => {
+        const safeSkillIdx = Math.min(skillIdx, Math.max(0, SKILL_TREE_DATA.length - 1));
+        const activeSkill = SKILL_TREE_DATA[safeSkillIdx] || SKILL_TREE_DATA[0];
+        const skillSceneMap: Record<string, string> = {
+          'skill-ai-games': 'midnight-express-trans-siberian',
+          'skill-content-auto': 'ship-hyperframes',
+          'skill-hyperframes': 'vault-editing',
+          'skill-video-editing': 'vault-reel',
+          'skill-gen-ai': 'vault-veo3',
+          'skill-agentic': 'storyboard-ai',
+          'skill-python': 'vault-drive',
+          'skill-react-canvas': 'Major-Project-WebGL',
+          'skill-unity': 'football-fantastic-fcs',
+          'skill-rust': 'ship-portfolio',
+          'skill-brand': 'content-compass',
+          'skill-bilingual': 'cert-ielts',
+        };
+        const activeSceneId = skillSceneMap[activeSkill.id] || 'ship-hyperframes';
+        return (
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
+            {/* Left (7 cols): Live 2.5D Preview Animation */}
+            <div className="flex min-h-0 flex-col justify-center lg:col-span-7">
+              <LiveDioramaCard
+                key={activeSkill.id}
+                indexLabel={String(safeSkillIdx + 1).padStart(2, '0')}
+                title={activeSkill.name}
+                subtitle={language === 'en' ? activeSkill.level : activeSkill.levelVi}
+                sceneId={activeSceneId}
+                accent="#8B5CF6"
+                badge={`${activeSkill.masteryPercent}% MASTERY`}
+                heightClass="aspect-video w-full max-h-full"
+              />
             </div>
-          ))}
-        </div>
-      )}
+
+            {/* Right (5 cols): 1-Skill Carousel Details */}
+            <div className="flex min-h-0 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 lg:col-span-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-3">
+                  <span className="font-mono text-xs font-bold text-[#A78BFA]">
+                    {String(safeSkillIdx + 1).padStart(2, '0')} / {String(SKILL_TREE_DATA.length).padStart(2, '0')} · SKILL TREE
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSkillIdx((i) => (i - 1 + SKILL_TREE_DATA.length) % SKILL_TREE_DATA.length);
+                        sound.playBip(620, 0.04);
+                      }}
+                      aria-label="Previous skill"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5 text-xs font-bold text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      <span>{language === 'en' ? 'Prev' : 'Trước'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSkillIdx((i) => (i + 1) % SKILL_TREE_DATA.length);
+                        sound.playBip(680, 0.04);
+                      }}
+                      aria-label="Next skill"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5 text-xs font-bold text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
+                    >
+                      <span>{language === 'en' ? 'Next' : 'Sau'}</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded bg-[#8B5CF6]/15 px-2 py-0.5 font-mono text-[11px] font-bold text-[#A78BFA]">
+                      {language === 'en' ? activeSkill.level : activeSkill.levelVi}
+                    </span>
+                    <span className="font-mono text-sm font-extrabold text-[#34D399]">
+                      {activeSkill.masteryPercent}%
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-xl font-extrabold text-white leading-snug">
+                    {activeSkill.name}
+                  </h3>
+                </div>
+
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#090D16] border border-[#1E293B]">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#34D399] transition-all duration-300"
+                    style={{ width: `${activeSkill.masteryPercent}%` }}
+                  />
+                </div>
+
+                <div className="rounded-xl border border-[#1E293B] bg-[#090D16] p-3.5">
+                  <p className="text-xs sm:text-sm leading-relaxed text-[#CBD5E1]">
+                    {language === 'en' ? activeSkill.descriptionEn : activeSkill.descriptionVi}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 pt-3 border-t border-[#1E293B]">
+                {SKILL_TREE_DATA.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-label={s.name}
+                    onClick={() => {
+                      setSkillIdx(idx);
+                      sound.playBip(650 + idx * 15, 0.03);
+                    }}
+                    className={`h-2 flex-1 rounded-full transition-all ${
+                      idx === safeSkillIdx ? 'bg-[#8B5CF6]' : 'bg-[#090D16] hover:bg-slate-700'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Certificate Zoom Lightbox */}
       {selectedCert && (
