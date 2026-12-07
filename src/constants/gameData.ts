@@ -655,9 +655,9 @@ export const TRADING_CARDS: TradingCardItem[] = [
     categoryEn: 'Educational Gaming',
     categoryVi: 'Game Giáo Dục',
     type: 'demo',
-    url: 'https://ielts-sniper-simulator-111129719916.asia-southeast1.run.app',
+    url: 'https://ielts-adhd-simulator.pages.dev',
     readTimeEstimate: '3 min read',
-    tags: ['AI Simulation', 'Gamification', 'Google Cloud Run', 'ADHD Support'],
+    tags: ['AI Simulation', 'Gamification', 'Cloudflare Pages', 'ADHD Support'],
     descriptionEn: 'Gamified test-prep simulator engineered with pacing and reward loops specifically tuned for neurodiverse and ADHD students preparing for IELTS.',
     descriptionVi: 'Trình giả lập luyện thi IELTS được thiết kế đặc biệt với vòng lặp khen thưởng kích thích phản hồi cho học sinh ADHD.',
     featured: false

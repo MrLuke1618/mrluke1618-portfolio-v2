@@ -744,7 +744,7 @@
         "Stay motivated with gentle flashcards, daily streaks, and encouraging feedback"
       ],
       "githubUrl": "https://github.com/MrLuke1618/english-learning-newbie",
-      "liveUrl": "https://english-learning-newbie.vercel.app",
+      "liveUrl": "https://english-learning-newbie.pages.dev",
       "pos": {
         "x": 650,
         "y": 330
@@ -759,16 +759,16 @@
       "featured": false,
       "tech": [
         "React",
-        "Remix",
-        "Cloud Run",
+        "TypeScript",
+        "Cloudflare Pages",
         "Kokoro Series"
       ],
       "highlights": [
-        "Explore interactive English challenges tailored to young learners",
-        "Combines playful visual rewards with bite-sized vocabulary and speaking quests"
+        "Context-aware Kokoro stick-figure universe with 18-unit vocab, Grammar Detective, STEM Lab & AI Buddy",
+        "2027 Ecosystem Game-HUD with 40/60 Bento & Carousel layout and balanced 2-line subtitles"
       ],
-      "githubUrl": "https://github.com/MrLuke1618",
-      "liveUrl": "https://remix-khang-s-learning-universe-111129719916.asia-southeast1.run.app",
+      "githubUrl": "https://github.com/MrLuke1618/english-learning-universe",
+      "liveUrl": "https://english-learning-universe.pages.dev",
       "pos": {
         "x": 560,
         "y": 380
@@ -792,7 +792,7 @@
         "Review band-score breakdowns, sample transcripts, and vocabulary upgrades"
       ],
       "githubUrl": "https://github.com/MrLuke1618/aero-speak-english",
-      "liveUrl": "https://aero-speak-english.vercel.app",
+      "liveUrl": "https://aero-speak-english.pages.dev",
       "pos": {
         "x": 480,
         "y": 440
@@ -816,7 +816,7 @@
         "Study high-scoring Band 8 model responses to level up structure and phrasing"
       ],
       "githubUrl": "https://github.com/MrLuke1618/ielts-practice-app",
-      "liveUrl": "https://mrluke1618.github.io/ielts-practice-app",
+      "liveUrl": "https://ielts-practice-app.pages.dev",
       "pos": {
         "x": 310,
         "y": 330
@@ -831,16 +831,16 @@
       "featured": true,
       "tech": [
         "React",
-        "Cloud Run",
+        "Cloudflare Pages",
         "Gemini AI",
         "Gamified Prep"
       ],
       "highlights": [
-        "High-focus, gamified IELTS drills designed to keep ADHD learners engaged",
-        "Quick-fire speaking rounds with clear visual momentum and instant AI feedback"
+        "ADHD-tuned IELTS Sniper simulator with Kokoro context-aware live previews and Pomodoro focus timer",
+        "40/60 Bento & Carousel layout with instant Gemini AI examiner feedback and balanced 2-line subtitles"
       ],
-      "githubUrl": "https://github.com/MrLuke1618",
-      "liveUrl": "https://ielts-sniper-simulator-111129719916.asia-southeast1.run.app",
+      "githubUrl": "https://github.com/MrLuke1618/ielts-adhd-simulator",
+      "liveUrl": "https://ielts-adhd-simulator.pages.dev",
       "pos": {
         "x": 400,
         "y": 380
