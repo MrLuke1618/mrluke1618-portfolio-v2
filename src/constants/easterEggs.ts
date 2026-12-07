@@ -71,72 +71,37 @@ mod tests {
   },
   {
     id: 'python-hyperframes',
-    title: 'Automated YouTube Shorts Pipeline',
-    filename: 'pipelines/hyperframes_concat.py',
+    title: 'Headless Studio Video Orchestrator',
+    filename: 'pipelines/studio_orchestrator.py',
     language: 'python',
-    tag: 'Python • Hyperframes • Concat',
-    descriptionEn: 'Automated script combining heygen-com/hyperframes programmatic code-to-video scenes and jub0t/concat for automated multi-clip YouTube Shorts rendering.',
-    descriptionVi: 'Script tự động hóa kết hợp công cụ Hyperframes (kết xuất video từ mã) và concat để ghép nối video YouTube Shorts đa phân cảnh hoàn toàn tự động.',
-    code: `"""
-Automated YouTube Shorts Assembly Pipeline
-Powered by AntiGravity, Hyperframes (heygen-com/hyperframes) and concat (jub0t/concat)
-"""
-
-import os
-import json
-import subprocess
+    tag: 'Python • FFmpeg • Whisper • Edge-TTS • SQLite WAL',
+    descriptionEn: 'Production pipeline powering 550+ studio videos: SQLite WAL hash deduplication, Edge-TTS neural voice, Whisper karaoke .ass sync, HyperFrames 60fps renders, and FFmpeg -14 LUFS mastering.',
+    descriptionVi: 'Pipeline thực tế đã sản xuất 550+ video: chống trùng lặp SQLite WAL, giọng đọc Edge-TTS, phụ đề karaoke Whisper .ass, HyperFrames 60fps và hậu kỳ FFmpeg -14 LUFS.',
+    code: `import sqlite3, subprocess, whisper, edge_tts
 from pathlib import Path
 
-WORKSPACE = Path("./dist/shorts_pipeline")
-WORKSPACE.mkdir(parents=True, exist_ok=True)
+DB = sqlite3.connect("global_video_registry.db", isolation_level=None)
+DB.execute("PRAGMA journal_mode=WAL;")
 
-def generate_hyperframe_scene(scene_id: int, script_text: str, visual_config: dict) -> Path:
-    """Invokes hyperframes to render a programmatic dynamic animated scene."""
-    output_scene = WORKSPACE / f"scene_{scene_id:02d}.mp4"
-    config_file = WORKSPACE / f"config_{scene_id:02d}.json"
-    
-    payload = {
-        "aspect_ratio": "9:16",
-        "duration_seconds": 6.5,
-        "typography": {"font": "Orbitron", "color": "#06B6D4", "text": script_text},
-        "visual_fx": visual_config
-    }
-    config_file.write_text(json.dumps(payload, indent=2))
-    
-    cmd = [
-        "hyperframes", "render",
-        "--config", str(config_file),
-        "--out", str(output_scene),
-        "--fps", "60",
-        "--quality", "high"
-    ]
-    subprocess.run(cmd, check=True)
-    return output_scene
+async def build_master_video(clip_path: Path, script: str, sha256: str) -> Path:
+    if DB.execute("SELECT 1 FROM assets WHERE sha256=?", (sha256,)).fetchone():
+        raise RuntimeError("Duplicate asset blocked by SQLite WAL registry")
 
-def assemble_shorts(scene_paths: list[Path], output_filename: str = "final_shorts.mp4") -> Path:
-    """Uses concat engine (jub0t/concat) to stitch scenes seamlessly with audio crossfades."""
-    final_output = WORKSPACE / output_filename
-    file_list = WORKSPACE / "concat_list.txt"
-    file_list.write_text("\\n".join([f"file '{p.resolve()}'" for p in scene_paths]))
-    
-    stitch_cmd = [
-        "concat",
-        "--input-list", str(file_list),
-        "--output", str(final_output),
-        "--transition", "cyber_wipe",
-        "--audio-normalize", "lufs-14"
-    ]
-    subprocess.run(stitch_cmd, check=True)
-    print(f"[SUCCESS] YouTube Short rendered at: {final_output}")
-    return final_output
+    voice_mp3 = Path("build/voice.mp3")
+    await edge_tts.Communicate(script, "en-GB-RyanNeural").save(str(voice_mp3))
 
-if __name__ == "__main__":
-    scenes = [
-        generate_hyperframe_scene(1, "AI Automation Superpower", {"style": "neon_grid"}),
-        generate_hyperframe_scene(2, "Rust Engine x Universal Modder", {"style": "matrix_flow"}),
-        generate_hyperframe_scene(3, "Subscribe for Next-Gen Tech", {"style": "pulse_cta"})
-    ]
-    assemble_shorts(scenes)`
+    words = whisper.load_model("base").transcribe(str(voice_mp3), word_timestamps=True)
+    ass_path = write_karaoke_ass(words["segments"], style="HormoziGold")
+
+    subprocess.run(["npx", "hyperframes", "render", "--fps", "60"], check=True)
+    out_mp4 = Path("dist/master_16x9_and_9x16.mp4")
+    subprocess.run([
+        "ffmpeg", "-y", "-i", str(clip_path), "-i", str(voice_mp3),
+        "-vf", f"ass={ass_path}", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+        "-c:v", "libx264", "-crf", "18", str(out_mp4)
+    ], check=True)
+    DB.execute("INSERT INTO assets(sha256, output) VALUES (?, ?)", (sha256, str(out_mp4)))
+    return out_mp4`
   },
   {
     id: 'antigravity-workflow',
