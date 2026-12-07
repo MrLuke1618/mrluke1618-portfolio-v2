@@ -11,6 +11,7 @@ import {
   Clapperboard,
   Code2,
   Cpu,
+  ExternalLink,
   Film,
   Gamepad2,
   GitBranch,
@@ -53,6 +54,7 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
   const [tab, setTab] = useState<'profile' | 'certificates' | 'skilltree'>('profile');
   const [selectedQuestId, setSelectedQuestId] = useState<string>(QUEST_LOG_DATA[0]?.id || 'quest-chuyen');
   const [skillIdx, setSkillIdx] = useState<number>(0);
+  const [certIdx, setCertIdx] = useState<number>(0);
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
 
   const summaryText = language === 'en'
@@ -110,39 +112,136 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
         </div>
       </div>
 
-      {/* Tab 1: Certificates 3x2 Zero-Scroll Bento Grid */}
-      {tab === 'certificates' && (
-        <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {CERTIFICATES.map((cert, idx) => {
-            const sceneMap: Record<string, string> = {
-              'dcu-msc': 'cert-dcu',
-              'ielts-academic': 'cert-ielts',
-              'toeic-960': 'cert-toeic',
-              'work-portfolio-doc': 'cert-doc',
-              'video-showcase-drive': 'cert-reel',
-              'chuyen-ai-media': 'cert-chuyen',
-            };
-            const sceneId = sceneMap[cert.id] || 'cert-dcu';
-            return (
+      {/* Tab 1: Certificates 1-at-a-Time Live Preview Carousel */}
+      {tab === 'certificates' && (() => {
+        const safeCertIdx = Math.min(certIdx, Math.max(0, CERTIFICATES.length - 1));
+        const cert = CERTIFICATES[safeCertIdx] || CERTIFICATES[0];
+        const sceneMap: Record<string, string> = {
+          'dcu-msc': 'cert-dcu',
+          'ielts-academic': 'cert-ielts',
+          'toeic-960': 'cert-toeic',
+          'work-portfolio-doc': 'cert-doc',
+          'video-showcase-drive': 'cert-reel',
+          'chuyen-ai-media': 'cert-chuyen',
+        };
+        const sceneId = sceneMap[cert.id] || 'cert-dcu';
+        return (
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
+            {/* Left (7 cols): Single Live 2.5D Preview Panel */}
+            <div className="flex min-h-0 flex-col justify-center lg:col-span-7">
               <LiveDioramaCard
                 key={cert.id}
-                indexLabel={String(idx + 1).padStart(2, '0')}
+                indexLabel={String(safeCertIdx + 1).padStart(2, '0')}
                 title={language === 'en' ? cert.titleEn : cert.titleVi}
                 subtitle={`${cert.issuer} · ${cert.date}`}
                 sceneId={sceneId}
                 accent="#34D399"
                 badge={cert.category}
                 liveUrl={cert.verifyUrl}
-                heightClass="h-28"
+                heightClass="aspect-video w-full max-h-full"
                 onClick={() => {
                   sound.playBip(780, 0.05);
                   setSelectedCert(cert);
                 }}
               />
-            );
-          })}
-        </div>
-      )}
+            </div>
+
+            {/* Right (5 cols): Certificate Details & Carousel Controls */}
+            <div className="flex min-h-0 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-4 lg:col-span-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-3">
+                  <span className="font-mono text-xs font-bold text-[#34D399]">
+                    {String(safeCertIdx + 1).padStart(2, '0')} / {String(CERTIFICATES.length).padStart(2, '0')} · {cert.category.toUpperCase()}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCertIdx((i) => (i - 1 + CERTIFICATES.length) % CERTIFICATES.length);
+                        sound.playBip(620, 0.04);
+                      }}
+                      aria-label="Previous certificate"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5 text-xs font-bold text-[#CBD5E1] transition hover:border-[#34D399] hover:text-white"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      <span>{language === 'en' ? 'Prev' : 'Trước'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCertIdx((i) => (i + 1) % CERTIFICATES.length);
+                        sound.playBip(680, 0.04);
+                      }}
+                      aria-label="Next certificate"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5 text-xs font-bold text-[#CBD5E1] transition hover:border-[#34D399] hover:text-white"
+                    >
+                      <span>{language === 'en' ? 'Next' : 'Sau'}</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="font-mono text-xs font-semibold text-[#34D399]">
+                    {cert.issuer} · {cert.date}
+                  </div>
+                  <h3 className="mt-1 text-xl font-extrabold text-white leading-snug">
+                    {language === 'en' ? cert.titleEn : cert.titleVi}
+                  </h3>
+                </div>
+
+                <div className="rounded-xl border border-[#1E293B] bg-[#090D16] p-3.5">
+                  <p className="text-xs sm:text-sm leading-relaxed text-[#CBD5E1]">
+                    {language === 'en' ? cert.highlightEn : cert.highlightVi}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {CERTIFICATES.map((c, idx) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-label={c.titleEn}
+                      onClick={() => {
+                        setCertIdx(idx);
+                        sound.playBip(660 + idx * 15, 0.03);
+                      }}
+                      className={`h-2 flex-1 rounded-full transition-all ${
+                        idx === safeCertIdx ? 'bg-[#34D399]' : 'bg-[#090D16] hover:bg-slate-700'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-3 border-t border-[#1E293B]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playBip(780, 0.05);
+                    setSelectedCert(cert);
+                  }}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#34D399] px-3 py-2 text-xs font-bold text-[#05070B] transition hover:brightness-110"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>{language === 'en' ? 'Inspect Credential' : 'Xem Chứng Chỉ'}</span>
+                </button>
+                {cert.verifyUrl && (
+                  <a
+                    href={cert.verifyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#334155] bg-[#090D16] px-3 py-2 text-xs font-bold text-[#F8FAFC] transition hover:border-[#34D399]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>{language === 'en' ? 'Verify' : 'Xác Minh'}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Merged Tab 1: Left = Work Experience Carousel (1 at a time, no ranks) | Right = Static Education & About (Zero Scrollbars) */}
       {tab === 'profile' && activeQuest && (
