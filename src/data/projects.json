@@ -417,47 +417,80 @@
       }
     },
     {
-      "id": "Major-Project-WebGL",
-      "wing": "creator-lab",
-      "title": "Major Project WebGL",
-      "tagline": "Comparative Study of Narrative Engagement in Two Film Media (WebGL)",
+      "id": "content-compass",
+      "wing": "growth-ops",
+      "pipeline": "A",
+      "pipelineStep": "Pipeline A · Step 1 of 5 · Strategy",
+      "title": "Content Compass",
+      "tagline": "Turn raw product ideas into data-backed content briefs and SEO roadmaps in minutes.",
+      "status": "live",
+      "featured": true,
+      "tech": [
+        "React 19",
+        "TypeScript",
+        "Gemini AI",
+        "SEO Strategy"
+      ],
+      "highlights": [
+        "Plan winning topics, target keywords, and competitor angles before writing a single script",
+        "Explore instantly with built-in demo campaigns or connect your own Gemini API key",
+        "Pipeline A (Step 1/5): Sends your finished strategy brief straight to Shopify Video Idea Gen"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/content-compass",
+      "liveUrl": "https://mrluke1618.github.io/content-compass/",
+      "cloudflareUrl": "https://content-compass.pages.dev/",
+      "pos": {
+        "x": -480,
+        "y": 440
+      }
+    },
+    {
+      "id": "shopify-growth-video-idea-generator-v2",
+      "wing": "growth-ops",
+      "pipeline": "A",
+      "pipelineStep": "Pipeline A · Step 2 of 5 · Scripting",
+      "title": "Shopify Growth Video Idea Gen",
+      "tagline": "Craft scroll-stopping hooks, product demos, and full video scripts built for e-commerce growth.",
       "status": "live",
       "featured": false,
       "tech": [
-        "WebGL",
-        "Three.js",
-        "HTML5",
-        "Interactive Cinema"
+        "React 19",
+        "TypeScript",
+        "Shopify Growth",
+        "Gemini AI"
       ],
       "highlights": [
-        "Real-time 3D WebGL narrative showcase",
-        "Modernized controls, HUD framing, and Cloudflare Pages build"
+        "Generate viral hooks, pain-point angles, and structured short-form or tutorial scripts",
+        "Test ideas zero-friction with curated Shopify templates or live Gemini generation",
+        "Pipeline A (Step 2/5): Receives briefs from Content Compass and exports scripts to Storyboard AI"
       ],
-      "githubUrl": "https://github.com/MrLuke1618/Major-Project-WebGL",
-      "liveUrl": "https://mrluke1618.github.io/Major-Project-WebGL",
+      "githubUrl": "https://github.com/MrLuke1618/shopify-growth-video-idea-generator-v2",
+      "liveUrl": "https://mrluke1618.github.io/shopify-growth-video-idea-generator-v2/",
+      "cloudflareUrl": "https://shopify-growth-video-idea-generator-v2.pages.dev/",
       "pos": {
         "x": -310,
-        "y": -310
+        "y": 340
       }
     },
     {
       "id": "storyboard-ai",
       "wing": "creator-lab",
       "pipeline": "A",
+      "pipelineStep": "Pipeline A · Step 3 of 5 · Storyboard",
       "title": "Storyboard AI",
-      "tagline": "AI storyboard workstation for film directors & shot planners",
+      "tagline": "Transform any video script into framed 16:9 shot cards, cast sheets, and a director deck.",
       "status": "live",
       "featured": true,
       "tech": [
         "React 19",
         "TypeScript",
-        "Gemini",
+        "Gemini AI",
         "Visual Shot Grid"
       ],
       "highlights": [
-        "2027 Midnight Obsidian HUD with Dual-AI (Instant Demo + Gemini BYOK) & [P] DEV-00 Sandbox",
-        "Dual Handoff (#handoff + .mission.json) from Shopify Video Gen to AI Audio Studio",
-        "Character continuity profiles, shot list table, voice input & PDF/PNG export"
+        "Turn scenes into visual shot rails with camera framing, lighting styles, and voiceover beats",
+        "Lock character continuity in the Cast Library, edit shot tables inline, and export PDF/CSV",
+        "Pipeline A (Step 3/5): Imports scripts from Step 2 and sends shot lists to AI Audio Studio"
       ],
       "githubUrl": "https://github.com/MrLuke1618/storyboard-ai",
       "liveUrl": "https://mrluke1618.github.io/storyboard-ai/",
@@ -471,8 +504,9 @@
       "id": "ai-audio-studio",
       "wing": "creator-lab",
       "pipeline": "A",
+      "pipelineStep": "Pipeline A · Step 4 of 5 · Voice & SFX",
       "title": "AI Audio Studio",
-      "tagline": "Gemini-powered voiceover & sound design studio",
+      "tagline": "Direct natural AI voiceovers, dial in pacing, and master crisp sound design in one console.",
       "status": "live",
       "featured": false,
       "tech": [
@@ -482,8 +516,9 @@
         "Gemini TTS"
       ],
       "highlights": [
-        "2027 Modular Audio Console with 10 studio tools, SVG waveform deck & [P] DEV-00 Sandbox",
-        "Dual-AI (Zero-Key Demo + Gemini BYOK) & Dual Handoff from Storyboard AI to Creator's Toolbox"
+        "Audition voices, shape multi-speaker dialogue, and inspect live audio waveforms",
+        "Built-in studio tools for EQ, ambient beds, and clean voiceover exports",
+        "Pipeline A (Step 4/5): Receives storyboard dialogue from Step 3 and hands off to Creator's Toolbox"
       ],
       "githubUrl": "https://github.com/MrLuke1618/ai-audio-studio",
       "liveUrl": "https://mrluke1618.github.io/ai-audio-studio/",
@@ -494,46 +529,24 @@
       }
     },
     {
-      "id": "creator-suite",
-      "wing": "creator-lab",
-      "title": "Creator Suite",
-      "tagline": "All-in-one AI production workspace for digital creators",
-      "status": "upgrading",
-      "featured": false,
-      "tech": [
-        "React 19",
-        "TypeScript",
-        "Gemini",
-        "Workflow Templates"
-      ],
-      "highlights": [
-        "Hook, script, thumbnail brief, and retention pacing tools",
-        "Preloaded creator scenarios + BYOK Gemini mode"
-      ],
-      "githubUrl": "https://github.com/MrLuke1618/creator-suite",
-      "liveUrl": "",
-      "pos": {
-        "x": 650,
-        "y": -340
-      }
-    },
-    {
       "id": "mrluke1618-creators-toolbox",
       "wing": "creator-lab",
       "pipeline": "A",
+      "pipelineStep": "Pipeline A · Step 5 of 5 · Launch & SEO",
       "title": "Creator's Toolbox",
-      "tagline": "YouTube content creation & packaging utility suite",
+      "tagline": "Package, title, and optimize your finished video for maximum clicks and retention.",
       "status": "live",
       "featured": false,
       "tech": [
         "React 19",
         "TypeScript",
         "YouTube Ops",
-        "Gemini"
+        "Gemini AI"
       ],
       "highlights": [
-        "2027 Launch Cockpit with 17 creator/SEO modules, readiness score & [P] DEV-00 Sandbox",
-        "Dual-AI (Zero-Key Demo + Gemini BYOK) & Dual Handoff closing Pipeline A from AI Audio Studio"
+        "Score your launch readiness across 17 creator tools including titles, tags, chapters, and hooks",
+        "Run pre-publish audits to catch weak openings before your video goes live",
+        "Pipeline A (Step 5/5): Completes the end-to-end production loop from AI Audio Studio"
       ],
       "githubUrl": "https://github.com/MrLuke1618/mrluke1618-creators-toolbox",
       "liveUrl": "https://mrluke1618.github.io/mrluke1618-creators-toolbox/",
@@ -544,73 +557,22 @@
       }
     },
     {
-      "id": "veo3-watermark-remover",
-      "wing": "creator-lab",
-      "title": "Veo3 Watermark Remover",
-      "tagline": "Client-side canvas & media utility for Flow AI / Veo3 outputs",
-      "status": "live",
-      "featured": false,
-      "tech": [
-        "React",
-        "TypeScript",
-        "HTML5 Canvas",
-        "Media Processing"
-      ],
-      "highlights": [
-        "Interactive before/after canvas cleanup preview",
-        "100% client-side privacy with sample demo clips"
-      ],
-      "githubUrl": "https://github.com/MrLuke1618/veo3-watermark-remover",
-      "liveUrl": "https://veo3-watermark-remover.vercel.app",
-      "pos": {
-        "x": 600,
-        "y": -230
-      }
-    },
-    {
-      "id": "content-compass",
-      "wing": "growth-ops",
-      "pipeline": "A",
-      "title": "Content Compass",
-      "tagline": "Marketing content strategy & SEO compass built for Avada Commerce",
-      "status": "live",
-      "featured": true,
-      "tech": [
-        "React 19",
-        "TypeScript",
-        "Gemini",
-        "Marketing Ops"
-      ],
-      "highlights": [
-        "2027 Strategic Radar & Command Deck with 3-mode brief/strategy/audit & [P] DEV-00 Sandbox",
-        "Dual-AI (Zero-Key Demo + Gemini BYOK) & Dual Handoff (#handoff + .mission.json) to Shopify Video Gen"
-      ],
-      "githubUrl": "https://github.com/MrLuke1618/content-compass",
-      "liveUrl": "https://mrluke1618.github.io/content-compass/",
-      "cloudflareUrl": "https://content-compass.pages.dev/",
-      "pos": {
-        "x": -480,
-        "y": 440
-      }
-    },
-    {
       "id": "youtube-launchpad",
       "wing": "growth-ops",
-      "pipeline": "A",
       "title": "YouTube Launchpad",
-      "tagline": "2027 Gamified Video Launch & Retention Strategy Studio",
+      "tagline": "Plan video launches, audit audience retention, and A/B test thumbnail concepts before filming.",
       "status": "live",
       "featured": false,
       "tech": [
         "React 19",
         "TypeScript",
-        "Gemini",
-        "Recharts",
-        "Dual Handoff"
+        "Gemini AI",
+        "Recharts"
       ],
       "highlights": [
-        "12-module YouTube strategy cockpit: Video Brief, Retention Audit, Thumbnail A/B & Funnel Mapper",
-        "Dual AI Mode (BYOK Gemini + Zero-Key Demo) with #handoff= & .mission.json pipeline sync"
+        "12-in-1 launch cockpit covering video briefs, retention audits, and funnel mapping",
+        "Compare thumbnail concepts side-by-side to sharpen click-through appeal",
+        "Includes ready-to-explore demo data plus optional Gemini API support"
       ],
       "githubUrl": "https://github.com/MrLuke1618/youtube-launchpad",
       "liveUrl": "https://youtube-launchpad.pages.dev/",
@@ -621,47 +583,93 @@
       }
     },
     {
-      "id": "shopify-growth-video-idea-generator-v2",
-      "wing": "growth-ops",
-      "pipeline": "A",
-      "title": "Shopify Growth Video Idea Gen",
-      "tagline": "E-commerce short-form & tutorial video generator for Shopify apps",
-      "status": "live",
+      "id": "creator-suite",
+      "wing": "creator-lab",
+      "title": "Creator Suite",
+      "tagline": "All-in-one brainstorming deck for hooks, scripts, thumbnail briefs, and pacing.",
+      "status": "upgrading",
       "featured": false,
       "tech": [
         "React 19",
         "TypeScript",
-        "Shopify Growth",
-        "Gemini"
+        "Gemini AI",
+        "Workflows"
       ],
       "highlights": [
-        "2027 Growth Matrix & Hook Vault with keyword research, script expander & [P] DEV-00 Sandbox",
-        "Dual-AI (Zero-Key Demo + Gemini BYOK) & Dual Handoff from Content Compass to Storyboard AI"
+        "Draft punchy video hooks, structured outlines, and visual thumbnail briefs in one place",
+        "Explore real creator scenarios immediately or customize with your own Gemini key"
       ],
-      "githubUrl": "https://github.com/MrLuke1618/shopify-growth-video-idea-generator-v2",
-      "liveUrl": "https://mrluke1618.github.io/shopify-growth-video-idea-generator-v2/",
-      "cloudflareUrl": "https://shopify-growth-video-idea-generator-v2.pages.dev/",
+      "githubUrl": "https://github.com/MrLuke1618/creator-suite",
+      "liveUrl": "",
+      "pos": {
+        "x": 650,
+        "y": -340
+      }
+    },
+    {
+      "id": "veo3-watermark-remover",
+      "wing": "creator-lab",
+      "title": "Veo3 Watermark Remover",
+      "tagline": "Clean up generated video frames directly in your browser with zero server uploads.",
+      "status": "live",
+      "featured": false,
+      "tech": [
+        "React",
+        "TypeScript",
+        "HTML5 Canvas",
+        "Client-Side"
+      ],
+      "highlights": [
+        "Compare original and cleaned frames side-by-side with an interactive canvas preview",
+        "100% private client-side processing with built-in sample clips to test right away"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/veo3-watermark-remover",
+      "liveUrl": "https://veo3-watermark-remover.vercel.app",
+      "pos": {
+        "x": 600,
+        "y": -230
+      }
+    },
+    {
+      "id": "Major-Project-WebGL",
+      "wing": "creator-lab",
+      "title": "Major Project WebGL",
+      "tagline": "An interactive 3D WebGL film study comparing narrative immersion across two visual media.",
+      "status": "live",
+      "featured": false,
+      "tech": [
+        "WebGL",
+        "Three.js",
+        "HTML5",
+        "Interactive Cinema"
+      ],
+      "highlights": [
+        "Explore a real-time 3D interactive cinema showcase right in the browser",
+        "Built to study how camera freedom and pacing shape viewer engagement"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/Major-Project-WebGL",
+      "liveUrl": "https://mrluke1618.github.io/Major-Project-WebGL",
       "pos": {
         "x": -310,
-        "y": 340
+        "y": -310
       }
     },
     {
       "id": "ai-proofreader",
       "wing": "growth-ops",
       "title": "AI Proofreader",
-      "tagline": "Customer-support tone & grammar QA assistant for Avada CS team",
+      "tagline": "Polish customer support replies with instant tone shifts and clear side-by-side diffs.",
       "status": "live",
       "featured": false,
       "tech": [
         "React 19",
         "TypeScript",
         "Diff View",
-        "Gemini"
+        "Gemini AI"
       ],
       "highlights": [
-        "Side-by-side tone diffing (Empathetic / Concise / Executive)",
-        "Instant CS ticket examples + BYOK Gemini mode"
+        "Switch effortlessly between Empathetic, Concise, and Executive reply tones",
+        "See every grammar and clarity improvement highlighted before sending to customers"
       ],
       "githubUrl": "https://github.com/MrLuke1618/ai-proofreader",
       "liveUrl": "https://mrluke1618.github.io/ai-proofreader",
@@ -674,18 +682,18 @@
       "id": "customer-review-summarizer",
       "wing": "growth-ops",
       "title": "Customer Review Summarizer",
-      "tagline": "Sentiment & insight extractor for CS x Marketing teams",
+      "tagline": "Turn hundreds of app store reviews into clear sentiment charts and product action items.",
       "status": "live",
       "featured": false,
       "tech": [
         "React 19",
         "TypeScript",
         "Analytics",
-        "Gemini"
+        "Gemini AI"
       ],
       "highlights": [
-        "Interactive sentiment breakdown & actionable feature insights",
-        "Preloaded Shopify App Store review batch + BYOK mode"
+        "Spot top user praise, recurring friction points, and feature requests at a glance",
+        "Try immediately with preloaded Shopify App Store review batches"
       ],
       "githubUrl": "https://github.com/MrLuke1618/customer-review-summarizer",
       "liveUrl": "https://mrluke1618.github.io/customer-review-summarizer",
@@ -695,21 +703,93 @@
       }
     },
     {
+      "id": "Kokoro-English-Guide",
+      "wing": "language-dojo",
+      "title": "Kokoro English Guide",
+      "tagline": "Your friendly conversational English companion for travel, dining, and everyday chats.",
+      "status": "live",
+      "featured": false,
+      "tech": [
+        "React 19",
+        "TypeScript",
+        "Audio Cards",
+        "Kokoro Series"
+      ],
+      "highlights": [
+        "Browse real-world conversation cards with clear, natural pronunciation playback",
+        "Designed for stress-free daily practice with practical travel and lifestyle phrases"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/Kokoro-English-Guide",
+      "liveUrl": "https://mrluke1618.github.io/Kokoro-English-Guide/preloader.html",
+      "pos": {
+        "x": 480,
+        "y": 240
+      }
+    },
+    {
+      "id": "english-learning-newbie",
+      "wing": "language-dojo",
+      "title": "English Learning Newbie",
+      "tagline": "A warm, beginner-friendly English trainer built specially for Mom's daily practice.",
+      "status": "live",
+      "featured": false,
+      "tech": [
+        "React 19",
+        "TypeScript",
+        "Speech Synthesis",
+        "Kokoro Series"
+      ],
+      "highlights": [
+        "Learn essential everyday phrases with slow, easy-to-follow voice playback",
+        "Stay motivated with gentle flashcards, daily streaks, and encouraging feedback"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/english-learning-newbie",
+      "liveUrl": "https://english-learning-newbie.vercel.app",
+      "pos": {
+        "x": 650,
+        "y": 330
+      }
+    },
+    {
+      "id": "khangs-learning-universe",
+      "wing": "language-dojo",
+      "title": "Khang's Learning Universe",
+      "tagline": "A playful, personalized English adventure built to make practice feel like a game.",
+      "status": "live",
+      "featured": false,
+      "tech": [
+        "React",
+        "Remix",
+        "Cloud Run",
+        "Kokoro Series"
+      ],
+      "highlights": [
+        "Explore interactive English challenges tailored to young learners",
+        "Combines playful visual rewards with bite-sized vocabulary and speaking quests"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618",
+      "liveUrl": "https://remix-khang-s-learning-universe-111129719916.asia-southeast1.run.app",
+      "pos": {
+        "x": 560,
+        "y": 380
+      }
+    },
+    {
       "id": "aero-speak-english",
       "wing": "language-dojo",
       "title": "Aero Speak English",
-      "tagline": "Interactive IELTS Speaking simulator with structured feedback",
+      "tagline": "Practice IELTS Speaking Parts 1, 2, and 3 with instant band-score coaching.",
       "status": "live",
       "featured": true,
       "tech": [
         "React 19",
         "TypeScript",
         "Web Speech API",
-        "Gemini"
+        "Gemini AI"
       ],
       "highlights": [
-        "Part 1/2/3 IELTS prompt simulator with band-score breakdown",
-        "Instant sample audio/transcripts + BYOK live scoring"
+        "Simulate real IELTS examiner prompts across all three speaking parts",
+        "Review band-score breakdowns, sample transcripts, and vocabulary upgrades"
       ],
       "githubUrl": "https://github.com/MrLuke1618/aero-speak-english",
       "liveUrl": "https://aero-speak-english.vercel.app",
@@ -722,18 +802,18 @@
       "id": "ielts-practice-app",
       "wing": "language-dojo",
       "title": "IELTS Practice App",
-      "tagline": "Focused IELTS prep drills & band-8 rubric coach",
+      "tagline": "Sharpen Writing and Speaking under exam timers with annotated Band 8+ model answers.",
       "status": "live",
       "featured": false,
       "tech": [
         "React 19",
         "TypeScript",
         "EdTech",
-        "Gemini"
+        "Gemini AI"
       ],
       "highlights": [
-        "Timed Writing & Speaking drills with annotated band-8 models",
-        "Dual-Mode demo + BYOK Gemini examiner"
+        "Train with timed IELTS Writing & Speaking drills and clear rubric feedback",
+        "Study high-scoring Band 8 model responses to level up structure and phrasing"
       ],
       "githubUrl": "https://github.com/MrLuke1618/ielts-practice-app",
       "liveUrl": "https://mrluke1618.github.io/ielts-practice-app",
@@ -743,58 +823,10 @@
       }
     },
     {
-      "id": "english-learning-newbie",
-      "wing": "language-dojo",
-      "title": "English Learning Newbie",
-      "tagline": "Warm, accessible beginner English app built for Mom",
-      "status": "live",
-      "featured": false,
-      "tech": [
-        "React 19",
-        "TypeScript",
-        "Speech Synthesis",
-        "Gamified Drills"
-      ],
-      "highlights": [
-        "Zero-friction daily phrases with slow/clear voice playback",
-        "Interactive flashcards, streaks, and gentle audio cues"
-      ],
-      "githubUrl": "https://github.com/MrLuke1618/english-learning-newbie",
-      "liveUrl": "https://english-learning-newbie.vercel.app",
-      "pos": {
-        "x": 650,
-        "y": 330
-      }
-    },
-    {
-      "id": "Kokoro-English-Guide",
-      "wing": "language-dojo",
-      "title": "Kokoro English Guide",
-      "tagline": "Curated conversational English guide & phrase companion",
-      "status": "live",
-      "featured": false,
-      "tech": [
-        "React 19",
-        "TypeScript",
-        "Audio Cards",
-        "Gemini"
-      ],
-      "highlights": [
-        "Scenario-based travel & daily conversation cards",
-        "Upgraded to clean React 19 interactive guide"
-      ],
-      "githubUrl": "https://github.com/MrLuke1618/Kokoro-English-Guide",
-      "liveUrl": "https://mrluke1618.github.io/Kokoro-English-Guide/preloader.html",
-      "pos": {
-        "x": 480,
-        "y": 240
-      }
-    },
-    {
       "id": "ielts-sniper-simulator",
       "wing": "language-dojo",
       "title": "IELTS Sniper Simulator",
-      "tagline": "Gamified AI IELTS prep app supporting ADHD learners",
+      "tagline": "Fast-paced, ADHD-friendly IELTS speaking and exam drills built for deep focus.",
       "status": "live",
       "featured": true,
       "tech": [
@@ -804,35 +836,13 @@
         "Gamified Prep"
       ],
       "highlights": [
-        "Gamified IELTS speaking & exam drills built for ADHD focus"
+        "High-focus, gamified IELTS drills designed to keep ADHD learners engaged",
+        "Quick-fire speaking rounds with clear visual momentum and instant AI feedback"
       ],
       "githubUrl": "https://github.com/MrLuke1618",
       "liveUrl": "https://ielts-sniper-simulator-111129719916.asia-southeast1.run.app",
       "pos": {
         "x": 400,
-        "y": 380
-      }
-    },
-    {
-      "id": "khangs-learning-universe",
-      "wing": "language-dojo",
-      "title": "Khang's Learning Universe",
-      "tagline": "Gamified personalized English learning adventure",
-      "status": "live",
-      "featured": false,
-      "tech": [
-        "React",
-        "Remix",
-        "Cloud Run",
-        "Gamified EdTech"
-      ],
-      "highlights": [
-        "Personalized English learning gameplay paths"
-      ],
-      "githubUrl": "https://github.com/MrLuke1618",
-      "liveUrl": "https://remix-khang-s-learning-universe-111129719916.asia-southeast1.run.app",
-      "pos": {
-        "x": 560,
         "y": 380
       }
     }

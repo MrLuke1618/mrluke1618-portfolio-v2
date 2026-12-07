@@ -13,6 +13,7 @@ interface CatalogProject {
   id: string;
   wing: string;
   pipeline?: 'A' | 'B' | 'C';
+  pipelineStep?: string;
   title: string;
   tagline: string;
   synopsis?: string;
@@ -27,20 +28,26 @@ interface CatalogProject {
 
 const APP_WINGS = [
   { id: 'all', labelEn: 'All AI Apps', labelVi: 'Tất cả App AI', accent: '#2DD4BF' },
+  { id: 'pipeline-a', labelEn: 'Pipeline A (5 Steps)', labelVi: 'Pipeline A (5 Bước)', accent: '#F59E0B' },
   { id: 'creator-lab', labelEn: 'Creator Lab', labelVi: 'Creator Lab', accent: '#2DD4BF' },
   { id: 'growth-ops', labelEn: 'Growth Ops', labelVi: 'Growth Ops', accent: '#34D399' },
-  { id: 'language-dojo', labelEn: 'Language Dojo', labelVi: 'Language Dojo', accent: '#818CF8' },
+  { id: 'language-dojo', labelEn: 'Language & Kokoro', labelVi: 'Language & Kokoro', accent: '#818CF8' },
 ] as const;
 
 const LAB_PROJECTS = (catalogRaw.projects as CatalogProject[]).filter((p) => p.wing !== 'ai-games');
 
 export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }) => {
-  const [filter, setFilter] = useState<'all' | 'creator-lab' | 'growth-ops' | 'language-dojo'>('all');
+  const [filter, setFilter] = useState<'all' | 'pipeline-a' | 'creator-lab' | 'growth-ops' | 'language-dojo'>('all');
   const [activeIdx, setActiveIdx] = useState(0);
   const [launchingApp, setLaunchingApp] = useState<CatalogProject | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const shown = filter === 'all' ? LAB_PROJECTS : LAB_PROJECTS.filter((p) => p.wing === filter);
+  const shown =
+    filter === 'all'
+      ? LAB_PROJECTS
+      : filter === 'pipeline-a'
+        ? LAB_PROJECTS.filter((p) => p.pipeline === 'A')
+        : LAB_PROJECTS.filter((p) => p.wing === filter);
   const safeIdx = Math.min(activeIdx, Math.max(0, shown.length - 1));
   const activeProj = shown[safeIdx] || shown[0];
 
@@ -261,10 +268,19 @@ export const AIProjectsLabZone: React.FC<AIProjectsLabZoneProps> = ({ language }
               </div>
 
               <div>
+                {activeProj.pipelineStep ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                    {activeProj.pipelineStep}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1E293B] bg-[#090D16] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] mb-1.5">
+                    {activeProj.wing.replace('-', ' ')}
+                  </span>
+                )}
                 <h3 className="text-xl font-extrabold text-white leading-tight">
                   {activeProj.title}
                 </h3>
-                <p className="mt-1 text-xs font-medium text-[#94A3B8] leading-snug">
+                <p className="mt-1 text-xs font-medium text-[#CBD5E1] leading-snug">
                   {activeProj.tagline}
                 </p>
               </div>
