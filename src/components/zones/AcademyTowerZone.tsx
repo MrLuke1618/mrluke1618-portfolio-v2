@@ -292,10 +292,41 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
               </div>
             </div>
 
-            {/* Active Role Content (No Scrollbars, No A/S Rank) */}
-            <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 py-3">
+            {/* Active Role Content (No Scrollbars, Context-Aware Live Stick-Figure Stage) */}
+            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 py-2.5">
+              {(() => {
+                const qid = activeQuest.id.toLowerCase();
+                const questScene = qid.includes('youtube') || qid.includes('studio')
+                  ? 'vault-editing'
+                  : qid.includes('chuyen')
+                    ? 'cert-chuyen'
+                    : qid.includes('deviation')
+                      ? 'vault-veo3'
+                      : qid.includes('duong')
+                        ? 'content-compass'
+                        : qid.includes('avada')
+                          ? 'shopify-growth-video-idea-generator-v2'
+                          : qid.includes('lotus')
+                            ? 'cert-reel'
+                            : qid.includes('crypto') || qid.includes('tb')
+                              ? 'vault-reel'
+                              : 'ship-portfolio';
+                return (
+                  <LiveDioramaCard
+                    key={activeQuest.id}
+                    indexLabel={String(QUEST_LOG_DATA.findIndex((q) => q.id === activeQuest.id) + 1).padStart(2, '0')}
+                    title={language === 'en' ? activeQuest.role : (activeQuest.roleVi || activeQuest.role)}
+                    subtitle={activeQuest.company}
+                    sceneId={questScene}
+                    accent="#8B5CF6"
+                    badge={language === 'en' ? activeQuest.period : (activeQuest.periodVi || activeQuest.period)}
+                    heightClass="h-32"
+                  />
+                );
+              })()}
+
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#8B5CF6]/40 bg-[#090D16]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#8B5CF6]/40 bg-[#090D16]">
                   {getQuestIcon(activeQuest.id)}
                 </div>
                 <div className="min-w-0">
@@ -304,21 +335,21 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
                     <span>·</span>
                     <span className="text-[#CBD5E1]">{activeQuest.company}</span>
                   </div>
-                  <h3 className="mt-0.5 text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                  <h3 className="mt-0.5 text-base sm:text-lg font-extrabold tracking-tight text-white">
                     {language === 'en' ? activeQuest.role : (activeQuest.roleVi || activeQuest.role)}
                   </h3>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#1E293B] bg-[#0B101B]/90 p-3.5">
-                <p className="text-xs sm:text-sm leading-relaxed text-[#E2E8F0]">
+              <div className="rounded-xl border border-[#1E293B] bg-[#0B101B]/90 p-3">
+                <p className="text-xs leading-relaxed text-[#E2E8F0]">
                   {language === 'en' ? activeQuest.summaryEn : activeQuest.summaryVi}
                 </p>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {activeQuest.achievements.slice(0, 3).map((ach, idx) => (
-                  <div key={idx} className="flex items-start gap-2 text-xs leading-relaxed text-[#CBD5E1]">
+                  <div key={idx} className="flex items-start gap-2 text-[11px] leading-snug text-[#CBD5E1]">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B5CF6]" />
                     <span>{language === 'en' ? ach : (activeQuest.achievementsVi?.[idx] || ach)}</span>
                   </div>
@@ -362,7 +393,7 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
             </div>
 
             {/* Education 1: DCU MSc */}
-            <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 transition hover:border-[#F59E0B]/60">
+            <div className="flex flex-1 flex-col justify-between gap-2 rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3 transition hover:border-[#F59E0B]/60">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F59E0B]">
@@ -371,14 +402,23 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
                   </span>
                   <span className="text-[10px] text-[#94A3B8]">Dublin, IE · 2024–2025</span>
                 </div>
-                <h4 className="mt-1 text-sm font-extrabold text-white">
+                <h4 className="mt-0.5 text-sm font-extrabold text-white">
                   {language === 'en'
                     ? 'MSc Communication & Media Studies'
                     : 'Thạc sĩ Truyền thông & Đa phương tiện'}
                 </h4>
                 <p className="text-xs text-[#94A3B8]">Dublin City University (DCU)</p>
               </div>
-              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[#1E293B] pt-2">
+              <LiveDioramaCard
+                indexLabel="MSc"
+                title="DCU Honours"
+                subtitle="Dublin, IE · 2024–2025"
+                sceneId="cert-dcu"
+                accent="#F59E0B"
+                badge="ACADEMIC"
+                heightClass="h-24"
+              />
+              <div className="flex flex-wrap gap-1.5 border-t border-[#1E293B] pt-1.5">
                 {[
                   { name: 'Sailboat WebGL', url: 'https://mrluke1618.github.io/Major-Project-WebGL' },
                   { name: 'Liberties Blog', url: 'https://minhhoangcaodcu.wordpress.com/2024/12/05/stories-of-the-liberties' },
@@ -399,7 +439,7 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
             </div>
 
             {/* Education 2: PTIT B.Tech + IELTS/TOEIC */}
-            <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3.5 transition hover:border-[#22D3EE]/60">
+            <div className="flex flex-1 flex-col justify-between gap-2 rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3 transition hover:border-[#22D3EE]/60">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#22D3EE]">
@@ -408,13 +448,22 @@ export const AcademyTowerZone: React.FC<AcademyTowerZoneProps> = ({
                   </span>
                   <span className="text-[10px] text-[#94A3B8]">Hanoi, VN · 2013–2018</span>
                 </div>
-                <h4 className="mt-1 text-sm font-extrabold text-white">
+                <h4 className="mt-0.5 text-sm font-extrabold text-white">
                   {language === 'en'
                     ? 'B.Tech Information Technology'
                     : 'Cử nhân Công nghệ Thông tin'}
                 </h4>
                 <p className="text-xs text-[#94A3B8]">Posts & Telecommunications Institute of Technology (PTIT)</p>
               </div>
+              <LiveDioramaCard
+                indexLabel="BTech"
+                title="PTIT Engineering"
+                subtitle="Hanoi, VN · 2013–2018"
+                sceneId="ship-portfolio"
+                accent="#22D3EE"
+                badge="ENGINEERING"
+                heightClass="h-24"
+              />
               <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#1E293B] pt-2">
                 <div className="flex items-center gap-2 rounded-lg border border-[#1E293B] bg-[#090D16] px-2.5 py-1.5">
                   <Globe2 className="h-3.5 w-3.5 text-[#A855F7]" />
