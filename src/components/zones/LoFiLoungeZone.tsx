@@ -13,7 +13,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Mail,
-  Copy
+  Copy,
+  Send
 } from 'lucide-react';
 import { LiveDioramaCard } from '../common/LiveDioramaCard';
 
@@ -47,6 +48,42 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
     { id: 'comms-email', title: 'Direct Email (Hanoi)', sub: 'hoangcaominh27@gmail.com', url: 'mailto:hoangcaominh27@gmail.com?subject=Transmission', badge: 'EMAIL' },
   ];
   const activeHub = hubLinks[hubIdx] || hubLinks[0];
+
+  // Direct Transmission Composer state
+  const [txTopic, setTxTopic] = useState<'collab' | 'video' | 'hire' | 'hello'>('collab');
+  const [txNote, setTxNote] = useState<string>('');
+  const [copiedTx, setCopiedTx] = useState<boolean>(false);
+
+  const txPresets: Record<'collab' | 'video' | 'hire' | 'hello', { labelEn: string; labelVi: string; subject: string; placeholderEn: string; placeholderVi: string }> = {
+    collab: {
+      labelEn: 'Game Collab',
+      labelVi: 'Hợp Tác Game',
+      subject: 'Game Collaboration Inquiry',
+      placeholderEn: 'Hi Hoang, loved your Midnight Express / Zero Hour builds...',
+      placeholderVi: 'Chào Hoàng, mình rất ấn tượng với Midnight Express / Zero Hour...',
+    },
+    video: {
+      labelEn: 'AI Video',
+      labelVi: 'Video AI',
+      subject: 'AI Video Production & Automation',
+      placeholderEn: 'Hi Hoang, interested in your Python + FFmpeg + HyperFrames pipeline...',
+      placeholderVi: 'Chào Hoàng, mình quan tâm quy trình dựng video tự động...',
+    },
+    hire: {
+      labelEn: 'Full-Stack Role',
+      labelVi: 'Tuyển Dụng',
+      subject: 'Role / Opportunity Inquiry',
+      placeholderEn: 'Hi Hoang, we have an AI / Frontend engineering opportunity...',
+      placeholderVi: 'Chào Hoàng, bên mình có cơ hội vị trí Kỹ sư AI / Frontend...',
+    },
+    hello: {
+      labelEn: 'Quick Hello',
+      labelVi: 'Kết Nối',
+      subject: 'Hello from Portfolio',
+      placeholderEn: 'Hi Hoang, just dropping a quick note from your portfolio!',
+      placeholderVi: 'Chào Hoàng, mình ghé thăm portfolio và muốn kết nối!',
+    },
+  };
 
   // Pomodoro state
   const [pomodoroMode, setPomodoroMode] = useState<'focus' | 'shortBreak' | 'longBreak'>('focus');
@@ -498,6 +535,67 @@ export const LoFiLoungeZone: React.FC<LoFiLoungeZoneProps> = ({ language }) => {
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
               </div>
+            </div>
+          </div>
+
+          {/* Direct Transmission Composer (Fills Contact Hub Space) */}
+          <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 rounded-2xl border border-[#1E293B] bg-[#131B2E] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#818CF8]">
+                <Send className="h-3.5 w-3.5" />
+                {language === 'en' ? 'Direct Transmission' : 'Gửi Tin Nhắn Nhanh'}
+              </span>
+              <div className="flex flex-wrap gap-1">
+                {(['collab', 'video', 'hire', 'hello'] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => {
+                      setTxTopic(k);
+                      sound.playBip(660, 0.03);
+                    }}
+                    className={`rounded-md border px-2 py-0.5 text-[10px] font-bold transition ${
+                      txTopic === k
+                        ? 'border-[#8B5CF6] bg-[#8B5CF6]/25 text-white'
+                        : 'border-[#1E293B] bg-[#090D16] text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    {language === 'en' ? txPresets[k].labelEn : txPresets[k].labelVi}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <textarea
+              rows={2}
+              value={txNote}
+              onChange={(e) => setTxNote(e.target.value)}
+              placeholder={language === 'en' ? txPresets[txTopic].placeholderEn : txPresets[txTopic].placeholderVi}
+              className="w-full resize-none rounded-xl border border-[#1E293B] bg-[#090D16] px-3 py-2 text-xs text-[#F8FAFC] placeholder-[#64748B] focus:border-[#8B5CF6] focus:outline-none"
+            />
+
+            <div className="flex items-center gap-2">
+              <a
+                href={`mailto:hoangcaominh27@gmail.com?subject=${encodeURIComponent(txPresets[txTopic].subject)}&body=${encodeURIComponent(txNote || (language === 'en' ? txPresets[txTopic].placeholderEn : txPresets[txTopic].placeholderVi))}`}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#8B5CF6] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#7C3AED]"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                <span>{language === 'en' ? 'Send Email' : 'Gửi Email'}</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  const body = txNote || (language === 'en' ? txPresets[txTopic].placeholderEn : txPresets[txTopic].placeholderVi);
+                  navigator.clipboard.writeText(`${txPresets[txTopic].subject}\n\n${body}`);
+                  setCopiedTx(true);
+                  sound.playLevelUp();
+                  setTimeout(() => setCopiedTx(false), 1800);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#090D16] px-3 py-1.5 text-xs font-bold text-[#CBD5E1] transition hover:border-[#8B5CF6] hover:text-white"
+              >
+                <Copy className="h-3.5 w-3.5 text-[#818CF8]" />
+                <span>{copiedTx ? (language === 'en' ? 'Copied!' : 'Đã chép!') : (language === 'en' ? 'Copy' : 'Chép')}</span>
+              </button>
             </div>
           </div>
         </div>
