@@ -845,6 +845,33 @@
         "x": 400,
         "y": 380
       }
+    },
+    {
+      "id": "stickman-snowball-strikers",
+      "wing": "youtube-playables",
+      "title": "Stickman Snowball Strikers",
+      "tagline": "Portrait 540 x 960 2D winter arcade football built for instant cross-device play on YouTube Playables.",
+      "synopsis": "Portrait 540 × 960 2D winter arcade football built for instant cross-device play on YouTube Playables, featuring a 20-season / 400-episode story campaign, 2027 Holiday Cup, Dual-Element shot chemistry (Frost Freeze & Solar Melt), Wingman Tactical Assists, 15 layered parallax winter stadiums, 110 unlockable cosmetics, 10 animated sideline mascots, a 10-track procedural holiday music box, and full ytgame SDK integration.",
+      "status": "live",
+      "featured": true,
+      "tech": [
+        "YouTube Playables",
+        "HTML5 Canvas",
+        "TypeScript",
+        "Web Audio API",
+        "ytgame SDK"
+      ],
+      "highlights": [
+        "20-season / 400-episode story campaign + 2027 Holiday Cup with Dual-Element shot chemistry (Frost Freeze & Solar Melt) and Wingman Tactical Assists",
+        "15 layered parallax winter stadiums, 110 unlockable cosmetics, 10 reactive 3-state sideline mascots, and a 10-track procedural holiday music box",
+        "Self-contained 540 x 960 portrait bundle with full ytgame SDK lifecycle, cloud save, and score integration"
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/stickman-snowball-strikers",
+      "liveUrl": "https://stickman-snowball-strikers.pages.dev",
+      "pos": {
+        "x": -480,
+        "y": -300
+      }
     }
   ]
 }

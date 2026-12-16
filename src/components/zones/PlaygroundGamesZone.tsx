@@ -28,6 +28,7 @@ interface CatalogProject {
 }
 
 const ALL_GAMES = (catalogRaw.projects as CatalogProject[]).filter((p) => p.wing === 'ai-games');
+const YOUTUBE_PLAYABLES_GAMES = (catalogRaw.projects as CatalogProject[]).filter((p) => p.wing === 'youtube-playables');
 
 interface PlaylistVideoItem {
   videoId: string;
@@ -60,14 +61,16 @@ const PLAYGROUND_PLAYLIST_VIDEOS: PlaylistVideoItem[] = [
 ];
 
 export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ language }) => {
-  const [tab, setTab] = useState<'playground' | 'videos'>('playground');
+  const [tab, setTab] = useState<'playground' | 'youtube-playables' | 'videos'>('playground');
   const [activeGameIdx, setActiveGameIdx] = useState<number>(0);
   const [activeVideoIdx, setActiveVideoIdx] = useState<number>(0);
   const [playingGame, setPlayingGame] = useState<CatalogProject | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const enteredFullscreenRef = useRef(false);
 
-  const activeGame = ALL_GAMES[activeGameIdx] || ALL_GAMES[0];
+  const displayedGames = tab === 'youtube-playables' ? YOUTUBE_PLAYABLES_GAMES : ALL_GAMES;
+  const safeGameIdx = Math.min(activeGameIdx, Math.max(0, displayedGames.length - 1));
+  const activeGame = displayedGames[safeGameIdx] || displayedGames[0];
   const activeVideo = PLAYGROUND_PLAYLIST_VIDEOS[activeVideoIdx] || PLAYGROUND_PLAYLIST_VIDEOS[0];
 
   useEffect(() => {
@@ -117,18 +120,18 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
 
   const handlePrevGame = () => {
     sound.playBip(640, 0.04);
-    setActiveGameIdx((prev) => (prev - 1 + ALL_GAMES.length) % ALL_GAMES.length);
+    setActiveGameIdx((prev) => (prev - 1 + displayedGames.length) % Math.max(1, displayedGames.length));
   };
 
   const handleNextGame = () => {
     sound.playBip(700, 0.04);
-    setActiveGameIdx((prev) => (prev + 1) % ALL_GAMES.length);
+    setActiveGameIdx((prev) => (prev + 1) % Math.max(1, displayedGames.length));
   };
 
   const handleRandomBoot = () => {
-    const playable = ALL_GAMES.map((g, idx) => ({ g, idx })).filter((item) => Boolean(item.g.liveUrl));
+    const playable = displayedGames.map((g, idx) => ({ g, idx })).filter((item) => Boolean(item.g.liveUrl));
     if (playable.length === 0) return;
-    const pool = playable.length > 1 ? playable.filter((item) => item.idx !== activeGameIdx) : playable;
+    const pool = playable.length > 1 ? playable.filter((item) => item.idx !== safeGameIdx) : playable;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     sound.playBip(880, 0.07);
     setActiveGameIdx(pick.idx);
@@ -155,12 +158,25 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
             type="button"
             onClick={() => {
               setTab('playground');
+              setActiveGameIdx(0);
               setPlayingGame(null);
             }}
             className={getAiMenuButtonClass(tab === 'playground', 'amber')}
           >
             <Gamepad2 className="h-3.5 w-3.5" />
             <span>{language === 'en' ? 'Playground AI Games' : 'Game AI Playground'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('youtube-playables');
+              setActiveGameIdx(0);
+              setPlayingGame(null);
+            }}
+            className={getAiMenuButtonClass(tab === 'youtube-playables', 'emerald')}
+          >
+            <Play className="h-3.5 w-3.5" />
+            <span>YouTube Playables</span>
           </button>
           <button
             type="button"
@@ -176,7 +192,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
         </div>
       </div>
 
-      {tab === 'playground' && playingGame && typeof document !== 'undefined' && createPortal(
+      {(tab === 'playground' || tab === 'youtube-playables') && playingGame && typeof document !== 'undefined' && createPortal(
         <div
           ref={stageContainerRef}
           data-playing-game="true"
@@ -193,7 +209,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
         document.body
       )}
 
-      {tab === 'playground' && activeGame ? (
+      {(tab === 'playground' || tab === 'youtube-playables') && activeGame ? (
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
           {/* Left (8 cols): True 16:9 In-Game Screenshot Preview */}
           <div className="flex min-h-0 flex-col justify-center overflow-hidden lg:col-span-8">
@@ -225,7 +241,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
 
                 <div className="absolute left-3.5 right-3.5 top-3.5 flex items-center justify-between gap-2">
                   <span className="rounded-md border border-amber-500/40 bg-[#090D16]/85 px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#FDE68A] backdrop-blur-sm">
-                    PLAYGROUND FLAGSHIP
+                    {tab === 'youtube-playables' ? 'YOUTUBE PLAYABLES' : 'PLAYGROUND FLAGSHIP'}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {activeGame.liveUrl && (
@@ -247,7 +263,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
                 <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-mono text-xs font-extrabold uppercase tracking-wider text-[#FDE68A]">
-                      {String(activeGameIdx + 1).padStart(2, '0')}. {activeGame.title}
+                      {String(safeGameIdx + 1).padStart(2, '0')}. {activeGame.title}
                     </div>
                     <p className="mt-0.5 text-xs leading-snug text-[#CBD5E1]">{activeGame.tagline}</p>
                   </div>
@@ -260,12 +276,12 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
             ) : (
               <LiveDioramaCard
                 key={activeGame.id}
-                indexLabel={String(activeGameIdx + 1).padStart(2, '0')}
+                indexLabel={String(safeGameIdx + 1).padStart(2, '0')}
                 title={activeGame.title}
                 subtitle={activeGame.tagline}
                 sceneId={activeGame.id}
-                accent="#F59E0B"
-                badge="PLAYGROUND FLAGSHIP"
+                accent={tab === 'youtube-playables' ? '#10B981' : '#F59E0B'}
+                badge={tab === 'youtube-playables' ? 'YOUTUBE PLAYABLES' : 'PLAYGROUND FLAGSHIP'}
                 liveUrl={activeGame.liveUrl}
                 githubUrl={activeGame.githubUrl}
                 heightClass="aspect-video w-full max-h-full"
@@ -283,7 +299,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
             {/* Carousel Switcher Bar — Dropdown Centered Between Arrows */}
             <div className="flex shrink-0 items-center gap-2 border-b border-[#1E293B] pb-3">
               <span className="shrink-0 font-mono text-xs font-bold text-[#F59E0B]">
-                {String(activeGameIdx + 1).padStart(2, '0')} / {String(ALL_GAMES.length).padStart(2, '0')}
+                {String(safeGameIdx + 1).padStart(2, '0')} / {String(displayedGames.length).padStart(2, '0')}
               </span>
 
               <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -297,7 +313,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
                 </button>
                 <select
                   aria-label={language === 'en' ? 'Select game' : 'Chọn game'}
-                  value={activeGameIdx}
+                  value={safeGameIdx}
                   onChange={(e) => {
                     const idx = Number(e.target.value);
                     setActiveGameIdx(idx);
@@ -305,7 +321,7 @@ export const PlaygroundGamesZone: React.FC<PlaygroundGamesZoneProps> = ({ langua
                   }}
                   className="h-8 min-w-0 flex-1 cursor-pointer rounded-lg border border-[#334155] bg-[#090D16] px-2 text-xs font-semibold text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
                 >
-                  {ALL_GAMES.map((g, idx) => (
+                  {displayedGames.map((g, idx) => (
                     <option key={g.id} value={idx} className="bg-[#090D16] text-[#F8FAFC]">
                       {String(idx + 1).padStart(2, '0')}. {g.title}
                     </option>
