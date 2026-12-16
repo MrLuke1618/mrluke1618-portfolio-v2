@@ -872,6 +872,33 @@
         "x": -480,
         "y": -300
       }
+    },
+    {
+      "id": "necrogenesis-zero-hour-playables",
+      "wing": "youtube-playables",
+      "title": "NecroGenesis: Zero Hour",
+      "tagline": "Step into a quarantined underground lab, conserve every bullet, and uncover what went wrong before zero hour.",
+      "synopsis": "Something broke containment deep beneath Sector 04, and the facility's emergency lockdown just sealed you inside. Step into the boots of tactical breacher Captain Marcus Vance or virologist Dr. Elena as you navigate dimly lit corridors, ration scarce ammo and healing herbs, and piece together scattered lab logs to survive the outbreak.\n\nDesigned for one-handed portrait play with classic survival-horror tension, every doorway hides a tough choice: stand your ground and aim for weak points, slip past threats in the dark, or unlock sealed security wings to find a way out.",
+      "status": "live",
+      "featured": true,
+      "tech": [
+        "YouTube Playables",
+        "Survival Horror",
+        "2.5D Raycaster",
+        "TypeScript",
+        "Web Audio API"
+      ],
+      "highlights": [
+        "Classic Survival-Horror Tension: Explore claustrophobic 2.5D corridors where every round of ammo and green herb counts.",
+        "Two Playable Operatives: Breach doors with Marcus Vance's heavy firepower or decode lab secrets with Dr. Elena's bio-scanner.",
+        "Built for Portrait Play: Smooth thumbstick movement, swipe look, and an instant tactical terminal for your map, bag, and recovered files."
+      ],
+      "githubUrl": "https://github.com/MrLuke1618/necrogenesis-zero-hour-playables",
+      "liveUrl": "https://necrogenesis-zero-hour-playables.pages.dev",
+      "pos": {
+        "x": -480,
+        "y": -260
+      }
     }
   ]
 }
