@@ -850,8 +850,8 @@
       "id": "stickman-snowball-strikers",
       "wing": "youtube-playables",
       "title": "Stickman Snowball Strikers",
-      "tagline": "Portrait 540 x 960 2D winter arcade football built for instant cross-device play on YouTube Playables.",
-      "synopsis": "Portrait 540 × 960 2D winter arcade football built for instant cross-device play on YouTube Playables, featuring a 20-season / 400-episode story campaign, 2027 Holiday Cup, Dual-Element shot chemistry (Frost Freeze & Solar Melt), Wingman Tactical Assists, 15 layered parallax winter stadiums, 110 unlockable cosmetics, 10 animated sideline mascots, a 10-track procedural holiday music box, and full ytgame SDK integration.",
+      "tagline": "Step onto the snowy pitch, curve a frozen shot past rival keepers, and chase the 2027 Holiday Cup glory.",
+      "synopsis": "Every winter, the world's boldest street strikers gather on frozen pitches with one simple rule: no grass, no mercy, just pure snowball football. You start as an underdog kid with a dream and a pair of worn-out boots, fighting your way through blizzards, howling north winds, and towering rival keepers on the road to the 2027 Holiday Cup.\n\nFlick a single finger to bend impossible shots around walls, link up with your wingman for blazing twin-fireball volleys, or mix frost and solar power to shatter a keeper's defenses. Between matches, kick back in the clubhouse, unlock fresh winter gear, and turn every freezing stadium into your highlight reel.",
       "status": "live",
       "featured": true,
       "tech": [
@@ -862,9 +862,9 @@
         "ytgame SDK"
       ],
       "highlights": [
-        "20-season / 400-episode story campaign + 2027 Holiday Cup with Dual-Element shot chemistry (Frost Freeze & Solar Melt) and Wingman Tactical Assists",
-        "15 layered parallax winter stadiums, 110 unlockable cosmetics, 10 reactive 3-state sideline mascots, and a 10-track procedural holiday music box",
-        "Self-contained 540 x 960 portrait bundle with full ytgame SDK lifecycle, cloud save, and score integration"
+        "One-Thumb Curve Magic: Drag, bend, and rip snowballs into the top corner while fighting swirling alpine winds and shifting ice.",
+        "From Street Courts to the 2027 Cup: Rise through twenty seasons of rivalries, dramatic boss keepers, and snowy stadium nights.",
+        "Pure Winter Vibes: Team up with your wingman for fiery combos, collect goofy sideline mascots, and unwind with cozy holiday tunes between games."
       ],
       "githubUrl": "https://github.com/MrLuke1618/stickman-snowball-strikers",
       "liveUrl": "https://stickman-snowball-strikers.pages.dev",
